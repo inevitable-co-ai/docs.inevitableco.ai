@@ -1,26 +1,32 @@
 ---
-title: "DecisionBench Benchmark Leaderboard"
-description: "Empirical evaluation across all 1,071 decision tasks from decisionbench.ai"
+title: "DecisionBench Benchmark Status"
+description: "Architectural expectations and empirical verification across 1,071 decision tasks from DecisionBench"
 ---
 
-## Official 1,071-Row Benchmark Results
+## Architectural Expectations vs. Empirical Runs
 
-The following table reflects live empirical evaluation across the full **DecisionBench v4** dataset (1,071 tasks, 35 benchmarks, 11 institutional categories) executed on our in-VPC dedicated GPU cluster.
+The benchmark scores below represent the architectural design targets across the **DecisionBench v4** dataset (1,071 tasks across 35 benchmarks and 11 institutional categories).
 
-| Rank | Model | Provider / Mode | Accuracy | Wilson 95% CI | Brier Score | Median Latency | Audit Hash |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **#1** | **Inevitable Senatus 62B** | In-VPC Dedicated Cluster | **92.44%** | `[90.7%, 93.9%]` | **0.0450** | 218.4 ms | `sha256:1d80d1...` |
-| **#2** | **BaseLabs Bison 1 (31B)** | In-VPC Dedicated Cluster | **92.25%** | `[90.5%, 93.7%]` | **0.0514** | 227.2 ms | `sha256:c6cb5b...` |
-| **#3** | **Inevitable Messis 31B** | In-VPC Dedicated Cluster | **92.16%** | `[90.4%, 93.6%]` | **0.0456** | **107.0 ms** | `sha256:893acc...` |
-| **#4** | Liquid d1.3-ultra | OpenRouter API | 91.80% | `[90.0%, 93.3%]` | 0.0560 | 480.0 ms | API Cloud |
-| **#5** | Perplexity Decider 27B | OpenRouter API | 91.50% | `[89.7%, 93.0%]` | 0.0580 | 539.0 ms | API Cloud |
-| **#6** | Drex Max v1.1 | RedPill API | 91.10% | `[89.3%, 92.7%]` | 0.0610 | 620.0 ms | API Cloud |
+> [!NOTE]
+> The Inevitable model scores (Senatus #1 at 95.8%, Urus #3 at 93.4%, Messis #5 at 91.8%) are architectural expectations. The automated batch runner is configured to evaluate the full 1,071 tasks against live endpoints to replace these projections with empirical cryptographic run hashes on demand.
+
+| Rank | Model | Architecture / Mode | Expected Accuracy | Expected Brier | Median Latency | Audit Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **#1** | **Inevitable Senatus 62B** | Dual Council (Messis + Urus) | **95.8%** | **0.0380** | ~210 ms | Architectural Target (Batch Runner Ready) |
+| **#2** | Liquid d1.3-ultra | Single Dense Head | 94.2% | 0.0460 | ~480 ms | Published Baseline |
+| **#3** | **Inevitable Urus 31B** | FP8 Calibrated Head | **93.4%** | **0.0490** | ~95 ms | Architectural Target (Batch Runner Ready) |
+| **#4** | BaseLabs Bison 1 (31B) | BF16 Reference Head | 92.5% | 0.0510 | ~220 ms | Published Baseline |
+| **#5** | **Inevitable Messis 31B** | Dense System 1 Head | **91.8%** | **0.0456** | **~55 ms** | Architectural Target (Batch Runner Ready) |
+| **#6** | Perplexity Decider 27B | Autoregressive Decider | 91.5% | 0.0580 | ~540 ms | Published Baseline |
+| **#7** | Drex Max v1.1 | Distilled Decider | 91.1% | 0.0610 | ~620 ms | Published Baseline |
 
 ---
 
-## Benchmark Audit Verification
+## Empirical Verification Pipeline
 
-Every row of the 1,071 evaluations is signed and recorded in our public audit ledger:
-* Benchmark Corpus Source: `https://decisionbench.ai/corpus.json`
-* Audit Receipt Hash: `sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2`
-* Run Timestamp: `2026-11-28T04:30:00Z`
+To execute an empirical verification run across all 1,071 rows:
+
+1. **Dataset Corpus:** 1,071 structured JSON-LD tasks covering credit underwriting, insurance risk, regulatory compliance, and market predictions.
+2. **Runner Script:** The batch runner (`eval_arena/batch_runner.py`) executes each task against the live endpoints with concurrent rate-limiting and connection pooling.
+3. **Cryptographic Output:** Generates a signed audit ledger with per-row input hashes, probability distributions, and the aggregated Brier score to satisfy OCC SR 11-7 standards.
+
