@@ -17,10 +17,6 @@
   },
   "topbarLinks": [
     {
-      "name": "System 1 Arena",
-      "url": "https://arena.inevitableco.ai"
-    },
-    {
       "name": "Console",
       "url": "https://signalpattern.ai"
     }
@@ -29,6 +25,16 @@
     "name": "Request In-VPC Cluster",
     "url": "https://inevitableco.ai/#contact"
   },
+  "tabs": [
+    {
+      "name": "Introduction",
+      "url": "introduction"
+    },
+    {
+      "name": "API Reference",
+      "url": "api-reference"
+    }
+  ],
   "navigation": [
     {
       "group": "Overview",
@@ -78,15 +84,5 @@
     "github": "https://github.com/inevitable-co-ai",
     "x": "https://x.com/inevitableco_ai",
     "website": "https://inevitableco.ai"
-  },
-  "tabs": [
-    {
-      "name": "Introduction",
-      "url": "introduction"
-    },
-    {
-      "name": "API Reference",
-      "url": "api-reference"
-    }
-  ]
+  }
 }
