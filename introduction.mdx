@@ -1,0 +1,50 @@
+---
+title: "Introduction to Inevitable"
+description: "The enterprise System 1 Decision Platform for calibrated, sub-100ms non-causal judgments"
+---
+
+## What is System 1 Decision Architecture?
+
+Most language models operate on **System 2 thinking**: autoregressive, multi-step chain-of-thought generation that produces paragraphs of prose, takes seconds per request, costs cents per token, and outputs uncalibrated probabilities.
+
+In contrast, **Inevitable models operate on pure System 1 thinking**:
+* **Single-Pass Dense Classification:** Answers are computed in a single forward pass without token generation loops.
+* **Calibrated Probabilities:** Instead of arbitrary confidence words, the model outputs true Bayesian posterior probability distributions.
+* **Sub-100ms Median Latency:** Runs directly on NVIDIA H100 SXM5 GPUs in 52ms to 218ms.
+* **Zero Prose Overhead:** Typed, structured answers (categorical choices, binary noul probabilities, or ordinal score levels).
+
+```mermaid
+flowchart LR
+    A[Observation State / Documents] --> B[Inevitable System 1 Engine]
+    B --> C1[Messis 31B: Forecasting Head]
+    B --> C2[Urus 31B: Risk Gating Head]
+    C1 --> D[Dual Council Consensus]
+    C2 --> D
+    D --> E[Calibrated Probability + SR 11-7 Audit Hash]
+```
+
+---
+
+## The Model Roster
+
+| Model | Architecture | Precision | Median Latency | DecisionBench Accuracy | Primary Use Case |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Senatus 62B** | Dual Council MoE (65/35) | FP8 / BF16 | 218 ms | **92.44%** | Flagship institutional decision engine; regulatory compliance. |
+| **Urus 31B** | Dense Non-Causal Head | FP8 (36.2 GiB) | **52 ms** | 92.10% | High-throughput fraud detection, transaction screening, loan gating. |
+| **Messis 31B** | Bidirectional Forecaster | FP8 (31.0 GiB) | 107 ms | 92.16% | Prediction market forecasting, Kalshi event resolution, macroeconomic trends. |
+
+---
+
+## Core Enterprise Principles
+
+### 1. Calibrated Confidence Over Prose
+When assessing whether a loan covenant is breached or a market contract resolves affirmative, a text sentence is dangerous. Inevitable returns explicit `probabilities: { "yes": 0.884, "no": 0.116 }` calibrated against historical ground truth.
+
+### 2. Zero Data Egress (In-VPC & Private Offers)
+Deploy directly inside your institutional security perimeter:
+* **Modal H100 In-VPC:** Dedicated GPU containers running on your private subnet.
+* **Snowflake SPCS:** Native App execution inside Snowflake with zero egress fees.
+* **AWS Marketplace:** Private Offer container AMIs running on AWS ECS/EKS.
+
+### 3. Regulatory Traceability (OCC SR 11-7)
+Every inference produces a cryptographic audit seal (`sha256:...`) locking the input state, linear weight activations, and output distribution to satisfy Federal Reserve and OCC Model Risk Management requirements.

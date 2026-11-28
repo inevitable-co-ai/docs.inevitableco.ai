@@ -1,0 +1,42 @@
+---
+title: "In-VPC Modal H100 Deployment"
+description: "Deploy private Inevitable GPU inference clusters with zero external network egress"
+---
+
+## Overview
+
+For institutional banks, insurance providers, and asset managers subject to strict data sovereignty rules, Inevitable models can be deployed entirely inside your own VPC or a dedicated Modal enterprise cluster.
+
+```mermaid
+flowchart TD
+    Client[Institutional Application Client] -->|Private Subnet / mTLS| Ingress[VPC Ingress Controller]
+    subgraph Isolated Private VPC
+        Ingress --> Node1[Modal H100 SXM5: Messis 31B]
+        Ingress --> Node2[Modal H100 SXM5: Urus 31B / Bison 1]
+        Node1 --> Audit[Append-Only Audit Ledger]
+        Node2 --> Audit
+    end
+```
+
+---
+
+## Hardware Requirements
+
+| Model | GPU Type | VRAM Required | Precision |
+| :--- | :--- | :--- | :--- |
+| **Urus 31B** | 1 × NVIDIA H100 (80GB) or L40S | 36.2 GiB | FP8 |
+| **Messis 31B** | 1 × NVIDIA H100 (80GB) | 31.0 GiB | FP8 |
+| **Bison 1 31B** | 1 × NVIDIA H100 (80GB) | 60.9 GiB | BF16 |
+| **Senatus 62B (Dual Council)** | 2 × NVIDIA H100 (80GB) | 91.9 GiB combined | FP8 / BF16 Hybrid |
+
+---
+
+## Deployment Configuration
+
+Use the official Inevitable Modal runner script (`scripts/modal/serve_inevitable_decision_31b_20.py`):
+
+```bash
+modal deploy scripts/modal/serve_inevitable_decision_31b_20.py
+```
+
+The container cold-starts in under 12 seconds and maintains warm persistent memory snapshots for instantaneous 52ms inference.

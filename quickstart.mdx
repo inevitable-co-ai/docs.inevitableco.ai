@@ -1,0 +1,153 @@
+---
+title: "Quickstart"
+description: "Make your first calibrated decision API call in under 5 minutes"
+---
+
+## 1. Authentication
+
+Inevitable endpoints require a Bearer token supplied in the `Authorization` header:
+
+```bash
+Authorization: Bearer <YOUR_INEVITABLE_API_KEY>
+```
+
+You can obtain an API key from your institutional console at [signalpattern.ai](https://signalpattern.ai) or contact your deployment administrator for an In-VPC cluster key.
+
+---
+
+## 2. Make Your First Call
+
+Submit an observation `state` and one or more `questions` to the `/v1/systemone` endpoint:
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year. Cash balance is $4.2M.",
+    "questions": {
+      "covenant_risk": {
+        "type": "choice",
+        "instructions": "Will the borrower breach covenant thresholds in the subsequent quarter?",
+        "criteria": {
+          "yes": "Covenant ratio exceeds 3.50x or technical default declared",
+          "no": "Borrower maintains covenant compliance within allowable cushion"
+        }
+      }
+    }
+  }'
+```
+
+```python Python SDK
+import httpx
+
+url = "https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone"
+headers = {
+    "Authorization": f"Bearer {INEVITABLE_API_KEY}",
+    "Content-Type": "application/json"
+}
+
+payload = {
+    "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year. Cash balance is $4.2M.",
+    "questions": {
+        "covenant_risk": {
+            "type": "choice",
+            "instructions": "Will the borrower breach covenant thresholds in the subsequent quarter?",
+            "criteria": {
+                "yes": "Covenant ratio exceeds 3.50x or technical default declared",
+                "no": "Borrower maintains covenant compliance within allowable cushion"
+            }
+        }
+    }
+}
+
+response = httpx.post(url, headers=headers, json=payload, timeout=30.0)
+result = response.json()
+
+print(f"Decision: {result['answers']['covenant_risk']['choice']}")
+print(f"Calibrated Probability: {result['answers']['covenant_risk']['confidence']:.2%}")
+print(f"Latency: {result['latency_ms']} ms")
+print(f"Audit Hash: {result['audit']['hash']}")
+```
+
+```typescript TypeScript
+import axios from 'axios';
+
+const url = 'https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone';
+
+const payload = {
+  state: 'Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year. Cash balance is $4.2M.',
+  questions: {
+    covenant_risk: {
+      type: 'choice',
+      instructions: 'Will the borrower breach covenant thresholds in the subsequent quarter?',
+      criteria: {
+        yes: 'Covenant ratio exceeds 3.50x or technical default declared',
+        no: 'Borrower maintains covenant compliance within allowable cushion',
+      },
+    },
+  },
+};
+
+const response = await axios.post(url, payload, {
+  headers: {
+    Authorization: `Bearer ${process.env.INEVITABLE_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+});
+
+console.log('Answer:', response.data.answers.covenant_risk.choice);
+console.log('Probabilities:', response.data.answers.covenant_risk.probabilities);
+console.log('Audit Hash:', response.data.audit.hash);
+```
+
+</CodeGroup>
+
+---
+
+## 3. Understand the Response
+
+The response is typed JSON with zero prose formatting:
+
+```json
+{
+  "model": "inevitable-senatus-62B-1.0",
+  "answers": {
+    "covenant_risk": {
+      "choice": "yes",
+      "confidence": 0.8842,
+      "probabilities": {
+        "yes": 0.8842,
+        "no": 0.1158
+      }
+    }
+  },
+  "latency_ms": 107.2,
+  "audit": {
+    "hash": "sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2",
+    "standard": "OCC SR 11-7 / Federal Reserve SR 11-7",
+    "receipt": "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
+  }
+}
+```
+
+---
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Model Specifications" icon="brain" href="/models/senatus-62b">
+    Explore the architecture behind Senatus 62B, Urus 31B, and Messis 31B.
+  </Card>
+  <Card title="Dual Council Consensus" icon="scale-balanced" href="/guides/dual-council">
+    Learn how the 65/35 mixture of experts yields 92.44% DecisionBench accuracy.
+  </Card>
+  <Card title="In-VPC Deployment" icon="shield-halved" href="/guides/in-vpc-deployment">
+    Deploy dedicated Modal H100 GPU clusters within your private enterprise subnet.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/systemone">
+    Detailed OpenAPI 3.1 endpoint documentation and schema definitions.
+  </Card>
+</CardGroup>

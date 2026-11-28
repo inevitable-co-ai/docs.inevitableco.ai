@@ -1,0 +1,12 @@
+{
+  "name": "docs.inevitableco.ai",
+  "version": "1.0.0",
+  "description": "Inevitable Developer Platform & Documentation Hub",
+  "scripts": {
+    "start": "mintlify dev --port ${PORT:-3000}",
+    "dev": "mintlify dev"
+  },
+  "dependencies": {
+    "mintlify": "latest"
+  }
+}

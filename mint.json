@@ -1,0 +1,95 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "Inevitable Developer Platform",
+  "logo": {
+    "dark": "/logo/dark.svg",
+    "light": "/logo/light.svg"
+  },
+  "favicon": "/favicon.png",
+  "colors": {
+    "primary": "#10b981",
+    "light": "#34d399",
+    "dark": "#059669",
+    "background": {
+      "dark": "#0b0d13",
+      "light": "#ffffff"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "System 1 Arena",
+      "url": "https://arena.inevitableco.ai"
+    },
+    {
+      "name": "Console",
+      "url": "https://signalpattern.ai"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Request In-VPC Cluster",
+    "url": "https://inevitableco.ai/contact"
+  },
+  "anchors": [
+    {
+      "name": "Documentation",
+      "icon": "book-open",
+      "url": "introduction"
+    },
+    {
+      "name": "API Reference",
+      "icon": "code",
+      "url": "api-reference/systemone"
+    },
+    {
+      "name": "Leaderboard",
+      "icon": "trophy",
+      "url": "guides/decisionbench"
+    }
+  ],
+  "navigation": [
+    {
+      "group": "Get Started",
+      "pages": [
+        "introduction",
+        "quickstart"
+      ]
+    },
+    {
+      "group": "Model Architecture",
+      "pages": [
+        "models/senatus-62b",
+        "models/urus-31b",
+        "models/messis-31b"
+      ]
+    },
+    {
+      "group": "Institutional Guides",
+      "pages": [
+        "guides/dual-council",
+        "guides/decisionbench",
+        "guides/regulatory-audit-sr11-7"
+      ]
+    },
+    {
+      "group": "Deployment & Integrations",
+      "pages": [
+        "guides/in-vpc-deployment",
+        "guides/snowflake-spcs",
+        "guides/aws-marketplace"
+      ]
+    },
+    {
+      "group": "API Reference",
+      "pages": [
+        "api-reference/systemone",
+        "api-reference/models",
+        "api-reference/batch"
+      ]
+    }
+  ],
+  "footerSocials": {
+    "github": "https://github.com/inevitable-co-ai",
+    "x": "https://x.com/inevitableco_ai",
+    "website": "https://inevitableco.ai"
+  }
+}

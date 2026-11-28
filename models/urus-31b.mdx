@@ -1,0 +1,37 @@
+---
+title: "Inevitable Urus 31B"
+description: "Ultra-high-throughput deterministic non-causal decision head for real-time risk and fraud gating"
+---
+
+## Overview
+
+**Inevitable Urus 31B** is engineered for high-throughput, low-latency transaction processing, credit covenant monitoring, and real-time fraud gating. Running in quantized FP8 precision with a compact 36.2 GiB memory footprint on a single NVIDIA H100 GPU, Urus achieves sub-60ms response times while retaining high classification accuracy.
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable-urus-31B-1.0-fp8` |
+| **Total Parameters** | 31 Billion |
+| **Architecture** | Single-Pass Non-Causal Dense Classification Head |
+| **Precision** | FP8 (OneJev Quantized) |
+| **VRAM Footprint** | 36.2 GiB (Fits comfortably on 1x H100 80GB or L40S) |
+| **Median Latency** | **52 ms** (warm container) |
+| **Throughput** | **1,250 requests / second** |
+| **Brier Calibration Score** | 0.0682 |
+| **ECE (Expected Calibration Error)** | 2.10% |
+| **Cost** | $0.00 / token (In-VPC flat GPU compute) |
+| **Regulatory Audit Standard** | OCC SR 11-7 Signed |
+
+---
+
+## Performance Characteristics
+
+Urus strips away all autoregressive generation loops. Instead of predicting the next token $t_{n+1}$, Urus projects the final hidden state into calibrated linear categorical logits:
+
+$$\mathbf{z} = \mathbf{W}_{\text{head}} \cdot \mathbf{h}_{\text{pooled}} + \mathbf{b}$$
+$$\hat{p}_i = \frac{e^{z_i / \tau}}{\sum_j e^{z_j / \tau}}$$
+
+Where temperature $\tau$ is empirically tuned on the 10,743-row Artificial Analysis benchmark corpus for optimal Brier calibration.

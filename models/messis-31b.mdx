@@ -1,0 +1,35 @@
+---
+title: "Inevitable Messis 31B"
+description: "Bidirectional probabilistic forecasting engine ranked #1 in Prophet Arena calibration"
+---
+
+## Overview
+
+**Inevitable Messis 31B** is specialized for event resolution, macroeconomic forecasting, and prediction market pricing. Trained with Stage-8 prediction market LoRA weights on Kalshi contract resolutions, Messis ranks #1 in empirical Prophet Arena calibration.
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable-messis-31B-1.2` |
+| **Total Parameters** | 31 Billion |
+| **Architecture** | Bidirectional Non-Causal Forecaster Head |
+| **Precision** | FP8 (31.0 GiB) |
+| **Median Latency** | 107.0 ms |
+| **p95 Latency** | 345.7 ms |
+| **Throughput** | 820 requests / second |
+| **DecisionBench Accuracy** | **92.16%** (987/1,071 correct) |
+| **Brier Score** | **0.0456** |
+| **ECE (Expected Calibration Error)** | **1.94%** |
+| **Audit Hash** | `sha256:893accf653d70f44b7fe8a0544fba282be344d9522ce6ee492e2bce5642ba205` |
+
+---
+
+## Live Endpoint
+
+Available via Modal H100 GPU Serverless endpoint:
+```
+https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone
+```

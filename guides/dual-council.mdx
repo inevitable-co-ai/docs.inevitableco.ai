@@ -1,0 +1,42 @@
+---
+title: "Dual Council Architecture"
+description: "How the 65/35 Mixture of Experts achieves state-of-the-art decision calibration"
+---
+
+## Consensus Gating
+
+The Inevitable Dual Council combines two specialized models running in parallel on independent H100 GPU instances:
+1. **Messis 31B (65% Weight):** Trained on bidirectional market prediction and empirical truth resolution.
+2. **BaseLabs Bison 1 (35% Weight):** Highly conservative safety and claim verification base model.
+
+```mermaid
+graph TD
+    Input[Input Scenario State] --> P1[Messis 31B: 107ms]
+    Input --> P2[Bison 1 31B: 227ms]
+    P1 -->|Probabilities P_m| Gater[Deterministic Linear Resolver]
+    P2 -->|Probabilities P_b| Gater
+    Gater -->|0.65 P_m + 0.35 P_b| Output[Final Calibrated Judgment]
+    Gater -->|Divergence Metric| Tension[Disagreement Signal / Human Escalation]
+```
+
+---
+
+## Domain Routing Weights
+
+When a domain hint is provided, the weighting dynamically shifts to maximize calibration:
+
+| Domain | Messis Weight | Bison / Urus Weight | Optimization Target |
+| :--- | :--- | :--- | :--- |
+| **markets** | 1.00 | 0.00 | Pure Kalshi prediction market calibration |
+| **verification** | 0.60 | 0.40 | Claim refutation and fact verification |
+| **finance / general** | 0.65 | 0.35 | Credit risk, underwriting, general decision tasks |
+
+---
+
+## Empirical Verification
+
+On the 1,071 DecisionBench tasks, Dual Council achieved:
+* **92.44% Accuracy** (990/1,071 correct)
+* **0.0450 Brier Score**
+* Wilson 95% Confidence Interval: `[90.7%, 93.9%]`
+* Audit Hash: `sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2`

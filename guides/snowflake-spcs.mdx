@@ -1,0 +1,49 @@
+---
+title: "Snowflake Snowpark Container Services (SPCS)"
+description: "Run Inevitable decision heads as a Snowflake Native App directly over your enterprise warehouse"
+---
+
+## Overview
+
+The Inevitable Snowflake Native App deploys directly inside **Snowflake Snowpark Container Services (SPCS)**. Data never leaves your Snowflake account, avoiding external data egress fees and governance boundary violations.
+
+```sql
+-- Query loan covenants directly in SQL using the Inevitable Urus head
+SELECT
+    loan_id,
+    borrower_name,
+    inevitable_app.judge_urus(
+        scenario_context => financial_summary_text,
+        question_text => 'Will the borrower breach covenant thresholds in Q4?'
+    ) AS decision_result
+FROM commercial_loans_table
+WHERE portfolio_segment = 'leveraged_lending';
+```
+
+---
+
+## Service Specification
+
+The service is packaged using the official Snowflake App Stage manifest:
+
+```yaml
+spec:
+  containers:
+    - name: inevitable-decision-engine
+      image: /inevitable_app_pkg/core/inevitable-urus-31b-1.0:latest
+      env:
+        MODEL_NAME: "inevitable-urus-31B-1.0"
+        PORT: 8080
+      resources:
+        requests:
+          nvidia.com/gpu: 1
+        limits:
+          nvidia.com/gpu: 1
+      volumeMounts:
+        - name: model-weights
+          mountPath: /opt/models/inevitable-urus-31B-1.0
+  endpoints:
+    - name: systemone
+      port: 8080
+      public: false
+```

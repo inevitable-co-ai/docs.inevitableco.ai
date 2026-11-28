@@ -1,0 +1,414 @@
+openapi: 3.1.0
+info:
+  title: Inevitable System 1 Decision API
+  version: 1.0.0
+  description: |
+    Ultra-low-latency deterministic and calibrated decision heads engineered for
+    sub-100ms financial, risk, and prediction market classification.
+
+    ### Architectural Highlights
+    * **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.
+    * **Calibrated Probabilities:** High-precision calibration (Brier scores 0.045 to 0.068) on market events.
+    * **Dual Council Consensus:** 65/35 Mixture-of-Experts blending Messis 31B forecasting with Urus/Bison risk gating.
+    * **Zero Data Egress:** Fully containerized for In-VPC deployment (Modal H100, Snowflake SPCS, AWS Marketplace).
+    * **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.
+  contact:
+    name: Inevitable Engineering
+    url: https://inevitableco.ai
+    email: engineering@inevitableco.ai
+  license:
+    name: Proprietary Enterprise License
+    url: https://inevitableco.ai/license
+
+servers:
+  - url: https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run
+    description: Modal H100 GPU Serverless Cluster (Messis 31B 1.2)
+  - url: https://david-95027--inevitable-urus-31b-1-0-fp8-inevitabledecis-6ff273.us-east.modal.run
+    description: Modal H100 GPU Serverless Cluster (Urus 31B 1.0 FP8)
+  - url: https://david-95027--inevitable-bison-1-bison1-web.us-east.modal.run
+    description: Modal H100 GPU Serverless Cluster (BaseLabs Bison 1 31B)
+  - url: https://api.inevitableco.ai
+    description: Inevitable Unified API Gateway (Dual Council Senatus 62B)
+
+paths:
+  /v1/systemone:
+    post:
+      summary: Execute System 1 Judgment
+      description: |
+        Submits an observation state and one or more structured questions to the
+        calibrated decision engine. Returns deterministic categorical picks and
+        exact calibrated probability distributions without prose overhead.
+      operationId: executeSystemOne
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemOneRequest'
+            examples:
+              loan_covenant_check:
+                summary: Loan Covenant Breach Evaluation
+                value:
+                  state: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year. Cash balance is $4.2M."
+                  questions:
+                    covenant_breach_risk:
+                      type: choice
+                      instructions: "Will the borrower breach covenant thresholds in the subsequent quarter?"
+                      criteria:
+                        yes: "Covenant ratio exceeds 3.50x or technical default declared"
+                        no: "Borrower maintains covenant compliance within allowable cushion"
+                    liquidity_warning:
+                      type: noul
+                      instructions: "Is cash cushion insufficient to service Q4 obligations?"
+      responses:
+        '200':
+          description: Successful decision response with calibrated probabilities and audit receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemOneResponse'
+              examples:
+                covenant_breach_response:
+                  summary: Loan Covenant Breach Output
+                  value:
+                    model: "inevitable-senatus-62B-1.0"
+                    answers:
+                      covenant_breach_risk:
+                        choice: "yes"
+                        confidence: 0.8842
+                        probabilities:
+                          yes: 0.8842
+                          no: 0.1158
+                      liquidity_warning:
+                        choice: "no"
+                        noul: 0.312
+                        confidence: 0.688
+                        probabilities:
+                          yes: 0.3120
+                          no: 0.6880
+                    latency_ms: 114.8
+                    audit:
+                      hash: "sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2"
+                      standard: "OCC SR 11-7 / Federal Reserve SR 11-7"
+                      receipt: "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/systemone/batch:
+    post:
+      summary: Batch System 1 Decisions
+      description: |
+        Processes up to 1,000 independent decision scenarios in a single high-throughput
+        pipelined request. Ideal for portfolio-level stress testing and DecisionBench evaluations.
+      operationId: executeSystemOneBatch
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - items
+              properties:
+                items:
+                  type: array
+                  maxItems: 1000
+                  items:
+                    type: object
+                    required:
+                      - id
+                      - payload
+                    properties:
+                      id:
+                        type: string
+                        example: "item-001"
+                      payload:
+                        $ref: '#/components/schemas/SystemOneRequest'
+      responses:
+        '200':
+          description: Batch evaluation results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                    example: 100
+                  completed:
+                    type: integer
+                    example: 100
+                  elapsed_ms:
+                    type: number
+                    example: 1420.5
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        response:
+                          $ref: '#/components/schemas/SystemOneResponse'
+
+  /healthz:
+    get:
+      summary: Health and Cold-Start Status
+      description: Returns cluster health, loaded model ID, GPU memory usage, and warm container readiness.
+      operationId: checkHealth
+      responses:
+        '200':
+          description: Cluster is healthy and ready for inference
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  model:
+                    type: string
+                    example: "inevitable-messis-31B-1.2"
+                  gpu:
+                    type: string
+                    example: "NVIDIA H100 80GB SXM5"
+                  vram_allocated_gb:
+                    type: number
+                    example: 31.0
+                  warm:
+                    type: boolean
+                    example: true
+
+  /v1/models:
+    get:
+      summary: List Available Decision Models
+      description: Enumerates registered decision heads, architectures, calibrated Brier scores, and precision modes.
+      operationId: listModels
+      responses:
+        '200':
+          description: List of available decision models
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  models:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ModelMetadata'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Modal / Inevitable API Bearer token (`PRISM_API_KEY` or `INEVITABLE_API_KEY`).
+
+  schemas:
+    SystemOneRequest:
+      type: object
+      required:
+        - state
+        - questions
+      properties:
+        state:
+          type: string
+          description: Full context, scenario text, transaction ledger, or document snapshot to evaluate.
+          maxLength: 100000
+          example: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year."
+        questions:
+          type: object
+          description: Dictionary of named questions keyed by unique question identifier.
+          minProperties: 1
+          maxProperties: 20
+          additionalProperties:
+            $ref: '#/components/schemas/QuestionSpec'
+        domain:
+          type: string
+          enum: [markets, verification, finance, legal, general]
+          description: Optional domain hint used for optimal Dual Council weighting.
+          example: "finance"
+
+    QuestionSpec:
+      type: object
+      required:
+        - type
+        - instructions
+      properties:
+        type:
+          type: string
+          enum: [choice, noul, score]
+          description: |
+            * `choice`: Multi-option discrete classification (e.g., categorical outcomes).
+            * `noul`: Binary yes/no proposition calibrated directly as P(yes).
+            * `score`: Ordinal rubric integer rating from 1 to N.
+          example: "choice"
+        instructions:
+          type: string
+          description: The specific question or proposition to judge.
+          maxLength: 4000
+          example: "Will the borrower breach covenant thresholds in the subsequent quarter?"
+        criteria:
+          type: object
+          description: Mapping of candidate options to descriptive decision boundaries.
+          additionalProperties:
+            type: string
+          example:
+            yes: "Covenant ratio exceeds 3.50x or technical default declared"
+            no: "Borrower maintains covenant compliance within allowable cushion"
+
+    SystemOneResponse:
+      type: object
+      required:
+        - answers
+        - latency_ms
+        - model
+      properties:
+        model:
+          type: string
+          description: The active model ID or ensemble head that produced the judgment.
+          example: "inevitable-senatus-62B-1.0"
+        answers:
+          type: object
+          description: Judgments for each submitted question key.
+          additionalProperties:
+            $ref: '#/components/schemas/QuestionAnswer'
+        latency_ms:
+          type: number
+          description: End-to-end inference execution latency in milliseconds.
+          example: 107.2
+        audit:
+          $ref: '#/components/schemas/AuditMetadata'
+
+    QuestionAnswer:
+      type: object
+      required:
+        - choice
+        - probabilities
+      properties:
+        choice:
+          type: string
+          description: The winning categorical label or boolean outcome.
+          example: "yes"
+        confidence:
+          type: number
+          format: float
+          description: Calibrated posterior probability assigned to the winning choice.
+          example: 0.8842
+        probabilities:
+          type: object
+          description: Complete normalized probability distribution across all considered options.
+          additionalProperties:
+            type: number
+            format: float
+          example:
+            yes: 0.8842
+            no: 0.1158
+        noul:
+          type: number
+          format: float
+          description: Present only for noul questions. P(yes) directly without separate confidence.
+          example: 0.8842
+
+    AuditMetadata:
+      type: object
+      required:
+        - hash
+        - standard
+      properties:
+        hash:
+          type: string
+          description: SHA-256 cryptographic hash uniquely sealing input state, weights, and predictions.
+          example: "sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2"
+        standard:
+          type: string
+          description: Supervisory model risk management standard verified for this inference run.
+          example: "OCC SR 11-7 / Federal Reserve SR 11-7"
+        receipt:
+          type: string
+          description: Human-readable trace statement.
+          example: "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
+
+    ModelMetadata:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "inevitable-senatus-62B-1.0"
+        name:
+          type: string
+          example: "Inevitable Senatus 62B"
+        architecture:
+          type: string
+          example: "Dual Council MoE (Messis 31B 65% + Bison 31B 35%)"
+        decisionbench_accuracy:
+          type: number
+          example: 92.44
+        brier_score:
+          type: number
+          example: 0.0450
+        median_latency_ms:
+          type: number
+          example: 218.4
+        precision:
+          type: string
+          example: "FP8 / BF16 Hybrid"
+        deployment_modes:
+          type: array
+          items:
+            type: string
+          example: ["Modal H100", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+
+  responses:
+    BadRequest:
+      description: Invalid request syntax or malformed JSON.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Decision JSON requires string keys"
+    Unauthorized:
+      description: Missing or invalid API authentication token.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Invalid Bearer token"
+    UnprocessableEntity:
+      description: Input validation error (e.g. state exceeds 100,000 bytes or invalid question type).
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Decision state exceeds 100000 byte limit"
+    InternalServerError:
+      description: Internal inference failure or model timeout.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Inference engine timeout"
