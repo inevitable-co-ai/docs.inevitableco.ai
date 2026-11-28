@@ -1,5 +1,147 @@
 ---
 title: "POST /v1/systemone"
 openapi: "POST /v1/systemone"
-description: "Submit a state scenario and structured questions for instant calibrated decision classification"
+description: "Submit an observation state and structured questions for instant calibrated decision classification"
 ---
+
+The `/v1/systemone` endpoint processes an observation `state` through Inevitable's non-causal decision engine. It returns deterministic categorical judgments, calibrated posterior probability distributions, and optional dual-sided factual explainability evidence without conversational or token generation overhead.
+
+---
+
+## The Three Question Input Types
+
+Inevitable supports three distinct input question structures:
+
+### 1. `choice` (Categorical Multi-Option Classification)
+Used when a decision requires selecting one discrete option from a defined set of candidates.
+* **`options`**: Array of discrete candidate label strings (e.g. `["APPROVE", "REJECT", "HOLD"]` or `["COMPLIANT", "WATCHLIST", "BREACH"]`).
+* **`criteria`**: Semantic mapping of each option label to its exact boundary criteria.
+* **Output**: Selected option (`choice`), probability distribution across all defined options (`probabilities`), and peak confidence score (`confidence`).
+
+```json
+{
+  "type": "choice",
+  "instructions": "Classify borrower covenant posture for the subsequent quarter",
+  "options": ["COMPLIANT", "WATCHLIST", "BREACH"],
+  "criteria": {
+    "COMPLIANT": "Covenant cushion exceeds 15% with stable operational cash flow",
+    "WATCHLIST": "Covenant cushion within 10% threshold or EBITDA down >10%",
+    "BREACH": "Covenant ratio breaches 3.50x or technical default declared"
+  }
+}
+```
+
+### 2. `noul` (Binary Proposition)
+Used for single hypothesis verification, solvency flags, default likelihood, and truth detection.
+* **`instructions`**: The binary proposition to judge (e.g. "Will this borrower default within 90 days?").
+* **`criteria`** *(optional)*: Boundary description defining what constitutes an affirmative outcome.
+* **Output**: Calibrated float probability of `yes` (`noul` between 0.0 and 1.0). The probability directly conveys confidence without inviting misinterpretation of an arbitrary second score.
+
+```json
+{
+  "type": "noul",
+  "instructions": "Does supplier meet Tier 1 preferred vendor criteria?",
+  "criteria": "On-time delivery exceeds 95% and defect rate remains under 0.25%"
+}
+```
+
+### 3. `score` (Continuous Ordinal Rubric)
+Used when evaluating a scenario along an ordered scale where the true state may land between discrete rubric tiers.
+* **`instructions`**: The evaluation prompt or rating rubric.
+* **`levels`**: Ordered array of rubric level strings, from lowest level to highest level.
+* **Output**: Continuous expected rubric position (`score`, e.g. 1.28 on a 0 to 4 scale), discrete winning level index (`discrete_score`), winning label (`choice`), and normalized probabilities across each level.
+
+```json
+{
+  "type": "score",
+  "instructions": "Assess commercial real estate portfolio risk posture",
+  "levels": [
+    "Critical Risk",
+    "High Risk",
+    "Moderate Risk",
+    "Low Risk",
+    "Negligible Risk"
+  ]
+}
+```
+
+---
+
+## Shorthand Single-Question Format
+
+For lightweight single-question classifications, you can provide `question` and `options` directly at the top level of the request rather than constructing a `questions` dictionary:
+
+```json
+{
+  "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x.",
+  "question": "Should credit limit be expanded, maintained, or constrained?",
+  "options": ["EXPAND", "MAINTAIN", "CONSTRAIN"],
+  "model": "inevitable-senatus-1.0"
+}
+```
+
+---
+
+## Explainability Feature (`reasons`)
+
+Inevitable provides dual-sided factual explainability attribution by setting `"reasons": true` in the request body.
+
+### Architectural Guarantee
+Unlike generative LLMs that invent ungrounded post-hoc prose justifications, Inevitable's stage-2 decision architecture computes calibrated posterior probabilities first. Only after the mathematical decision boundary is locked does the model extract verbatim factual anchors from the input `state`.
+
+### Explainability Schema
+The resulting `reasons` payload returns structured evidence divided into two opposing vectors:
+* **`for`**: Up to three grounded factual quotes from the input state that pushed the model *toward* the winning option.
+* **`against`**: Up to three grounded factual quotes from the input state that pushed *against* the winning option (highlighting counter-risks, mitigating circumstances, or alternative factors).
+
+Each reason object contains:
+* **`fact`**: Direct quote or grounded factual extraction from the input state.
+* **`effect`**: Concise causal clause explaining why the fact influenced the decision boundary.
+
+```json
+"reasons": {
+  "for": [
+    {
+      "fact": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x.",
+      "effect": "Cushion beneath covenant threshold has narrowed to 8 basis points (2.3% margin)."
+    },
+    {
+      "fact": "EBITDA dropped 14% year-over-year.",
+      "effect": "Satisfies the watchlist trigger condition of operational earnings decline exceeding 10%."
+    }
+  ],
+  "against": [
+    {
+      "fact": "Unrestricted cash is $4.2M, sufficient for 2 quarters.",
+      "effect": "Near-term liquidity provides adequate runway preventing imminent technical breach."
+    }
+  ]
+}
+```
+
+---
+
+## Complete cURL Example
+
+```bash
+curl -X POST "https://api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.",
+    "model": "inevitable-senatus-1.0",
+    "reasons": true,
+    "questions": {
+      "covenant_posture": {
+        "type": "choice",
+        "instructions": "Classify borrower covenant posture for the subsequent quarter",
+        "options": ["COMPLIANT", "WATCHLIST", "BREACH"],
+        "criteria": {
+          "COMPLIANT": "Covenant cushion exceeds 15% with stable operational cash flow",
+          "WATCHLIST": "Covenant cushion within 10% threshold or EBITDA down >10%",
+          "BREACH": "Covenant ratio breaches 3.50x or technical default declared"
+        }
+      }
+    }
+  }'
+```

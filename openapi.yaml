@@ -8,8 +8,10 @@ info:
 
     ### Architectural Highlights
     * **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.
-    * **Calibrated Probabilities:** High-precision calibration (Brier scores 0.045 to 0.068) on market events.
-    * **Dual Council Consensus:** 65/35 Mixture-of-Experts blending Messis 31B forecasting with Urus/Bison risk gating.
+    * **Three Input Question Types:** Bounded binary propositions (`noul`), discrete multi-choice classification (`choice`), and ordinal rubric rating (`score`).
+    * **Dual-Sided Explainability Attribution:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.
+    * **Calibrated Probabilities:** High-precision Bayesian posterior distributions calibrated on real-world events.
+    * **Dual Council Consensus:** 65/35 Mixture-of-Experts blending Messis 31B forecasting with Urus 31B risk gating.
     * **Zero Data Egress:** Fully containerized for In-VPC deployment (Dedicated GPU, Snowflake SPCS, AWS Marketplace).
     * **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.
   contact:
@@ -32,8 +34,8 @@ paths:
       summary: Execute System 1 Judgment
       description: |
         Submits an observation state and one or more structured questions to the
-        calibrated decision engine. Returns deterministic categorical picks and
-        exact calibrated probability distributions without prose overhead.
+        calibrated decision engine. Returns deterministic categorical picks,
+        exact calibrated probability distributions, and optional dual-sided explainability evidence.
       operationId: executeSystemOne
       security:
         - BearerAuth: []
@@ -44,49 +46,124 @@ paths:
             schema:
               $ref: '#/components/schemas/SystemOneRequest'
             examples:
-              loan_covenant_check:
-                summary: Loan Covenant Breach Evaluation
+              choice_with_options:
+                summary: Choice Evaluation with Options & Explainability
                 value:
-                  state: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year. Cash balance is $4.2M."
+                  state: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M, sufficient for 2 quarters."
+                  model: "inevitable-senatus-1.0"
+                  reasons: true
                   questions:
-                    covenant_breach_risk:
+                    covenant_posture:
                       type: choice
-                      instructions: "Will the borrower breach covenant thresholds in the subsequent quarter?"
+                      instructions: "Classify borrower covenant posture for the subsequent quarter"
+                      options:
+                        - "COMPLIANT"
+                        - "WATCHLIST"
+                        - "BREACH"
                       criteria:
-                        yes: "Covenant ratio exceeds 3.50x or technical default declared"
-                        no: "Borrower maintains covenant compliance within allowable cushion"
-                    liquidity_warning:
+                        COMPLIANT: "Covenant cushion exceeds 15% with stable operational cash flow"
+                        WATCHLIST: "Covenant cushion within 10% threshold or EBITDA down >10%"
+                        BREACH: "Covenant ratio breaches 3.50x or technical default declared"
+              binary_noul_check:
+                summary: Binary Noul Proposition Check
+                value:
+                  state: "Supplier delivered 98.4% of order volume on time. Defect rate remained at 0.12%. Payment was processed 4 days ahead of scheduled term."
+                  model: "inevitable-messis-31B-1.2"
+                  questions:
+                    supplier_qualified:
                       type: noul
-                      instructions: "Is cash cushion insufficient to service Q4 obligations?"
+                      instructions: "Does supplier meet Tier 1 preferred vendor criteria?"
+              rubric_score_evaluation:
+                summary: Ordinal Rubric Score Evaluation
+                value:
+                  state: "Portfolio concentration in commercial real estate increased from 18% to 27%. Loan-to-value ratio is 74% with debt service coverage ratio at 1.18x."
+                  model: "inevitable-urus-31B-1.0"
+                  questions:
+                    cre_risk_rating:
+                      type: score
+                      instructions: "Assess commercial real estate portfolio risk posture"
+                      levels:
+                        - "Critical Risk"
+                        - "High Risk"
+                        - "Moderate Risk"
+                        - "Low Risk"
+                        - "Negligible Risk"
       responses:
         '200':
-          description: Successful decision response with calibrated probabilities and audit receipt
+          description: Successful decision response with calibrated probabilities, optional reasons, and audit receipt
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemOneResponse'
               examples:
-                covenant_breach_response:
-                  summary: Loan Covenant Breach Output
+                choice_with_reasons_response:
+                  summary: Choice Response with Dual-Sided Explainability
                   value:
-                    model: "inevitable-senatus-62B-1.0"
+                    model: "inevitable-senatus-1.0"
                     answers:
-                      covenant_breach_risk:
-                        choice: "yes"
-                        confidence: 0.8842
+                      covenant_posture:
+                        choice: "WATCHLIST"
+                        confidence: 0.8420
                         probabilities:
-                          yes: 0.8842
-                          no: 0.1158
-                      liquidity_warning:
-                        choice: "no"
-                        noul: 0.312
-                        confidence: 0.688
-                        probabilities:
-                          yes: 0.3120
-                          no: 0.6880
+                          COMPLIANT: 0.0520
+                          WATCHLIST: 0.8420
+                          BREACH: 0.1060
+                        reasons:
+                          for:
+                            - fact: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x."
+                              effect: "Cushion beneath covenant threshold has narrowed to 8 basis points (2.3% margin)."
+                            - fact: "EBITDA dropped 14% year-over-year."
+                              effect: "Satisfies the watchlist trigger condition of operational earnings decline exceeding 10%."
+                          against:
+                            - fact: "Unrestricted cash is $4.2M, sufficient for 2 quarters."
+                              effect: "Near-term liquidity provides adequate runway preventing imminent technical breach."
                     latency_ms: 114.8
                     audit:
                       hash: "sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2"
+                      standard: "OCC SR 11-7 / Federal Reserve SR 11-7"
+                      receipt: "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
+                noul_binary_response:
+                  summary: Binary Noul Response
+                  value:
+                    model: "inevitable-messis-31B-1.2"
+                    answers:
+                      supplier_qualified:
+                        choice: "yes"
+                        noul: 0.9412
+                        confidence: 0.9412
+                        probabilities:
+                          yes: 0.9412
+                          no: 0.0588
+                    latency_ms: 54.2
+                    audit:
+                      hash: "sha256:c57b8303f0b2f152d2b1f8efd0d1e37bc4493e839e94bfbaaecead32ffaa8892"
+                      standard: "OCC SR 11-7 / Federal Reserve SR 11-7"
+                      receipt: "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
+                score_rubric_response:
+                  summary: Ordinal Rubric Score Response
+                  value:
+                    model: "inevitable-urus-31B-1.0"
+                    answers:
+                      cre_risk_rating:
+                        choice: "High Risk"
+                        score: 1.28
+                        discrete_score: 1
+                        confidence: 0.7640
+                        legend:
+                          "0": "Critical Risk"
+                          "1": "High Risk"
+                          "2": "Moderate Risk"
+                          "3": "Low Risk"
+                          "4": "Negligible Risk"
+                        probabilities:
+                          "0": 0.1240
+                          "1": 0.7640
+                          "2": 0.0980
+                          "3": 0.0120
+                          "4": 0.0020
+                    latency_ms: 78.4
+                    audit:
+                      hash: "sha256:2f97a5b172a2db77dae360bfa4429944a9557ec66a70e7e17743ce81b0a5015e"
                       standard: "OCC SR 11-7 / Federal Reserve SR 11-7"
                       receipt: "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
         '400':
@@ -103,7 +180,7 @@ paths:
       summary: Batch System 1 Decisions
       description: |
         Processes up to 1,000 independent decision scenarios in a single high-throughput
-        pipelined request. Ideal for portfolio-level stress testing and DecisionBench evaluations.
+        pipelined request. Ideal for portfolio-level stress testing and high-volume classification.
       operationId: executeSystemOneBatch
       security:
         - BearerAuth: []
@@ -114,86 +191,52 @@ paths:
             schema:
               type: object
               required:
-                - items
+                - requests
               properties:
-                items:
+                requests:
                   type: array
+                  minItems: 1
                   maxItems: 1000
+                  description: Array of individual SystemOneRequest objects to execute concurrently.
                   items:
-                    type: object
-                    required:
-                      - id
-                      - payload
-                    properties:
-                      id:
-                        type: string
-                        example: "item-001"
-                      payload:
-                        $ref: '#/components/schemas/SystemOneRequest'
+                    $ref: '#/components/schemas/SystemOneRequest'
       responses:
         '200':
-          description: Batch evaluation results
+          description: Array of decision outcomes matching the order of input requests
           content:
             application/json:
               schema:
                 type: object
+                required:
+                  - results
+                  - total_scenarios
+                  - batch_latency_ms
                 properties:
-                  total:
+                  total_scenarios:
                     type: integer
-                    example: 100
-                  completed:
-                    type: integer
-                    example: 100
-                  elapsed_ms:
+                    example: 250
+                  batch_latency_ms:
                     type: number
                     example: 1420.5
                   results:
                     type: array
                     items:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                        response:
-                          $ref: '#/components/schemas/SystemOneResponse'
-
-  /healthz:
-    get:
-      summary: Health and Cold-Start Status
-      description: Returns cluster health, loaded model ID, GPU memory usage, and warm container readiness.
-      operationId: checkHealth
-      responses:
-        '200':
-          description: Cluster is healthy and ready for inference
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: "ok"
-                  model:
-                    type: string
-                    example: "inevitable-messis-31B-1.2"
-                  gpu:
-                    type: string
-                    example: "NVIDIA H100 80GB SXM5"
-                  vram_allocated_gb:
-                    type: number
-                    example: 31.0
-                  warm:
-                    type: boolean
-                    example: true
+                      $ref: '#/components/schemas/SystemOneResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /v1/models:
     get:
       summary: List Available Decision Models
-      description: Enumerates registered decision heads, architectures, calibrated Brier scores, and precision modes.
+      description: Returns real-time health, latency profile, and architecture specifications for active decision heads.
       operationId: listModels
       responses:
         '200':
-          description: List of available decision models
+          description: Roster of active models and deployment endpoints
           content:
             application/json:
               schema:
@@ -203,6 +246,29 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/ModelMetadata'
+
+  /healthz:
+    get:
+      summary: Cluster Health Status
+      description: Real-time GPU execution readiness, weights integrity, and license verification.
+      operationId: getHealthStatus
+      responses:
+        '200':
+          description: Healthy cluster
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  gpu_readiness:
+                    type: boolean
+                    example: true
+                  engine_version:
+                    type: string
+                    example: "1.2.0"
 
 components:
   securitySchemes:
@@ -217,24 +283,50 @@ components:
       type: object
       required:
         - state
-        - questions
       properties:
         state:
           type: string
           description: Full context, scenario text, transaction ledger, or document snapshot to evaluate.
           maxLength: 100000
-          example: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year."
+          example: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M."
+        question:
+          type: string
+          description: Single decision proposition or question shorthand. Used when making a direct single-query decision call without nesting under questions.
+          example: "Should credit limit be expanded, maintained, or constrained?"
+        options:
+          type: array
+          description: Candidate decision option labels for direct evaluation. Explicit discrete choices to classify between.
+          items:
+            type: string
+          example:
+            - "EXPAND"
+            - "MAINTAIN"
+            - "CONSTRAIN"
         questions:
           type: object
-          description: Dictionary of named questions keyed by unique question identifier.
+          description: Dictionary of structured questions keyed by unique question identifier. Supports choice, noul, and score types.
           minProperties: 1
           maxProperties: 20
           additionalProperties:
             $ref: '#/components/schemas/QuestionSpec'
+        model:
+          type: string
+          description: Model or council identifier to execute.
+          enum:
+            - "inevitable-senatus-1.0"
+            - "inevitable-messis-31B-1.2"
+            - "inevitable-urus-31B-1.0"
+            - "baselabs/bison-1"
+          example: "inevitable-senatus-1.0"
+        reasons:
+          type: boolean
+          default: false
+          description: Opt-in explainability attribution. When true, returns grounded facts from the input state pushing for and against the winning decision.
+          example: true
         domain:
           type: string
           enum: [markets, verification, finance, legal, general]
-          description: Optional domain hint used for optimal Dual Council weighting.
+          description: Optional domain hint used for optimal Dual Council routing and weighting.
           example: "finance"
 
     QuestionSpec:
@@ -247,23 +339,45 @@ components:
           type: string
           enum: [choice, noul, score]
           description: |
-            * `choice`: Multi-option discrete classification (e.g., categorical outcomes).
-            * `noul`: Binary yes/no proposition calibrated directly as P(yes).
-            * `score`: Ordinal rubric integer rating from 1 to N.
+            The three fundamental input question types:
+            * `choice`: Multi-option discrete classification across specified options with full probability distribution.
+            * `noul`: Binary proposition calibrated directly as P(yes) without separate confidence.
+            * `score`: Continuous ordinal rubric rating returning expected position and discrete level probabilities.
           example: "choice"
         instructions:
           type: string
-          description: The specific question or proposition to judge.
+          description: The specific question, proposition, or rubric instruction to judge.
           maxLength: 4000
-          example: "Will the borrower breach covenant thresholds in the subsequent quarter?"
+          example: "Classify borrower covenant posture for the subsequent quarter"
+        options:
+          type: array
+          description: Candidate discrete option labels for choice questions (e.g. ["APPROVE", "REJECT", "HOLD"]).
+          items:
+            type: string
+          example:
+            - "COMPLIANT"
+            - "WATCHLIST"
+            - "BREACH"
         criteria:
           type: object
-          description: Mapping of candidate options to descriptive decision boundaries.
+          description: Semantic criteria mapping option labels to descriptive decision boundaries.
           additionalProperties:
             type: string
           example:
-            yes: "Covenant ratio exceeds 3.50x or technical default declared"
-            no: "Borrower maintains covenant compliance within allowable cushion"
+            COMPLIANT: "Borrower maintains covenant cushion exceeding 15% with stable cash flows"
+            WATCHLIST: "Covenant cushion within 10% threshold or EBITDA down >10%"
+            BREACH: "Covenant ratio breaches 3.50x or technical default declared"
+        levels:
+          type: array
+          description: Ordered rubric scale levels for score questions, lowest level first.
+          items:
+            type: string
+          example:
+            - "Critical Risk"
+            - "High Risk"
+            - "Moderate Risk"
+            - "Low Risk"
+            - "Negligible Risk"
 
     SystemOneResponse:
       type: object
@@ -275,7 +389,7 @@ components:
         model:
           type: string
           description: The active model ID or ensemble head that produced the judgment.
-          example: "inevitable-senatus-62B-1.0"
+          example: "inevitable-senatus-1.0"
         answers:
           type: object
           description: Judgments for each submitted question key.
@@ -290,14 +404,11 @@ components:
 
     QuestionAnswer:
       type: object
-      required:
-        - choice
-        - probabilities
       properties:
         choice:
           type: string
           description: The winning categorical label or boolean outcome.
-          example: "yes"
+          example: "WATCHLIST"
         confidence:
           type: number
           format: float
@@ -310,13 +421,60 @@ components:
             type: number
             format: float
           example:
-            yes: 0.8842
-            no: 0.1158
+            COMPLIANT: 0.0812
+            WATCHLIST: 0.8842
+            BREACH: 0.0346
         noul:
           type: number
           format: float
-          description: Present only for noul questions. P(yes) directly without separate confidence.
+          description: Present only for noul questions. Direct calibrated probability of yes (P(yes)).
           example: 0.8842
+        score:
+          type: number
+          format: float
+          description: Present only for score questions. Continuous expected rubric position across the ordered scale.
+          example: 2.34
+        discrete_score:
+          type: integer
+          description: Present only for score questions. Index of the most probable discrete rubric level.
+          example: 2
+        legend:
+          type: object
+          description: Level index to rubric name mapping for score questions.
+          additionalProperties:
+            type: string
+        reasons:
+          $ref: '#/components/schemas/ReasonsAttribution'
+
+    ReasonsAttribution:
+      type: object
+      description: Dual-sided explainability evidence extracted directly from the state.
+      properties:
+        for:
+          type: array
+          description: Up to three grounded factual quotes from the state supporting the primary decision.
+          items:
+            $ref: '#/components/schemas/ReasonItem'
+        against:
+          type: array
+          description: Up to three grounded factual quotes from the state opposing the primary decision.
+          items:
+            $ref: '#/components/schemas/ReasonItem'
+
+    ReasonItem:
+      type: object
+      required:
+        - fact
+        - effect
+      properties:
+        fact:
+          type: string
+          description: Short quote or grounded factual extraction from the input state.
+          example: "Borrower debt-to-equity ratio reached 3.42x at Q3 close."
+        effect:
+          type: string
+          description: Concise clause explaining the operational effect on the decision boundary.
+          example: "Covenant cushion has narrowed to 8 basis points beneath the 3.50x ceiling."
 
     AuditMetadata:
       type: object
@@ -342,19 +500,19 @@ components:
       properties:
         id:
           type: string
-          example: "inevitable-senatus-62B-1.0"
+          example: "inevitable-senatus-1.0"
         name:
           type: string
           example: "Inevitable Senatus 62B"
         architecture:
           type: string
-          example: "Dual Council MoE (Messis 31B 65% + Bison 31B 35%)"
-        decisionbench_accuracy:
-          type: number
-          example: 92.44
-        brier_score:
-          type: number
-          example: 0.0450
+          example: "Dual Council MoE (Messis 31B 75% + Urus 31B 25%)"
+        tier:
+          type: string
+          example: "judgment"
+        context_window:
+          type: integer
+          example: 131072
         median_latency_ms:
           type: number
           example: 218.4

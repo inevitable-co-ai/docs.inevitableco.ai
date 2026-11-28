@@ -12,7 +12,7 @@ flowchart TD
     Client[Institutional Application Client] -->|Private Subnet / mTLS| Ingress[VPC Ingress Controller]
     subgraph Isolated Private VPC
         Ingress --> Node1[Dedicated SXM5 GPU: Messis 31B]
-        Ingress --> Node2[Dedicated SXM5 GPU: Urus 31B / Bison 1]
+        Ingress --> Node2[Dedicated SXM5 GPU: Urus 31B]
         Node1 --> Audit[Append-Only Audit Ledger]
         Node2 --> Audit
     end
@@ -24,10 +24,10 @@ flowchart TD
 
 | Model | GPU Type | VRAM Required | Precision |
 | :--- | :--- | :--- | :--- |
-| **Urus 31B** | 1 × NVIDIA H100 (80GB) or L40S | 36.2 GiB | FP8 |
-| **Messis 31B** | 1 × NVIDIA H100 (80GB) | 31.0 GiB | FP8 |
-| **Bison 1 31B** | 1 × NVIDIA H100 (80GB) | 60.9 GiB | BF16 |
-| **Senatus 62B (Dual Council)** | 2 × NVIDIA H100 (80GB) | 91.9 GiB combined | FP8 / BF16 Hybrid |
+| **Urus 31B** | 1 × NVIDIA H100 (80GB) or L40S | 36.2 GiB | Native FP8 |
+| **Messis 31B** | 1 × NVIDIA H100 (80GB) | 31.0 GiB | Native FP8 |
+| **Senatus 62B (Dual Council)** | 2 × NVIDIA H100 (80GB) | 67.2 GiB combined (Messis + Urus) | Native FP8 |
+| **Bison 1 31B** *(Legacy Baseline)* | 1 × NVIDIA H100 (80GB) | 60.9 GiB | BF16 |
 
 ---
 

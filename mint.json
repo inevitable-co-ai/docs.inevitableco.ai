@@ -39,11 +39,6 @@
       "name": "API Reference",
       "icon": "code",
       "url": "api-reference/systemone"
-    },
-    {
-      "name": "Leaderboard",
-      "icon": "trophy",
-      "url": "guides/decisionbench"
     }
   ],
   "navigation": [
@@ -55,6 +50,14 @@
       ]
     },
     {
+      "group": "API Reference",
+      "pages": [
+        "api-reference/systemone",
+        "api-reference/models",
+        "api-reference/batch"
+      ]
+    },
+    {
       "group": "Model Architecture",
       "pages": [
         "models/senatus-62b",
@@ -63,10 +66,9 @@
       ]
     },
     {
-      "group": "Institutional Guides",
+      "group": "Architecture & Compliance",
       "pages": [
         "guides/dual-council",
-        "guides/decisionbench",
         "guides/regulatory-audit-sr11-7"
       ]
     },
@@ -76,14 +78,6 @@
         "guides/in-vpc-deployment",
         "guides/snowflake-spcs",
         "guides/aws-marketplace"
-      ]
-    },
-    {
-      "group": "API Reference",
-      "pages": [
-        "api-reference/systemone",
-        "api-reference/models",
-        "api-reference/batch"
       ]
     }
   ],

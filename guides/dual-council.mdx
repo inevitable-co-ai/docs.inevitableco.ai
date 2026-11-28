@@ -1,21 +1,23 @@
 ---
 title: "Dual Council Architecture"
-description: "How the 65/35 Mixture of Experts achieves state-of-the-art decision calibration"
+description: "How the synchronous Mixture of Experts achieves deterministic decision consensus"
 ---
 
 ## Consensus Gating
 
-The Inevitable Dual Council combines two specialized models running in parallel on independent H100 GPU instances:
-1. **Messis 31B (65% Weight):** Trained on bidirectional market prediction and empirical truth resolution.
-2. **BaseLabs Bison 1 (35% Weight):** Highly conservative safety and claim verification base model.
+The Inevitable Dual Council combines two specialized non-causal decision models running in parallel on independent GPU instances:
+1. **Messis 31B:** Trained on prediction market forecasting, macroeconomic events, and empirical truth resolution.
+2. **Urus 31B:** Engineered for enterprise risk, covenant compliance, transaction gating, and counterparty evaluation.
+
+*(Note: Urus 31B is Inevitable's dedicated enterprise market risk engine in native FP8. BaseLabs Bison 1 is a separate 31B model used in earlier research configurations).*
 
 ```mermaid
 graph TD
     Input[Input Scenario State] --> P1[Messis 31B: 107ms]
-    Input --> P2[Bison 1 31B: 227ms]
-    P1 -->|Probabilities P_m| Gater[Deterministic Linear Resolver]
-    P2 -->|Probabilities P_b| Gater
-    Gater -->|0.65 P_m + 0.35 P_b| Output[Final Calibrated Judgment]
+    Input --> P2[Urus 31B: 52ms]
+    P1 -->|Probabilities P_messis| Gater[Deterministic Linear Resolver]
+    P2 -->|Probabilities P_urus| Gater
+    Gater -->|w_m P_m + w_u P_u| Output[Final Calibrated Judgment]
     Gater -->|Divergence Metric| Tension[Disagreement Signal / Human Escalation]
 ```
 
@@ -23,20 +25,20 @@ graph TD
 
 ## Domain Routing Weights
 
-When a domain hint is provided, the weighting dynamically shifts to maximize calibration:
+When a domain hint is provided, the weighting dynamically shifts to optimize calibration for the specific problem domain:
 
-| Domain | Messis Weight | Bison / Urus Weight | Optimization Target |
+| Domain | Messis Weight | Urus Weight | Optimization Target |
 | :--- | :--- | :--- | :--- |
-| **markets** | 1.00 | 0.00 | Pure Kalshi prediction market calibration |
-| **verification** | 0.60 | 0.40 | Claim refutation and fact verification |
-| **finance / general** | 0.65 | 0.35 | Credit risk, underwriting, general decision tasks |
+| **`markets`** | 1.00 | 0.00 | Pure prediction market calibration and event forecasting |
+| **`verification`** | 0.60 | 0.40 | Claim refutation, document audit, and fact verification |
+| **`finance` / `general`** | 0.75 | 0.25 | Credit risk, underwriting, and covenant monitoring |
 
 ---
 
-## Empirical Verification
+## Disagreement Tension Metric
 
-On the 1,071 DecisionBench tasks, Dual Council achieved:
-* **92.44% Accuracy** (990/1,071 correct)
-* **0.0450 Brier Score**
-* Wilson 95% Confidence Interval: `[90.7%, 93.9%]`
-* Audit Hash: `sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2`
+Single-model systems cannot communicate when an edge case falls into an architectural blind spot. The Dual Council introduces a structural safeguard:
+
+$$\Delta = \max_y | \hat{p}_{\text{Messis}}(y) - \hat{p}_{\text{Urus}}(y) |$$
+
+When $\Delta$ exceeds the configured escalation threshold (default: 0.20), the response payload returns an elevated disagreement indicator. Downstream systems can use this signal to route edge cases to human underwriters or secondary risk committees, satisfying institutional model governance requirements.

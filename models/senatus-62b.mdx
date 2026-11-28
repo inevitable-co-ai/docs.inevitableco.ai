@@ -1,13 +1,13 @@
 ---
 title: "Inevitable Senatus 62B"
-description: "Flagship Dual Council Mixture-of-Experts decision engine (Messis 31B 65% + Bison 31B 35%)"
+description: "Flagship Dual Council Mixture-of-Experts decision engine combining Messis 31B and Urus 31B"
 ---
 
 ## Overview
 
-**Inevitable Senatus 62B** is the flagship decision engine of the Inevitable model family. It unifies the probabilistic market forecasting precision of **Messis 31B** with the conservative risk and verification gating of **BaseLabs Bison 1 (31B)** into a synchronized 62-billion parameter Dual Council ensemble.
+**Inevitable Senatus 62B** is the flagship decision engine of the Inevitable model family. It unifies the probabilistic forecasting precision of **Messis 31B** with the enterprise risk and compliance gating of **Urus 31B** into a synchronized 62-billion parameter Dual Council ensemble.
 
-In independent empirical testing on the full 1,071-row **DecisionBench** benchmark suite, Senatus 62B achieved **92.44% accuracy** (990/1,071 tasks correct), outperforming all standalone commercial decision models.
+Each input is evaluated concurrently by both non-causal decision heads on dedicated GPU instances. The results are resolved deterministically using domain-calibrated linear consensus weights, paired with an internal disagreement tension signal.
 
 ---
 
@@ -15,30 +15,53 @@ In independent empirical testing on the full 1,071-row **DecisionBench** benchma
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable-senatus-62B-1.0` |
-| **Total Parameters** | 62 Billion (2 × 31B) |
-| **Active Parameters** | 62 Billion |
+| **Model ID** | `inevitable-senatus-1.0` |
+| **Total Parameters** | 62 Billion (2 × 31B dense heads) |
+| **Ensemble Members** | Messis 31B-1.2 (Forecasting) + Urus 31B-1.0 (Risk Gating) |
 | **Architecture** | Dual Council Synchronous Mixture of Experts |
-| **Ensemble Ratio** | 65% Messis (Forecasting) / 35% Bison (Risk Gating) |
-| **Precision** | FP8 / BF16 Hybrid |
-| **Median Latency** | 218.4 ms (H100 SXM5 SXM) |
-| **p95 Latency** | 448.9 ms |
-| **Throughput** | 640 requests / second |
-| **DecisionBench Accuracy** | **92.44%** (Wilson 95% CI: `[90.7%, 93.9%]`) |
-| **Brier Calibration Score** | **0.0450** |
-| **ECE (Expected Calibration Error)** | **1.82%** |
+| **Default Weighting** | 75% Messis / 25% Urus (General domain) |
+| **Precision** | Native FP8 |
+| **Median Latency** | 218.4 ms (dual parallel execution) |
+| **VRAM Footprint** | 67.2 GiB combined (31.0 GiB Messis + 36.2 GiB Urus) |
+| **Input Question Types** | Choice, Noul (Binary), Score (Ordinal Rubric) |
+| **Explainability** | Dual-sided grounded fact attribution (`reasons`) |
 | **Regulatory Audit Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
-| **Audit Hash** | `sha256:1d80d1d47aea41c43a3060f99478f793eef92e92da3072bd94553315a6b7d0a2` |
 
 ---
 
-## Why Dual Council Consensus?
+## The Dual Council Architecture
 
-Single-model classification often suffers from directional bias:
-* Pure generative models tend to exhibit optimism bias on long-tail scenarios.
-* Pure risk-weighted models can be overly conservative, misclassifying high-cushion compliance events.
+### Two Specialized Heads
+1. **Messis 31B:** Trained on prediction markets, macroeconomic events, and empirical truth resolution. Highly calibrated on forward-looking probabilistic outcomes.
+2. **Urus 31B:** Engineered for enterprise financial risk, covenant compliance, transaction fraud screening, and counterparty evaluation. Highly sensitive to constraint boundaries.
 
-Senatus solves this through deterministic linear consensus:
-$$\hat{p}_{\text{Senatus}}(y) = 0.65 \cdot \hat{p}_{\text{Messis}}(y) + 0.35 \cdot \hat{p}_{\text{Bison}}(y)$$
+*(Note: Urus is Inevitable's proprietary 31B risk gating head running in native FP8. BaseLabs Bison 1 is a separate 31B base model used in earlier legacy research councils).*
 
-When Messis and Bison diverge by more than 20% in probability, the response flags an internal council tension metric, allowing downstream risk systems to route the decision for human-in-the-loop audit.
+```mermaid
+graph TD
+    Input[Input Scenario State] --> P1[Messis 31B: 107ms]
+    Input --> P2[Urus 31B: 52ms]
+    P1 -->|Distribution P_messis| Gater[Deterministic Linear Consensus Resolver]
+    P2 -->|Distribution P_urus| Gater
+    Gater -->|w_m P_m + w_u P_u| Output[Calibrated Posterior Judgment]
+    Gater -->|Divergence Metric| Tension[Disagreement Signal / Escalation]
+```
+
+---
+
+## Mathematical Consensus & Tension Escalation
+
+The final posterior distribution is resolved via linear combination:
+
+$$\hat{p}_{\text{Senatus}}(y) = w_{\text{Messis}} \cdot \hat{p}_{\text{Messis}}(y) + w_{\text{Urus}} \cdot \hat{p}_{\text{Urus}}(y)$$
+
+### Domain Weight Presets
+
+| Domain Hint | Messis Weight | Urus Weight | Optimization Target |
+| :--- | :--- | :--- | :--- |
+| `markets` | 1.00 | 0.00 | Pure Kalshi and prediction market event resolution |
+| `verification` | 0.60 | 0.40 | Claim refutation, evidence checking, and truth verification |
+| `general` / `finance` | 0.75 | 0.25 | Balanced credit underwriting, compliance gating, and risk decisions |
+
+### Council Disagreement Gating
+When Messis and Urus diverge significantly on an outcome (divergence metric $> 0.20$), the engine flags an internal tension signal. This enables automated workflows to escalate high-disagreement decisions to human compliance officers or secondary audit pipelines.
