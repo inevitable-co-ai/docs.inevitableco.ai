@@ -29,68 +29,66 @@
     "name": "Request In-VPC Cluster",
     "url": "https://inevitableco.ai/#contact"
   },
-  "anchors": [
-    {
-      "name": "Introduction",
-      "icon": "book-open",
-      "url": "introduction"
-    },
-    {
-      "name": "Documentation",
-      "icon": "book",
-      "url": "quickstart"
-    },
-    {
-      "name": "API Reference",
-      "icon": "code",
-      "url": "api-reference/systemone"
-    }
-  ],
-  "navigation": [
-    {
-      "group": "Overview",
-      "pages": [
-        "introduction"
-      ]
-    },
-    {
-      "group": "Get Started",
-      "pages": [
-        "quickstart"
-      ]
-    },
-    {
-      "group": "Model Architecture",
-      "pages": [
-        "models/senatus-62b",
-        "models/urus-31b",
-        "models/messis-31b"
-      ]
-    },
-    {
-      "group": "Architecture & Compliance",
-      "pages": [
-        "guides/dual-council",
-        "guides/regulatory-audit-sr11-7"
-      ]
-    },
-    {
-      "group": "Deployment & Integrations",
-      "pages": [
-        "guides/in-vpc-deployment",
-        "guides/snowflake-spcs",
-        "guides/aws-marketplace"
-      ]
-    },
-    {
-      "group": "API Reference",
-      "pages": [
-        "api-reference/systemone",
-        "api-reference/models",
-        "api-reference/batch"
-      ]
-    }
-  ],
+  "navigation": {
+    "anchors": [
+      {
+        "anchor": "Introduction",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          }
+        ]
+      },
+      {
+        "anchor": "Documentation",
+        "icon": "book",
+        "groups": [
+          {
+            "group": "Model Architecture",
+            "pages": [
+              "models/senatus-62b",
+              "models/urus-31b",
+              "models/messis-31b"
+            ]
+          },
+          {
+            "group": "Architecture & Compliance",
+            "pages": [
+              "guides/dual-council",
+              "guides/regulatory-audit-sr11-7"
+            ]
+          },
+          {
+            "group": "Deployment & Integrations",
+            "pages": [
+              "guides/in-vpc-deployment",
+              "guides/snowflake-spcs",
+              "guides/aws-marketplace"
+            ]
+          }
+        ]
+      },
+      {
+        "anchor": "API Reference",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/systemone",
+              "api-reference/models",
+              "api-reference/batch"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "footerSocials": {
     "github": "https://github.com/inevitable-co-ai",
     "x": "https://x.com/inevitableco_ai",
