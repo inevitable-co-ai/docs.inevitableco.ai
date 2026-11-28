@@ -1,18 +1,18 @@
 ---
-title: "In-VPC Modal H100 Deployment"
+title: "In-VPC Dedicated GPU Deployment"
 description: "Deploy private Inevitable GPU inference clusters with zero external network egress"
 ---
 
 ## Overview
 
-For institutional banks, insurance providers, and asset managers subject to strict data sovereignty rules, Inevitable models can be deployed entirely inside your own VPC or a dedicated Modal enterprise cluster.
+For institutional banks, insurance providers, and asset managers subject to strict data sovereignty rules, Inevitable models can be deployed entirely inside your own VPC or dedicated GPU infrastructure.
 
 ```mermaid
 flowchart TD
     Client[Institutional Application Client] -->|Private Subnet / mTLS| Ingress[VPC Ingress Controller]
     subgraph Isolated Private VPC
-        Ingress --> Node1[Modal H100 SXM5: Messis 31B]
-        Ingress --> Node2[Modal H100 SXM5: Urus 31B / Bison 1]
+        Ingress --> Node1[Dedicated SXM5 GPU: Messis 31B]
+        Ingress --> Node2[Dedicated SXM5 GPU: Urus 31B / Bison 1]
         Node1 --> Audit[Append-Only Audit Ledger]
         Node2 --> Audit
     end
@@ -33,10 +33,14 @@ flowchart TD
 
 ## Deployment Configuration
 
-Use the official Inevitable Modal runner script (`scripts/modal/serve_inevitable_decision_31b_20.py`):
+Use the official Inevitable container runner image (`ghcr.io/inevitableco/systemone:latest`):
 
 ```bash
-modal deploy scripts/modal/serve_inevitable_decision_31b_20.py
+docker run --gpus all -d \
+  -p 8080:8080 \
+  -e MODEL_NAME=inevitable-senatus-1.0 \
+  -e AUDIT_SIGNING_KEY=$INEVITABLE_AUDIT_KEY \
+  ghcr.io/inevitableco/systemone:latest
 ```
 
 The container cold-starts in under 12 seconds and maintains warm persistent memory snapshots for instantaneous 52ms inference.

@@ -3,7 +3,7 @@
   "info": {
     "title": "Inevitable System 1 Decision API",
     "version": "1.0.0",
-    "description": "Ultra-low-latency deterministic and calibrated decision heads engineered for\nsub-100ms financial, risk, and prediction market classification.\n\n### Architectural Highlights\n* **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.\n* **Calibrated Probabilities:** High-precision calibration (Brier scores 0.045 to 0.068) on market events.\n* **Dual Council Consensus:** 65/35 Mixture-of-Experts blending Messis 31B forecasting with Urus/Bison risk gating.\n* **Zero Data Egress:** Fully containerized for In-VPC deployment (Modal H100, Snowflake SPCS, AWS Marketplace).\n* **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.\n",
+    "description": "Ultra-low-latency deterministic and calibrated decision heads engineered for\nsub-100ms financial, risk, and prediction market classification.\n\n### Architectural Highlights\n* **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.\n* **Calibrated Probabilities:** High-precision calibration (Brier scores 0.045 to 0.068) on market events.\n* **Dual Council Consensus:** 65/35 Mixture-of-Experts blending Messis 31B forecasting with Urus/Bison risk gating.\n* **Zero Data Egress:** Fully containerized for In-VPC deployment (Dedicated GPU, Snowflake SPCS, AWS Marketplace).\n* **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.\n",
     "contact": {
       "name": "Inevitable Engineering",
       "url": "https://inevitableco.ai",
@@ -16,20 +16,12 @@
   },
   "servers": [
     {
-      "url": "https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run",
-      "description": "Modal H100 GPU Serverless Cluster (Messis 31B 1.2)"
-    },
-    {
-      "url": "https://david-95027--inevitable-urus-31b-1-0-fp8-inevitabledecis-6ff273.us-east.modal.run",
-      "description": "Modal H100 GPU Serverless Cluster (Urus 31B 1.0 FP8)"
-    },
-    {
-      "url": "https://david-95027--inevitable-bison-1-bison1-web.us-east.modal.run",
-      "description": "Modal H100 GPU Serverless Cluster (BaseLabs Bison 1 31B)"
-    },
-    {
       "url": "https://api.inevitableco.ai",
-      "description": "Inevitable Unified API Gateway (Dual Council Senatus 62B)"
+      "description": "Production API Gateway (US East)"
+    },
+    {
+      "url": "https://private-vpc.inevitableco.ai",
+      "description": "Private In-VPC Dedicated Cluster"
     }
   ],
   "paths": {
@@ -296,7 +288,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "description": "Modal / Inevitable API Bearer token (`PRISM_API_KEY` or `INEVITABLE_API_KEY`)."
+        "description": "Inevitable API Bearer token (`INEVITABLE_API_KEY`)."
       }
     },
     "schemas": {
@@ -501,7 +493,7 @@
               "type": "string"
             },
             "example": [
-              "Modal H100",
+              "In-VPC Dedicated Cluster",
               "Snowflake SPCS",
               "AWS Marketplace Private Offer"
             ]

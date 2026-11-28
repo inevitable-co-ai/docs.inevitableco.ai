@@ -22,7 +22,7 @@ Submit an observation `state` and one or more `questions` to the `/v1/systemone`
 <CodeGroup>
 
 ```bash cURL
-curl -X POST "https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone" \
+curl -X POST "https://api.inevitableco.ai/v1/systemone" \
   -H "Authorization: Bearer $INEVITABLE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -43,7 +43,7 @@ curl -X POST "https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us
 ```python Python SDK
 import httpx
 
-url = "https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone"
+url = "https://api.inevitableco.ai/v1/systemone"
 headers = {
     "Authorization": f"Bearer {INEVITABLE_API_KEY}",
     "Content-Type": "application/json"
@@ -75,7 +75,7 @@ print(f"Audit Hash: {result['audit']['hash']}")
 ```typescript TypeScript
 import axios from 'axios';
 
-const url = 'https://david-95027--prism-decision-31b-1-2-prismdecision12-web.us-east.modal.run/v1/systemone';
+const url = 'https://api.inevitableco.ai/v1/systemone';
 
 const payload = {
   state: 'Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant threshold is 3.50x. EBITDA dropped 14% year-over-year. Cash balance is $4.2M.',
@@ -145,7 +145,7 @@ The response is typed JSON with zero prose formatting:
     Learn how the 65/35 mixture of experts yields 92.44% DecisionBench accuracy.
   </Card>
   <Card title="In-VPC Deployment" icon="shield-halved" href="/guides/in-vpc-deployment">
-    Deploy dedicated Modal H100 GPU clusters within your private enterprise subnet.
+    Deploy dedicated GPU clusters within your private enterprise subnet.
   </Card>
   <Card title="API Reference" icon="code" href="/api-reference/systemone">
     Detailed OpenAPI 3.1 endpoint documentation and schema definitions.
