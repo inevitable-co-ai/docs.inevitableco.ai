@@ -1,0 +1,6 @@
+/* Hide search bar entry in standalone preview mode */
+#search-bar-entry,
+[data-layout-item="search-entry"],
+[data-search-item="trigger"] {
+  display: none !important;
+}

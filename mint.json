@@ -27,13 +27,18 @@
   ],
   "topbarCtaButton": {
     "name": "Request In-VPC Cluster",
-    "url": "https://inevitableco.ai/contact"
+    "url": "https://inevitableco.ai/#contact"
   },
   "anchors": [
     {
-      "name": "Documentation",
+      "name": "Introduction",
       "icon": "book-open",
       "url": "introduction"
+    },
+    {
+      "name": "Documentation",
+      "icon": "book",
+      "url": "quickstart"
     },
     {
       "name": "API Reference",
@@ -43,18 +48,15 @@
   ],
   "navigation": [
     {
-      "group": "Get Started",
+      "group": "Overview",
       "pages": [
-        "introduction",
-        "quickstart"
+        "introduction"
       ]
     },
     {
-      "group": "API Reference",
+      "group": "Get Started",
       "pages": [
-        "api-reference/systemone",
-        "api-reference/models",
-        "api-reference/batch"
+        "quickstart"
       ]
     },
     {
@@ -78,6 +80,14 @@
         "guides/in-vpc-deployment",
         "guides/snowflake-spcs",
         "guides/aws-marketplace"
+      ]
+    },
+    {
+      "group": "API Reference",
+      "pages": [
+        "api-reference/systemone",
+        "api-reference/models",
+        "api-reference/batch"
       ]
     }
   ],
