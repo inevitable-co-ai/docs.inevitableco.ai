@@ -1,6 +1,18 @@
-/* Hide search bar entry in standalone preview mode */
+/* Hide search trigger button, search bar entry, and search modal in standalone deployment */
+[data-search-item="trigger"],
+button[data-search-item="trigger"],
 #search-bar-entry,
 [data-layout-item="search-entry"],
-[data-search-item="trigger"] {
+div[data-search-item="trigger"],
+button[aria-label*="Search"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Ensure no search modal overlay appears */
+[role="dialog"]:has(input[placeholder*="mint login"]),
+[role="dialog"]:has([data-search-item]),
+div[data-search-modal] {
   display: none !important;
 }

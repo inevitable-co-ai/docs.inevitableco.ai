@@ -8,9 +8,19 @@ The `/v1/systemone` endpoint processes an observation `state` through Inevitable
 
 ---
 
-## The Three Question Input Types
+## Single-Pass Scenario Scoring
 
-Inevitable supports three distinct input question structures:
+Inevitable is engineered to **score an entire decision scenario in one pass**. Rather than making sequential calls or running token-by-token generation loops, you pass a single structured `state` and evaluate multiple questions of different types simultaneously:
+
+* **Binary Propositions (`noul`)**: Instant truth detection and probability of yes ($P(\text{yes}) \in [0.0, 1.0]$).
+* **Continuous Ordinal Rubrics (`score`)**: Position along an ordered rubric scale.
+* **Discrete Categorical Candidates (`choice`)**: Selection among discrete candidate options with normalized probability distributions.
+
+Because the non-causal dense encoder ingests the observation state once and forks simultaneously into specialized readout heads, an entire multi-question scenario resolves in a single forward pass under 100ms.
+
+---
+
+## The Three Question Input Types
 
 ### 1. `choice` (Categorical Multi-Option Classification)
 Used when a decision requires selecting one discrete option from a defined set of candidates.
@@ -21,27 +31,31 @@ Used when a decision requires selecting one discrete option from a defined set o
 ```json
 {
   "type": "choice",
-  "instructions": "Classify borrower covenant posture for the subsequent quarter",
-  "options": ["COMPLIANT", "WATCHLIST", "BREACH"],
+  "instructions": "Recommended owner workflow",
+  "options": [
+    "Executive sponsor outreach",
+    "Standard renewal track",
+    "Commercial concession"
+  ],
   "criteria": {
-    "COMPLIANT": "Covenant cushion exceeds 15% with stable operational cash flow",
-    "WATCHLIST": "Covenant cushion within 10% threshold or EBITDA down >10%",
-    "BREACH": "Covenant ratio breaches 3.50x or technical default declared"
+    "Executive sponsor outreach": "Key champions departed requiring executive re-engagement",
+    "Standard renewal track": "Healthy usage metrics and net retention support routine renewal",
+    "Commercial concession": "Active churn threat requires pricing or commercial incentives"
   }
 }
 ```
 
 ### 2. `noul` (Binary Proposition)
 Used for single hypothesis verification, solvency flags, default likelihood, and truth detection.
-* **`instructions`**: The binary proposition to judge (e.g. "Will this borrower default within 90 days?").
+* **`instructions`**: The binary proposition to judge (e.g. "Will the enterprise account renew?").
 * **`criteria`** *(optional)*: Boundary description defining what constitutes an affirmative outcome.
-* **Output**: Calibrated float probability of `yes` (`noul` between 0.0 and 1.0). The probability directly conveys confidence without inviting misinterpretation of an arbitrary second score.
+* **Output**: Calibrated float probability of `yes` (`noul` between 0.0 and 1.0). The probability directly conveys confidence without secondary uncalibrated scores.
 
 ```json
 {
   "type": "noul",
-  "instructions": "Does supplier meet Tier 1 preferred vendor criteria?",
-  "criteria": "On-time delivery exceeds 95% and defect rate remains under 0.25%"
+  "instructions": "Will the enterprise account renew?",
+  "criteria": "Customer executes renewal agreement prior to contract expiration"
 }
 ```
 
@@ -49,18 +63,16 @@ Used for single hypothesis verification, solvency flags, default likelihood, and
 Used when evaluating a scenario along an ordered scale where the true state may land between discrete rubric tiers.
 * **`instructions`**: The evaluation prompt or rating rubric.
 * **`levels`**: Ordered array of rubric level strings, from lowest level to highest level.
-* **Output**: Continuous expected rubric position (`score`, e.g. 1.28 on a 0 to 4 scale), discrete winning level index (`discrete_score`), winning label (`choice`), and normalized probabilities across each level.
+* **Output**: Continuous expected rubric position (`score`), discrete winning level index (`discrete_score`), winning label (`choice`), and normalized probabilities across each level.
 
 ```json
 {
   "type": "score",
-  "instructions": "Assess commercial real estate portfolio risk posture",
+  "instructions": "12-month account trajectory",
   "levels": [
-    "Critical Risk",
-    "High Risk",
-    "Moderate Risk",
-    "Low Risk",
-    "Negligible Risk"
+    "Contraction risk",
+    "Stable renewal",
+    "Likely expansion"
   ]
 }
 ```
@@ -91,8 +103,8 @@ Unlike generative LLMs that invent ungrounded post-hoc prose justifications, Ine
 
 ### Explainability Schema
 The resulting `reasons` payload returns structured evidence divided into two opposing vectors:
-* **`for`**: Up to three grounded factual quotes from the input state that pushed the model *toward* the winning option.
-* **`against`**: Up to three grounded factual quotes from the input state that pushed *against* the winning option (highlighting counter-risks, mitigating circumstances, or alternative factors).
+* **`for`**: Up to three grounded factual quotes from the input state that pushed the model *toward* the winning outcome.
+* **`against`**: Up to three grounded factual quotes from the input state that pushed *against* the winning outcome (highlighting counter-risks, mitigating factors, or opposing signals).
 
 Each reason object contains:
 * **`fact`**: Direct quote or grounded factual extraction from the input state.
@@ -102,18 +114,14 @@ Each reason object contains:
 "reasons": {
   "for": [
     {
-      "fact": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x.",
-      "effect": "Cushion beneath covenant threshold has narrowed to 8 basis points (2.3% margin)."
-    },
-    {
-      "fact": "EBITDA dropped 14% year-over-year.",
-      "effect": "Satisfies the watchlist trigger condition of operational earnings decline exceeding 10%."
+      "fact": "118% net retention, 18% YoY revenue growth, and declining churn",
+      "effect": "Points to durable account health and high underlying product value."
     }
   ],
   "against": [
     {
-      "fact": "Unrestricted cash is $4.2M, sufficient for 2 quarters.",
-      "effect": "Near-term liquidity provides adequate runway preventing imminent technical breach."
+      "fact": "Departure of two executive sponsors in Q3",
+      "effect": "Creates near-term champion risk and procurement uncertainty."
     }
   ]
 }
@@ -121,25 +129,44 @@ Each reason object contains:
 
 ---
 
-## Complete cURL Example
+## Complete Multi-Question Scenario Example (cURL)
+
+The following example demonstrates scoring an entire decision scenario in one pass, evaluating a `noul` binary check, a `score` ordinal trajectory, and a `choice` workflow action simultaneously:
 
 ```bash
 curl -X POST "https://api.inevitableco.ai/v1/systemone" \
   -H "Authorization: Bearer $INEVITABLE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.",
+    "state": "Q3 revenue grew 18% YoY to $612M. Net retention rose to 118%. Annual churn fell from 4.2% to 2.9%. Two executive sponsors departed in Q3.",
     "model": "inevitable-senatus-1.0",
     "reasons": true,
     "questions": {
-      "covenant_posture": {
+      "renewal_probability": {
+        "type": "noul",
+        "instructions": "Will the enterprise account renew?"
+      },
+      "account_trajectory": {
+        "type": "score",
+        "instructions": "12-month account trajectory",
+        "levels": [
+          "Contraction risk",
+          "Stable renewal",
+          "Likely expansion"
+        ]
+      },
+      "recommended_workflow": {
         "type": "choice",
-        "instructions": "Classify borrower covenant posture for the subsequent quarter",
-        "options": ["COMPLIANT", "WATCHLIST", "BREACH"],
+        "instructions": "Recommended owner workflow",
+        "options": [
+          "Executive sponsor outreach",
+          "Standard renewal track",
+          "Commercial concession"
+        ],
         "criteria": {
-          "COMPLIANT": "Covenant cushion exceeds 15% with stable operational cash flow",
-          "WATCHLIST": "Covenant cushion within 10% threshold or EBITDA down >10%",
-          "BREACH": "Covenant ratio breaches 3.50x or technical default declared"
+          "Executive sponsor outreach": "Executive champion departure requires re-establishing high-level alignment",
+          "Standard renewal track": "Standard automated cadence with account management",
+          "Commercial concession": "Discount or commercial terms adjustment to prevent churn"
         }
       }
     }

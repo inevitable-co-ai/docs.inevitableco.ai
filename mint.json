@@ -31,6 +31,10 @@
       "url": "introduction"
     },
     {
+      "name": "Documentation",
+      "url": "quickstart"
+    },
+    {
       "name": "API Reference",
       "url": "api-reference"
     }
