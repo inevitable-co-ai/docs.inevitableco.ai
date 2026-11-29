@@ -5,13 +5,16 @@ description: "Make your first calibrated decision API call in under 5 minutes"
 
 ## 1. Authentication
 
-Inevitable endpoints require a Bearer token supplied in the `Authorization` header:
+Inevitable decision models are accessible via OpenRouter or direct In-VPC cluster endpoints:
+
+* **OpenRouter**: Pass your standard OpenRouter API key in the `Authorization` header (`Bearer $OPENROUTER_API_KEY`) to `https://openrouter.ai/api/v1`.
+* **Direct Enterprise**: Supply your institutional Bearer token in the `Authorization` header:
 
 ```bash
-Authorization: Bearer <YOUR_INEVITABLE_API_KEY>
+Authorization: Bearer <YOUR_API_KEY>
 ```
 
-You can obtain an API key from your institutional console at [signalpattern.ai](https://signalpattern.ai) or contact your deployment administrator for an In-VPC cluster key.
+You can obtain an API key from [OpenRouter](https://openrouter.ai) or contact your deployment administrator for an In-VPC dedicated cluster key.
 
 ---
 
@@ -27,7 +30,7 @@ curl -X POST "https://api.inevitableco.ai/v1/systemone" \
   -H "Content-Type: application/json" \
   -d '{
     "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.",
-    "model": "inevitable-senatus-council",
+    "model": "inevitable/senatus-council",
     "reasons": true,
     "questions": {
       "covenant_risk": {
@@ -59,7 +62,7 @@ headers = {
 
 payload = {
     "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.",
-    "model": "inevitable-senatus-council",
+    "model": "inevitable/senatus-council",
     "reasons": True,
     "questions": {
         "covenant_risk": {
@@ -98,7 +101,7 @@ const url = 'https://api.inevitableco.ai/v1/systemone';
 
 const payload = {
   state: 'Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.',
-  model: 'inevitable-senatus-council',
+  model: 'inevitable/senatus-council',
   reasons: true,
   questions: {
     covenant_risk: {
@@ -141,7 +144,7 @@ The response is typed JSON with zero prose formatting:
 
 ```json
 {
-  "model": "inevitable-senatus-council",
+  "model": "inevitable/senatus-council",
   "answers": {
     "covenant_risk": {
       "choice": "WATCHLIST",
