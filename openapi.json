@@ -47,7 +47,7 @@
                   "summary": "Choice Evaluation with Options & Explainability",
                   "value": {
                     "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M, sufficient for 2 quarters.",
-                    "model": "inevitable-senatus-1.0",
+                    "model": "inevitable-senatus-council",
                     "reasons": true,
                     "questions": {
                       "covenant_posture": {
@@ -71,7 +71,7 @@
                   "summary": "Binary Noul Proposition Check",
                   "value": {
                     "state": "Supplier delivered 98.4% of order volume on time. Defect rate remained at 0.12%. Payment was processed 4 days ahead of scheduled term.",
-                    "model": "inevitable-messis-31B-1.2",
+                    "model": "inevitable-augur-31b",
                     "questions": {
                       "supplier_qualified": {
                         "type": "noul",
@@ -84,7 +84,7 @@
                   "summary": "Ordinal Rubric Score Evaluation",
                   "value": {
                     "state": "Portfolio concentration in commercial real estate increased from 18% to 27%. Loan-to-value ratio is 74% with debt service coverage ratio at 1.18x.",
-                    "model": "inevitable-urus-31B-1.0",
+                    "model": "inevitable-censor-31b",
                     "questions": {
                       "cre_risk_rating": {
                         "type": "score",
@@ -116,7 +116,7 @@
                   "choice_with_reasons_response": {
                     "summary": "Choice Response with Dual-Sided Explainability",
                     "value": {
-                      "model": "inevitable-senatus-1.0",
+                      "model": "inevitable-senatus-council",
                       "answers": {
                         "covenant_posture": {
                           "choice": "WATCHLIST",
@@ -157,7 +157,7 @@
                   "noul_binary_response": {
                     "summary": "Binary Noul Response",
                     "value": {
-                      "model": "inevitable-messis-31B-1.2",
+                      "model": "inevitable-augur-31b",
                       "answers": {
                         "supplier_qualified": {
                           "choice": "yes",
@@ -180,7 +180,7 @@
                   "score_rubric_response": {
                     "summary": "Ordinal Rubric Score Response",
                     "value": {
-                      "model": "inevitable-urus-31B-1.0",
+                      "model": "inevitable-censor-31b",
                       "answers": {
                         "cre_risk_rating": {
                           "choice": "High Risk",
@@ -421,12 +421,12 @@
             "type": "string",
             "description": "Model or council identifier to execute.",
             "enum": [
-              "inevitable-senatus-1.0",
-              "inevitable-messis-31B-1.2",
-              "inevitable-urus-31B-1.0",
-              "baselabs/bison-1"
+              "inevitable-senatus-council",
+              "inevitable-praetor-27b",
+              "inevitable-censor-31b",
+              "inevitable-augur-31b"
             ],
-            "example": "inevitable-senatus-1.0"
+            "example": "inevitable-senatus-council"
           },
           "reasons": {
             "type": "boolean",
@@ -522,7 +522,7 @@
           "model": {
             "type": "string",
             "description": "The active model ID or ensemble head that produced the judgment.",
-            "example": "inevitable-senatus-1.0"
+            "example": "inevitable-senatus-council"
           },
           "answers": {
             "type": "object",
@@ -665,7 +665,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "example": "inevitable-senatus-1.0"
+            "example": "inevitable-senatus-council"
           },
           "name": {
             "type": "string",

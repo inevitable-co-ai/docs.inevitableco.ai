@@ -16,7 +16,7 @@ The Inevitable Snowflake Native App deploys directly inside **Snowflake Snowpark
 SELECT
     loan_id,
     borrower_name,
-    inevitable_app.judge_urus(
+    inevitable_app.judge_censor(
         scenario_context => financial_summary_text,
         question_text => 'Will the borrower breach covenant thresholds in Q4?'
     ) AS decision_result
@@ -34,9 +34,9 @@ The service is packaged using the official Snowflake App Stage manifest:
 spec:
   containers:
     - name: inevitable-decision-engine
-      image: /inevitable_app_pkg/core/inevitable-urus-31b-1.0:latest
+      image: /inevitable_app_pkg/core/inevitable-censor-31b:latest
       env:
-        MODEL_NAME: "inevitable-urus-31B-1.0"
+        MODEL_NAME: "inevitable-censor-31b"
         PORT: 8080
       resources:
         requests:
@@ -45,7 +45,7 @@ spec:
           nvidia.com/gpu: 1
       volumeMounts:
         - name: model-weights
-          mountPath: /opt/models/inevitable-urus-31B-1.0
+          mountPath: /opt/models/inevitable-censor-31b
   endpoints:
     - name: systemone
       port: 8080

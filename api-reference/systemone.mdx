@@ -88,7 +88,7 @@ For lightweight single-question classifications, you can provide `question` and 
   "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x.",
   "question": "Should credit limit be expanded, maintained, or constrained?",
   "options": ["EXPAND", "MAINTAIN", "CONSTRAIN"],
-  "model": "inevitable-senatus-1.0"
+  "model": "inevitable-senatus-council"
 }
 ```
 
@@ -139,7 +139,7 @@ curl -X POST "https://api.inevitableco.ai/v1/systemone" \
   -H "Content-Type: application/json" \
   -d '{
     "state": "Q3 revenue grew 18% YoY to $612M. Net retention rose to 118%. Annual churn fell from 4.2% to 2.9%. Two executive sponsors departed in Q3.",
-    "model": "inevitable-senatus-1.0",
+    "model": "inevitable-senatus-council",
     "reasons": true,
     "questions": {
       "renewal_probability": {

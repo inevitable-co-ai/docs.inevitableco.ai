@@ -27,7 +27,7 @@ curl -X POST "https://api.inevitableco.ai/v1/systemone" \
   -H "Content-Type: application/json" \
   -d '{
     "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.",
-    "model": "inevitable-senatus-1.0",
+    "model": "inevitable-senatus-council",
     "reasons": true,
     "questions": {
       "covenant_risk": {
@@ -59,7 +59,7 @@ headers = {
 
 payload = {
     "state": "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.",
-    "model": "inevitable-senatus-1.0",
+    "model": "inevitable-senatus-council",
     "reasons": True,
     "questions": {
         "covenant_risk": {
@@ -98,7 +98,7 @@ const url = 'https://api.inevitableco.ai/v1/systemone';
 
 const payload = {
   state: 'Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.',
-  model: 'inevitable-senatus-1.0',
+  model: 'inevitable-senatus-council',
   reasons: true,
   questions: {
     covenant_risk: {
@@ -141,7 +141,7 @@ The response is typed JSON with zero prose formatting:
 
 ```json
 {
-  "model": "inevitable-senatus-1.0",
+  "model": "inevitable-senatus-council",
   "answers": {
     "covenant_risk": {
       "choice": "WATCHLIST",
