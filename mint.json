@@ -31,10 +31,6 @@
       "url": "introduction"
     },
     {
-      "name": "Documentation",
-      "url": "quickstart"
-    },
-    {
       "name": "API Reference",
       "url": "api-reference"
     }
@@ -58,7 +54,6 @@
         "models/senatus-council",
         "models/praetor-27b",
         "models/censor-31b",
-        "models/oculus-27b",
         "models/augur-31b"
       ]
     },

@@ -14,13 +14,11 @@ flowchart TD
         Ingress --> Node1[Dedicated SXM5 GPU: The Augur 31B]
         Ingress --> Node2[Dedicated SXM5 GPU: The Censor 31B]
         Ingress --> Node3[Dedicated SXM5 GPU: The Praetor 27B]
-        Ingress --> Node4[Dedicated SXM5 GPU: The Oculus 27B]
-        Ingress --> Node5[Dedicated 2x SXM5 GPU: Inevitable Senatus MoE]
+        Ingress --> Node4[Dedicated 2x SXM5 GPU: Inevitable Senatus MoE]
         Node1 --> Audit[Append-Only Audit Ledger]
         Node2 --> Audit
         Node3 --> Audit
         Node4 --> Audit
-        Node5 --> Audit
     end
 ```
 
@@ -31,7 +29,6 @@ flowchart TD
 | Model | GPU Type | VRAM Required | Precision |
 | :--- | :--- | :--- | :--- |
 | **The Praetor (27B)** | 1 × NVIDIA H100 (80GB) or L40S | 27.8 GiB | Native FP8 |
-| **The Oculus (27B)** | 1 × NVIDIA H100 (80GB) | 32.4 GiB | Native FP8 |
 | **The Censor (31B)** | 1 × NVIDIA H100 (80GB) or L40S | 36.2 GiB | Native FP8 |
 | **The Augur (31B)** | 1 × NVIDIA H100 (80GB) | 31.0 GiB | Native FP8 |
 | **Inevitable Senatus (Council MoE)** | 2 × NVIDIA H100 (80GB) | 67.2 GiB combined | Native FP8 |
