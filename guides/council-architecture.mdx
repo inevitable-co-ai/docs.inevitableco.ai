@@ -1,0 +1,57 @@
+---
+title: "Supreme Council Architecture"
+description: "How the synchronous Mixture of Experts achieves deterministic decision consensus across specialized magistrates"
+---
+
+## Overview
+
+**Inevitable Senatus** coordinates multiple specialized non-causal decision heads running concurrently on dedicated GPU instances. Rather than relying on a single monolithic model with inherent blind spots, the Supreme Council orchestrates three specialized magistrates:
+
+1. **The Praetor (27B):** Chief Magistrate delivering grounded categorical classifications and factual decider logic.
+2. **The Censor (31B):** High-throughput Indenture Shield gating credit covenants, transactional risk, and regulatory limits.
+3. **The Augur (31B):** Sovereign Macro Forecaster pricing probabilistic event markets and macroeconomic distributions.
+
+```mermaid
+flowchart TD
+    Input[Input Scenario State] --> P1[The Praetor 27B: 65ms]
+    Input --> P2[The Censor 31B: 52ms]
+    Input --> P3[The Augur 31B: 74ms]
+    P1 -->|Grounded Logits P_praetor| Router[Domain-Calibrated MoE Resolver]
+    P2 -->|Risk Cushion P_censor| Router
+    P3 -->|Macro Priors P_augur| Router
+    Router -->|Weighted Consensus| Output[Final Calibrated Judgment]
+    Router -->|Epistemic Divergence Delta| Tension[Disagreement Signal / Human Escalation]
+```
+
+---
+
+## Operational Configurations
+
+Senatus supports two synchronized deployment tiers depending on throughput requirements and GPU allocations:
+
+| Tier | Parameters | Active Magistrates | Median Latency | Target Workload |
+| :--- | :--- | :--- | :--- | :--- |
+| **Flagship Triple-Council** | 89B Combined | Praetor 27B + Censor 31B + Augur 31B | 78 ms | Enterprise underwriting, multi-source audit, sovereign macro intelligence |
+| **Compact Dual-Council** | 58B Combined | Praetor 27B + Censor 31B | 65 ms | Real-time transaction fraud, loan covenant monitoring, continuous audit |
+
+---
+
+## Domain Routing Weights
+
+When a domain hint is provided in the invocation request, the weighting resolver dynamically shifts to optimize calibration for the specific problem domain:
+
+| Domain | Praetor Weight | Censor Weight | Augur Weight | Optimization Target |
+| :--- | :--- | :--- | :--- | :--- |
+| **`general` / `legal`** | 0.60 | 0.30 | 0.10 | Factual grounding, contract terms, clause compliance |
+| **`finance` / `credit`** | 0.25 | 0.60 | 0.15 | Indenture covenants, debt cushion, transaction fraud |
+| **`markets` / `macro`** | 0.15 | 0.15 | 0.70 | Event probabilities, rate forecast, yield distributions |
+
+---
+
+## Epistemic Disagreement Metric
+
+Single-model systems cannot communicate when an edge case falls into an architectural blind spot. The Supreme Council introduces a structural safeguard conforming to OCC Bulletin 2011-12 and Federal Reserve SR 11-7 standards:
+
+$$\Delta = \max_{i, j} \max_y | \hat{p}_i(y) - \hat{p}_j(y) |$$
+
+When pairwise divergence $\Delta$ between any two magistrates exceeds the configured escalation threshold (default: 0.20), the response payload returns an elevated disagreement indicator (`tension_flag: true`). Downstream systems use this signal to route edge cases to human compliance committees or secondary risk reviews.
