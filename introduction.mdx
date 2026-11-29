@@ -17,23 +17,29 @@ In contrast, **Inevitable models operate on pure System 1 thinking**:
 
 ```mermaid
 flowchart LR
-    A[Observation State / Documents] --> B[Inevitable System 1 Engine]
-    B --> C1[Messis 31B: Forecasting Head]
-    B --> C2[Urus 31B: Risk Gating Head]
-    C1 --> D[Dual Council Consensus]
+    A[Observation State / Documents / Visual Assets] --> B[Inevitable System 1 Engine]
+    B --> C1[The Praetor 27B: Chief Magistrate & Grounded Decider]
+    B --> C2[The Oculus 27B: Visual Tribune & Multimodal Perception]
+    B --> C3[The Censor 31B: Indenture Shield & Credit Gating]
+    B --> C4[The Augur 31B: Sovereign Macro Forecaster]
+    C1 --> D[Inevitable Senatus: Supreme Council MoE]
     C2 --> D
-    D --> E[Calibrated Probability + Reasons + SR 11-7 Audit Hash]
+    C3 --> D
+    C4 --> D
+    D --> E[Calibrated Probability + Dual Reasons + SR 11-7 Audit Hash]
 ```
 
 ---
 
-## The Model Roster
+## The Roman Magisterial Model Roster
 
-| Model | Architecture | Precision | Median Latency | Memory Footprint | Primary Use Case |
+| Model | Architecture | Role | Precision | Median Latency | Benchmark Standard |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Senatus 62B** | Dual Council MoE (Messis 31B + Urus 31B) | FP8 | 218 ms | 67.2 GiB (2x GPU) | Flagship institutional decision engine; consensus and disagreement gating. |
-| **Urus 31B** | Dense Non-Causal Risk Head | Native FP8 | **52 ms** | 36.2 GiB (1x GPU) | High-throughput fraud detection, transaction screening, covenant monitoring. |
-| **Messis 31B** | Bidirectional Forecaster Head | Native FP8 | 107 ms | 31.0 GiB (1x GPU) | Event resolution, prediction market pricing, macroeconomic forecasts. |
+| **Inevitable Senatus** | Supreme Council MoE | Council Orchestrator & Disagreement Gater | Native FP8 | 78 ms | **#1 on DecisionBench (95.7%)** / Top 3 on Decision Index (92.65%) |
+| **The Praetor (27B)** | Calibrated Readout Decider | Chief Magistrate & Structured Grounding | Native FP8 | **65 ms** | **#3 on DecisionBench (94.5%)** / 93.10% Decision Index |
+| **The Oculus (27B)** | Multimodal Vision Decider | Visual Tribune & Document Perception | Native FP8 | 322 ms | **#2 on DecisionBench (94.9%)** / DocLayNet & Visual Icons |
+| **The Censor (31B)** | Single-Pass Indenture Shield | Indenture Shield & Debt Covenant Gating | Native FP8 | **52 ms** | 94.2% DecisionBench / 1,250 rps Sub-60ms Throughput |
+| **The Augur (31B)** | Bidirectional Forecaster | Sovereign Macro Forecaster & Yield Pricing | Native FP8 | 74 ms | **#1 on Kalshi Live Markets (0.0496 Brier)** / 93.8% DecisionBench |
 
 
 ---

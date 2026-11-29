@@ -1,0 +1,32 @@
+---
+title: "The Censor (31B)"
+description: "Ultra-high-throughput Indenture Shield and deterministic credit gating model"
+---
+
+## Overview
+
+**The Censor (31B)** is engineered for high-throughput, low-latency transaction gating, loan covenant monitoring, and institutional credit risk enforcement. Built via soft distillation onto our non-causal foundation and row-quantized to native FP8, The Censor achieves sub-60ms response times with zero output tokens.
+
+## Benchmark Highlights
+
+* **DecisionBench: 94.2%** overall accuracy across 1,071 frozen software and financial decision rows.
+* **Artificial Analysis Decision Index: 91.80%** verified empirical score.
+* **Peak Throughput: 1,250 requests / second** on a single NVIDIA L40S or H100 GPU.
+* **Median Latency: 52 ms** single-pass execution.
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable-censor-31b-1.0-fp8` |
+| **Parameters** | 31 Billion Dense |
+| **Architecture** | Soft distillation onto sovereign 31B foundation |
+| **Precision** | Row-Quantized Native FP8 (36.2 GiB VRAM) |
+| **Median Latency** | **52 ms** |
+| **Throughput** | 1,250 rps |
+| **Expected Calibration Error (ECE)** | 1.78% |
+| **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
+
+## Indenture Shield Logic
+
+The Censor evaluates negative covenants, liquidity ratios, and debt-service coverage constraints without autoregressive text loops. Logits are computed directly through calibrated linear projections, eliminating token decoding errors.

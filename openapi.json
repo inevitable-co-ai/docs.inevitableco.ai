@@ -3,7 +3,7 @@
   "info": {
     "title": "Inevitable System 1 Decision API",
     "version": "1.0.0",
-    "description": "Ultra-low-latency deterministic and calibrated decision heads engineered for\nsub-100ms financial, risk, and prediction market classification.\n\n### Architectural Highlights\n* **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.\n* **Three Input Question Types:** Bounded binary propositions (`noul`), discrete multi-choice classification (`choice`), and ordinal rubric rating (`score`).\n* **Dual-Sided Explainability Attribution:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.\n* **Calibrated Probabilities:** High-precision Bayesian posterior distributions calibrated on real-world events.\n* **Dual Council Consensus:** 65/35 Mixture-of-Experts blending Messis 31B forecasting with Urus 31B risk gating.\n* **Zero Data Egress:** Fully containerized for In-VPC deployment (Dedicated GPU, Snowflake SPCS, AWS Marketplace).\n* **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.\n",
+    "description": "Ultra-low-latency deterministic and calibrated decision heads engineered for\nsub-100ms financial, risk, and prediction market classification.\n\n### Architectural Highlights\n* **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.\n* **Three Input Question Types:** Bounded binary propositions (`noul`), discrete multi-choice classification (`choice`), and ordinal rubric rating (`score`).\n* **Dual-Sided Explainability Attribution:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.\n* **Calibrated Probabilities:** High-precision Bayesian posterior distributions calibrated on real-world events.\n* **Dual Council Consensus:** Synchronous Mixture-of-Experts blending The Augur forecasting with The Censor risk gating.\n* **Zero Data Egress:** Fully containerized for In-VPC deployment (Dedicated GPU, Snowflake SPCS, AWS Marketplace).\n* **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.\n",
     "contact": {
       "name": "Inevitable Engineering",
       "url": "https://inevitableco.ai",
@@ -669,11 +669,11 @@
           },
           "name": {
             "type": "string",
-            "example": "Inevitable Senatus 62B"
+            "example": "Inevitable Senatus (Council MoE)"
           },
           "architecture": {
             "type": "string",
-            "example": "Dual Council MoE (Messis 31B 75% + Urus 31B 25%)"
+            "example": "Council MoE (The Augur 75% + The Censor 25%)"
           },
           "tier": {
             "type": "string",

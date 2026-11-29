@@ -55,9 +55,11 @@
     {
       "group": "Model Architecture",
       "pages": [
-        "models/senatus-62b",
-        "models/urus-31b",
-        "models/messis-31b"
+        "models/senatus-council",
+        "models/praetor-27b",
+        "models/censor-31b",
+        "models/oculus-27b",
+        "models/augur-31b"
       ]
     },
     {
