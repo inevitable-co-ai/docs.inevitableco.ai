@@ -24,14 +24,18 @@ flowchart TD
 
 ---
 
-## Hardware Requirements
+## Hardware Requirements & Container Tiers
 
-| Model | GPU Type | VRAM Required | Precision |
-| :--- | :--- | :--- | :--- |
-| **The Praetor (27B)** | 1 × NVIDIA H100 (80GB) or L40S | 27.8 GiB | Native FP8 |
-| **The Censor (31B)** | 1 × NVIDIA H100 (80GB) or L40S | 36.2 GiB | Native FP8 |
-| **The Augur (31B)** | 1 × NVIDIA H100 (80GB) | 31.0 GiB | Native FP8 |
-| **Inevitable Senatus (Council MoE)** | 2 × NVIDIA H100 (80GB) | 67.2 GiB combined | Native FP8 |
+Inevitable classifies model deployments into two container profiles based on pipeline architecture:
+
+| Model | Pipeline Architecture | Recommended GPU Container | VRAM Footprint | Precision |
+| :--- | :--- | :--- | :--- | :--- |
+| **The Praetor (27B)** | Standalone Classification Head | 1 × NVIDIA L40S (48GB) or H100 | 27.8 GiB | Native FP8 |
+| **The Censor (31B)** | Standalone Indenture Shield | 1 × NVIDIA L40S (48GB) or H100 | 36.2 GiB | Native FP8 |
+| **The Augur (31B)** | Standalone Macro Forecaster | 1 × NVIDIA L40S (48GB) or H100 | 31.0 GiB | Native FP8 |
+| **The Tribune (31B)** | 58B Pipeline (27B Ingress + 31B Causal Head) | 1 × NVIDIA H100 (80GB) or 2 × L40S | 72.4 GiB | Native FP8 |
+| **Senatus Council v1.0** | 89B Tripartite Consensus MoE | 2 × NVIDIA H100 (80GB) or 2 × L40S | 67.2 GiB | Native FP8 |
+| **Senatus Council v1.1** | 85B Bundled Multimodal MoE (Ingress + Tribune + Vision) | 1 × NVIDIA H100 (80GB) or 2 × L40S | 74.8 GiB | Native FP8 |
 
 ---
 

@@ -1,23 +1,28 @@
 ---
 title: "Inevitable Senatus Council v1.1 (MoE)"
-description: "58B Multimodal Mixture of Experts combining The Tribune causal mechanism engine and the Visual State Magistrate"
+description: "85B Bundled Multimodal Decision Council combining a 27B Ingress Parser with The Tribune (31B Causal Engine) and the Visual State Magistrate (27B)"
 ---
 
 ## Overview
 
-**Inevitable Senatus Council v1.1** is our flagship multimodal enterprise decision council, ranking **#6 Worldwide** on DecisionBench 1.0. Operating as an intelligent 58B Mixture of Experts (MoE), Council v1.1 dynamically routes incoming enterprise decisions to the specialized magistrate matching the task modality and causal structure:
+**Inevitable Senatus Council v1.1** is our flagship multimodal enterprise decision council, ranking **#6 Worldwide** on DecisionBench 1.0. Engineered as an 85B two-tier bundled architecture, Council v1.1 couples a front-end semantic state & causal DAG parser with specialized decision and causal mechanism heads:
 
-* **The Tribune (31B):** Dense block-bidirectional causal mechanism transformer evaluating Pearlian counterfactual interventions (`do(X)`), balance-sheet covenant stress tests, and Bayesian updates.
-* **Visual State Magistrate (27B):** Integrated visual verification magistrate evaluating document schematics, financial charts, interface layouts, and diagrammatic evidence.
+* **Tier 1 — Semantic State & Causal DAG Ingress Parser (27B):** Ingests raw, unstructured enterprise artifacts (syndicated credit indentures, SEC 10-K disclosures, continuous tabular feeds) and extracts the structured latent state vector, continuous causal DAG, and Pearlian counterfactual intervention hypotheses (`do(X)`).
+* **Tier 2 — Causal Mechanism Engine (The Tribune, 31B):** Dense block-bidirectional causal mechanism transformer evaluating Pearlian counterfactual interventions, balance-sheet covenant stress tests, and Bayesian updates in native FP8.
+* **Tier 2 — Visual State Magistrate (27B):** Integrated visual verification magistrate evaluating document schematics, financial charts, interface layouts, and diagrammatic evidence.
 
 ```mermaid
 flowchart TD
-    Input[Incoming Enterprise Observation] --> Router[Dynamic Task & Modality Router]
-    Router -->|Counterfactual Covenants / Interventions| Trib[The Tribune 31B: 104.9ms]
-    Router -->|Visual Schematics / Charts / UI| Vis[Visual State Magistrate 27B: 96.67%]
+    Raw[Raw Enterprise Observation: Indentures, 10-Ks, PDFs, Market Feeds] --> Ingress[Tier 1 Ingress: 27B State & Causal DAG Parser]
+    
+    subgraph Tier2["Tier 2: Multimodal & Causal Decision Council"]
+        Ingress -->|Extracted Causal DAG & Counterfactuals do(X)| Trib[The Tribune 31B: 104.9ms]
+        Ingress -->|Visual Documents / Schematics / Charts| Vis[Visual State Magistrate 27B: 96.67%]
+    end
+    
     Trib --> Resolver[Multimodal MoE Resolver]
     Vis --> Resolver
-    Resolver --> Output[Final Decision + Bilateral Audit Seal: 103.7ms]
+    Resolver --> Output[Calibrated Posterior Distribution + Bilateral Audit Seal: 103.7ms]
 ```
 
 ---
@@ -30,7 +35,7 @@ Senatus Council v1.1 was independently evaluated on DecisionBench 1.0 (`bench-v4
 * **Core Non-Visual Cases (1,041 cases):** **94.24% (981 / 1,041 correct)** evaluated via The Tribune causal engine.
 * **Visual Verification Cases (30 cases):** **96.67% (29 / 30 correct)** evaluated via the visual magistrate layer.
 * **Latency Profile:** Sub-105ms median execution across all modalities with zero generated output tokens.
-* **Hardware Profile:** Dedicated 80GB H100 SXM5 instance or multi-GPU cluster.
+* **Hardware Profile:** Dedicated Tier II 80GB container (NVIDIA H100 SXM5 80GB or A100 80GB) or 2× 48GB GPU cluster.
 
 ---
 
@@ -39,14 +44,16 @@ Senatus Council v1.1 was independently evaluated on DecisionBench 1.0 (`bench-v4
 | Parameter | Specification |
 | :--- | :--- |
 | **Model ID** | `inevitable/senatus-council-v1-1` |
-| **Total Council Parameters** | 58B Multimodal Mixture of Experts (Tribune 31B + Visual Magistrate 27B) |
-| **Routing Strategy** | Dynamic Modality & Task Routing |
+| **Total Bundled Footprint** | 85B Parameters (Tier 1: 27B Ingress Parser + Tier 2: 31B Tribune + 27B Visual Magistrate) |
+| **Routing Strategy** | Dynamic Task & Modality Routing |
 | **DecisionBench Accuracy** | 94.30% (1,010 / 1,071 correct, #6 Worldwide) |
 | **Median Latency** | 103.7 ms |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Option Invariance** | Bilateral reversed-view marginalization (`view="reversed"`) |
 | **Audit Receipt** | Verifiable SHA-256 audit seal with dual-sided for/against evidence |
 | **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 Audited |
+| **VRAM Footprint** | ~72–76 GB VRAM (Native FP8 execution across Tier 1 + Tier 2) |
+| **Container Requirement** | Dedicated 1× 80GB H100 SXM5 / A100-80GB or 2× 48GB GPUs |
 | **Pricing** | $55.00 per 1,000,000 decisions ($0.0550 per 1k decisions) |
 
 ---
@@ -65,7 +72,7 @@ Senatus Council v1.1 processes multi-modal enterprise inputs through specialized
 
 If your enterprise requires a tripartite consensus council with pairwise epistemic tension escalation, see [Senatus Council v1.0](/models/senatus-v1-0):
 
-* **Senatus Council v1.1 (This Page):** 58B Multimodal MoE (Tribune 31B + Visual Magistrate 27B) | 94.30% DecisionBench | 103.7ms latency. Best for multimodal diligence and counterfactual causal interventions.
+* **Senatus Council v1.1 (This Page):** 85B Bundled Multimodal MoE (27B Ingress + Tribune 31B + Visual Magistrate 27B) | 94.30% DecisionBench | 103.7ms latency. Best for multimodal diligence and counterfactual causal interventions. Requires 80GB container.
 * **[Senatus Council v1.0](/models/senatus-v1-0):** 89B Tripartite Consensus MoE (Praetor 27B + Augur 31B + Censor 31B) | 92.44% DecisionBench | 218.4ms latency. Best for regulatory credit underwriting with automated escalation when magistrates disagree ($\tau > 0.18$).
 
 ---

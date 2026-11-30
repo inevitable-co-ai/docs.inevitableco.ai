@@ -7,10 +7,12 @@ description: "Dense block-bidirectional causal mechanism transformer and signed-
 
 **The Tribune (Inevitable Decision 31B)** is Inevitable's flagship standalone causal reasoning engine. The Tribune executes exact Pearlian $do(X)$ interventions, credit covenant simulations, and Bayesian updates directly on internal state projections without emitting ungrounded prose tokens.
 
-* **Architecture:** 31B Dense Block-Bidirectional Causal Mechanism Transformer.
+* **Architecture:** 31B Dense Block-Bidirectional Causal Mechanism Transformer (part of an end-to-end 58B pipeline with bundled 27B state ingress).
+* **Production Pipeline:** 2-tier architecture (Tier 1: 27B Semantic State & Causal DAG Ingress Parser; Tier 2: 31B Causal Mechanism Transformer).
 * **Inference Mode:** Slot projection and signed-logit decision head (`tokenless`).
 * **Option-Order Invariance:** Bilateral reversed-view marginalization (`view="reversed"`).
 * **Model ID:** `inevitable/tribune-31b` (or `the-tribune-31b`).
+* **Hardware Requirement:** Dedicated Tier II 80GB container (NVIDIA H100 SXM5 80GB or A100 80GB) or 2× 48GB GPU node.
 
 ---
 
@@ -33,12 +35,15 @@ The Tribune is evaluated across standardized benchmarks and institutional credit
 | Parameter | Specification |
 | :--- | :--- |
 | **Model ID** | `inevitable/tribune-31b` |
-| **Architecture** | 31B Dense Bidirectional Causal Mechanism Transformer |
+| **Causal Head Parameters** | 31B Dense Bidirectional Causal Mechanism Transformer |
+| **Production Pipeline** | 58B Parameters (Tier 1: 27B State & DAG Parser + Tier 2: 31B Causal Head) |
 | **Precision** | Native FP8 Tensor Core Optimized |
 | **Execution Latency** | 47.8 ms – 104.7 ms on NVIDIA H100 SXM5 |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Option Invariance** | Bilateral reversed-view marginalization (`view="reversed"`) |
 | **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 compliant |
+| **VRAM Footprint** | ~70–74 GB VRAM (Ingress + Causal Head + KV/Activation Buffers) |
+| **Container Requirement** | Dedicated 1× 80GB H100 SXM5 / A100-80GB or 2× 48GB GPUs |
 | **Pricing** | $120.00 per 1,000,000 decisions ($0.1200 per 1k decisions) |
 
 ---
