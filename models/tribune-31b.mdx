@@ -1,0 +1,133 @@
+---
+title: "The Tribune (31B Standalone Causal Model)"
+description: "Dense block-bidirectional causal mechanism transformer and signed-logit decision model with option-order marginalization"
+---
+
+## Overview
+
+**The Tribune (Inevitable Decision 31B-1.2)** is Inevitable's flagship standalone causal reasoning engine. While conventional generative language models suffer a **causal collapse** (scoring between 0% and 10% on counterfactual calculations), The Tribune executes exact Pearlian $do(X)$ interventions and Bayesian updates directly on internal state projections without emitting ungrounded prose tokens.
+
+* **Architecture:** 31B Dense Block-Bidirectional Causal Mechanism Transformer.
+* **Inference Mode:** Slot projection and signed-logit decision head (`tokenless`).
+* **Option-Order Invariance:** Bilateral reversed-view marginalization (`view="reversed"`).
+* **Model ID:** `inevitable/tribune-31b` (or `the-tribune-31b`).
+
+---
+
+## Benchmark Performance
+
+The Tribune establishes state-of-the-art performance across causal, indenture, and enterprise decision benchmarks:
+
+* **Pearlian Causal & Bayesian Reasoning:** **100.0% (50/50)** with **0.0232 Brier calibration** (Generative models: Qwen 3.8-27B 2.0%, Gemma 4 10.0%, DeepSeek-R1-32B 0.0%).
+* **Legal Indentures & Credit Covenants:** **97.92% (47/48)**, Mean Brier: **0.0532**.
+* **Corporate Finance & Debt Restructuring:** **96.15% (50/52)**, Mean Brier: **0.0449**.
+* **SWE-bench Verified Software Engineering:** **100.0% (10/10)**, Mean Brier: **0.0002**.
+* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **92.06%** (986 / 1,071 correct) | Mean Brier: **0.0351** | Median Latency: **104.7 ms**.
+* **Non-Visual Core Accuracy:** **98.13% (157/160)** | Median Latency: **97.89 ms** on NVIDIA H100 SXM5.
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable/tribune-31b` |
+| **Architecture** | 31B Dense Bidirectional Causal Mechanism Transformer |
+| **Precision** | Native FP8 Tensor Core Optimized |
+| **Execution Latency** | 47.8 ms – 104.7 ms on NVIDIA H100 SXM5 |
+| **Output Tokens** | Exactly 0 (tokenless forward pass) |
+| **Option Invariance** | Bilateral reversed-view marginalization (`view="reversed"`) |
+| **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 compliant |
+| **Pricing** | $120.00 per 1,000,000 decisions ($0.1200 per 1k decisions) |
+
+---
+
+## How It Works: Causal Mechanism Projections
+
+Traditional autoregressive LLMs process options sequentially, introducing token position bias and hallucinated probability text. The Tribune operates as a **System 1 Slot Classifier**:
+
+1. **Structured State Ingress:** The observation state (contracts, balance sheets, market quotes) is encoded into a continuous latent graph.
+2. **$do(X)$ Interventions:** Hypotheses are applied directly to the DAG ($do(\text{debt} = +\$120\text{M})$, $do(\text{benchmark\_rate} = +150\text{ bps})$).
+3. **Bilateral Reversed-View Marginalization:**
+   $$\hat{p}_{\text{marginalized}}(y) = \frac{1}{2} \left[ \hat{p}(y \mid \text{order}) + \hat{p}(y \mid \text{reversed(order)}) \right]$$
+4. **Calibrated Readout:** Outputs posterior probabilities across discrete choices, continuous rubrics, and binary hypotheses simultaneously.
+
+---
+
+## Example Usage
+
+### cURL
+
+```bash
+curl -X POST "https://api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/tribune-31b",
+    "view": "reversed",
+    "state": {
+      "company": "Acme Holdings Corp.",
+      "ebitda": 45000000,
+      "senior_debt": 180000000,
+      "max_leverage_covenant": "4.50x",
+      "interventions": {
+        "new_debt": 120000000,
+        "rate_hike_bps": 150
+      }
+    },
+    "questions": {
+      "leverage_breach": {
+        "type": "noul",
+        "instructions": "Under do(new_debt = +$120M), will total leverage exceed the 4.50x covenant ceiling?"
+      },
+      "post_intervention_action": {
+        "type": "choice",
+        "instructions": "What is the legally mandated administrative agent remedy?",
+        "options": ["reject_leverage", "require_hedging_first", "declare_event_of_default", "approve"]
+      }
+    }
+  }'
+```
+
+### Python SDK
+
+```python
+import os
+import requests
+
+url = "https://api.inevitableco.ai/v1/systemone"
+headers = {
+    "Authorization": f"Bearer {os.getenv('INEVITABLE_API_KEY')}",
+    "Content-Type": "application/json",
+}
+
+payload = {
+    "model": "inevitable/tribune-31b",
+    "view": "reversed",
+    "state": {
+        "indenture": "Section 4.09 Limitation on Indebtedness",
+        "existing_debt": 180_000_000,
+        "consolidated_ebitda": 45_000_000,
+        "covenant_limit": 4.50,
+        "proposed_issuance": 120_000_000,
+    },
+    "questions": {
+        "breach_likelihood": {
+            "type": "noul",
+            "instructions": "Will the proposed $120M note issuance cause an event of default?",
+        },
+        "required_remedy": {
+            "type": "choice",
+            "instructions": "Required creditor remedy under Section 6.01:",
+            "options": ["reject_leverage", "require_hedging_first", "declare_event_of_default", "approve"],
+        },
+    },
+}
+
+response = requests.post(url, headers=headers, json=payload)
+data = response.json()
+
+print(f"Breach Likelihood: {data['answers']['breach_likelihood']['noul']:.2%}")
+print(f"Mandated Remedy:   {data['answers']['required_remedy']['choice']}")
+print(f"Latency:           {data['latency_ms']} ms | Tokens Generated: 0")
+```

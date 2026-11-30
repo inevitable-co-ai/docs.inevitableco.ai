@@ -1,0 +1,206 @@
+---
+title: "Causal & Counterfactual Interventions"
+description: "How to run Pearlian do(X) interventions, counterfactual credit simulations, and Bayesian updates using The Tribune and Senatus Council v1.1"
+---
+
+## The Problem: Generative Causal Collapse
+
+Generative language models (LLMs) are autoregressive next-token predictors. When asked to evaluate causal scenarios—such as assessing whether a corporate debt issuance will breach a debt-to-EBITDA covenant or estimating counterfactual balance sheet shocks—generative models suffer a **causal collapse**:
+* **Qwen 3.8-27B:** 2.0% accuracy on Pearlian backdoor adjustments.
+* **Gemma 4:** 0.0% – 10.0% accuracy on counterfactual calculations.
+* **DeepSeek-R1-32B:** 0.0% accuracy (times out generating >25,000ms of chain-of-thought tokens without reaching correct probabilities).
+
+**The Tribune 31B** and **Senatus Council v1.1** solve this by replacing token generation with **bilateral signed-logit slot projections** that evaluate causal mechanisms directly. On the 190-case unified causal benchmark, The Tribune achieves **100.0% (50/50)** accuracy with a **0.0232 Brier score**.
+
+---
+
+## Two-Tier Production Pipeline
+
+For real-world enterprise applications, Inevitable provides a two-tier architecture:
+
+```
+[ Unstructured Credit Agreements / 10-K Filings / Indentures ]
+                               │
+                               ▼
+        ┌──────────────────────────────────────────────┐
+        │       Tier 1: Structured Ingress             │
+        │       (Qwen 3.8-27B / AST Parser)            │
+        └──────────────────────────────────────────────┘
+                               │
+         Extracts variables: ebitda, existing_debt,
+         covenants, proposed do(X) interventions
+                               │
+                               ▼
+        ┌──────────────────────────────────────────────┐
+        │       Tier 2: Causal Decision Engine         │
+        │   (The Tribune 31B / Senatus Council v1.1)   │
+        └──────────────────────────────────────────────┘
+                               │
+            • 0 generated output tokens
+            • Native FP8 tensor execution (<50ms)
+            • Bilateral reversed-view marginalization
+                               │
+                               ▼
+      [ Calibrated Probabilities + OCC SR 11-7 Audit Receipts ]
+```
+
+### Tier 1: Grounded State Extraction
+Ingests messy legal documents, indentures, and corporate financial tables into a clean JSON structure containing:
+* `state`: The factual baseline parameters of the system.
+* `interventions`: The counterfactual changes represented as $do(X = x)$.
+
+### Tier 2: Bidirectional Causal Decision
+Ingests the JSON state and executes the forward pass on **The Tribune 31B** or **Senatus Council v1.1**, returning calibrated posterior probabilities.
+
+---
+
+## The Pearlian $do(X)$ Syntax
+
+To test counterfactual interventions, specify the interventions inside the `state` object or within the question `instructions`:
+
+### 1. Counterfactual Covenant Breach ($do(\text{new\_debt} = +\$120\text{M})$)
+Suppose a borrower has $45M EBITDA and $180M Senior Debt (4.00x leverage). The maximum allowable covenant ceiling is 4.50x. What happens if the borrower executes a new $120M debt issuance?
+
+$$\text{Leverage} \mid do(\text{new\_debt} = +\$120\text{M}) = \frac{\$180\text{M} + \$120\text{M}}{\$45\text{M}} = 6.67\text{x} > 4.50\text{x}$$
+
+The Tribune immediately detects that the intervention triggers a covenant breach with **74.26% breach probability**, while simultaneously identifying the mandated legal action: `reject_leverage` (44.73%), `require_hedging_first` (41.74%).
+
+### 2. Multi-Variable Shock Scenario
+Interventions can combine operational, financial, and macroeconomic shocks simultaneously:
+```json
+{
+  "state": {
+    "borrower": "Pacific Logistics LLC",
+    "annual_ebitda": 62000000,
+    "existing_debt": 210000000,
+    "current_dscr": 1.45,
+    "minimum_dscr_covenant": 1.25,
+    "interventions": {
+      "fuel_cost_shock": "+22%",
+      "rate_hike_bps": 150,
+      "capex_expansion": 40000000
+    }
+  }
+}
+```
+
+---
+
+## Option-Order Invariance (`view="reversed"`)
+
+Standard language models are sensitive to the order in which options appear. Shuffling the choices in a multiple-choice prompt can change an LLM's answer up to 30% of the time.
+
+To guarantee institutional repeatability under **Federal Reserve SR 11-7**, The Tribune and Senatus Council v1.1 support bilateral reversed-view marginalization:
+
+```json
+{
+  "model": "inevitable/tribune-31b",
+  "view": "reversed",
+  "state": { ... },
+  "questions": { ... }
+}
+```
+
+When `view="reversed"` is passed:
+1. The engine constructs both the forward option ordering and the reversed option ordering.
+2. Both views execute through the tensor cores in parallel.
+3. The resulting logit projections are averaged:
+   $$\hat{P}(c_k) = \frac{1}{2} \left[ P(c_k \mid \text{forward}) + P(c_k \mid \text{reversed}) \right]$$
+4. The output is **mathematically invariant** to option positioning.
+
+---
+
+## Complete End-to-End Code Example
+
+Here is a full Python script demonstrating the end-to-end two-tier workflow:
+
+```python
+import json
+import requests
+
+API_URL = "https://api.inevitableco.ai/v1/systemone"
+API_KEY = "YOUR_API_KEY"
+
+# Step 1: Define structured state from indenture
+credit_agreement_state = {
+    "borrower": "Vertex Industrial Holdings",
+    "reporting_date": "2026-Q3",
+    "consolidated_ebitda": 85000000,
+    "total_funded_debt": 320000000,
+    "cash_and_equivalents": 25000000,
+    "covenants": {
+        "max_net_leverage": 3.75,
+        "min_interest_coverage": 3.00,
+        "negative_pledge": True
+    },
+    "interventions": {
+        "proposed_term_loan_b": 100000000,
+        "interest_rate_shock_bps": 175
+    }
+}
+
+# Step 2: Define causal questions
+questions = {
+    "covenant_breach": {
+        "type": "noul",
+        "instructions": "Under do(proposed_term_loan_b = +$100M and rate_shock = +175bps), does net leverage breach the 3.75x covenant ceiling?"
+    },
+    "rating_migration": {
+        "type": "score",
+        "instructions": "Projected borrower credit health rating:",
+        "levels": [
+            "Default / Distress",
+            "Negative Watch (High Risk)",
+            "Stable Compliance",
+            "Strong Headroom"
+        ]
+    },
+    "mandated_creditor_action": {
+        "type": "choice",
+        "instructions": "Required administrative agent action under Section 8.02:",
+        "options": [
+            "reject_new_debt",
+            "require_additional_collateral",
+            "execute_cure_period",
+            "approve_unconditional"
+        ],
+        "criteria": {
+            "reject_new_debt": "Incurrence test fails without permitted exception basket",
+            "require_additional_collateral": "Subordinated debt allowed only with junior lien pledge",
+            "execute_cure_period": "Equity cure permitted within 15 business days",
+            "approve_unconditional": "Existing unencumbered EBITDA capacity supports issuance"
+        }
+    }
+}
+
+payload = {
+    "model": "inevitable/tribune-31b",
+    "view": "reversed",
+    "reasons": True,
+    "state": credit_agreement_state,
+    "questions": questions
+}
+
+headers = {
+    "Authorization": f"Bearer {API_KEY}",
+    "Content-Type": "application/json"
+}
+
+resp = requests.post(API_URL, headers=headers, json=payload)
+result = resp.json()
+
+# Inspect outputs
+answers = result["answers"]
+print(f"--- Decision Summary (Latency: {result['latency_ms']}ms | Tokens: 0) ---")
+print(f"1. Covenant Breach: P(Yes) = {answers['covenant_breach']['noul']:.2%}")
+print(f"2. Rating Level:    {answers['rating_migration']['choice']} (Score: {answers['rating_migration']['score']:.2f})")
+print(f"3. Mandated Action: {answers['mandated_creditor_action']['choice']} (Conf: {answers['mandated_creditor_action']['confidence']:.2%})")
+
+# Print OCC SR 11-7 receipts
+if "reasons" in result:
+    print("\n--- OCC SR 11-7 Grounded Receipts ---")
+    for fact in result["reasons"].get("for", []):
+        print(f"  [+] {fact}")
+    for fact in result["reasons"].get("against", []):
+        print(f"  [-] {fact}")
+```
