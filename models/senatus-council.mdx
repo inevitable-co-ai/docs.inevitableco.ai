@@ -1,104 +1,58 @@
 ---
-title: "Inevitable Senatus Council v1.1 (MoE)"
-description: "Supreme Multimodal Decision Council combining The Tribune causal engine, visual verification magistrate, and sovereign credit shields"
+title: "Senatus Council: Overview & Generations"
+description: "Comparison of Senatus Council v1.0 (Tripartite Consensus) and Senatus Council v1.1 (Multimodal & Causal MoE)"
 ---
 
 ## Overview
 
-**Inevitable Senatus Council v1.1** is the premier multimodal enterprise decision council. Operating as an intelligent Mixture of Experts (MoE), Council v1.1 automatically routes incoming enterprise decisions to the optimal specialized magistrate:
+**Inevitable Senatus** represents our council-level decision architecture. Rather than relying on a single monolithic decider with single-point failure modes, the Senatus Council coordinates specialized, domain-trained magistrates to deliver deterministic, calibrated enterprise judgments with zero output token hallucination.
 
-* **The Tribune (31B):** Primary interventional, counterfactual ($do(X)$), and covenant magistrate ($w=0.60$).
-* **Visual State Magistrate (27B):** Integrated visual verification magistrate for UI layout, charts, icons, and document schematics.
-* **The Praetor (27B):** Chief magistrate for grounded facts, entity classification, and deterministic routing.
-* **The Augur (31B):** Probabilistic market pricer and macroeconomic forecaster.
-* **The Censor (31B):** Indenture compliance shield and transaction gating head.
+Inevitable offers two distinct generations of the Senatus Council in production:
 
----
-
-## Benchmark Performance
-
-Senatus Council v1.1 is evaluated on DecisionBench 1.0 (`bench-v4`, 1,071 frozen enterprise cases):
-
-* **DecisionBench 1.0 (Overall):** **94.30% (1,010 / 1,071 correct)** with **0.0264 Mean Brier** and **103.7 ms median latency**. Ranks **#6 Worldwide** on the frozen enterprise leaderboard.
-* **Core Non-Visual Cases (1,041 cases):** **94.24% (981 / 1,041 correct)** evaluated via The Tribune causal engine.
-* **Visual Verification Cases (30 cases):** **96.67% (29 / 30 correct)** evaluated via the visual magistrate layer.
-* **Latency Profile:** Sub-105ms median execution across all modalities with zero generated output tokens.
+1. **[Senatus Council v1.1 (Multimodal & Causal MoE)](/models/senatus-v1-1):** Flagship high-throughput multimodal engine ranking **#6 Worldwide** on DecisionBench 1.0. Dynamically routes complex Pearlian counterfactuals ($do(X)$) to The Tribune 31B and visual artifacts to the Visual Magistrate layer.
+2. **[Senatus Council v1.0 (Tripartite Consensus MoE)](/models/senatus-v1-0):** Foundational 3-magistrate consensus voting engine (Praetor 27B + Augur 31B + Censor 31B) featuring automated epistemic tension escalation ($\tau > 0.18$) for regulated audit workflows.
 
 ---
 
-## Technical Specifications
+## Architectural Comparison
 
-| Parameter | Specification |
-| :--- | :--- |
-| **Model ID** | `inevitable/senatus-council-v1-1` (or `inevitable-senatus-council`) |
-| **Total Council Parameters** | 89B Multimodal Mixture of Experts |
-| **Routing Strategy** | Dynamic Task & Modality Routing (Causal $\to$ Tribune, Visual $\to$ Visual Magistrate) |
-| **Precision** | Native FP8 Tensor Core Execution |
-| **Median Latency** | 103.7 ms (parallel execution) |
-| **Output Tokens** | Exactly 0 (tokenless forward pass) |
-| **Option Invariance** | Bilateral reversed-view marginalization (`view="reversed"`) |
-| **Audit Receipt** | Verifiable SHA-256 audit seal with dual-sided for/against evidence |
-| **Pricing** | $55.00 per 1,000,000 decisions ($0.0550 per 1k decisions) |
-
----
-
-## Council Configurations: v1.0 vs v1.1
-
-Both generations of the Senatus Council operate as production endpoints:
-
-### 1. Senatus Council v1.0 (Tripartite Consensus MoE)
-* **Model ID:** `inevitable/senatus-council` (or `inevitable-senatus-council`)
-* **Composition:** Synchronous 3-expert council (Praetor 27B + Augur 31B + Censor 31B).
-* **Role:** Evaluates queries across all three magistrates simultaneously and computes epistemic disagreement / tension ($\tau > 0.18$). When internal magistrates diverge (e.g. Censor flags covenant distress but Augur notes strong market pricing), v1.0 automatically flags an escalation signal for human credit/risk review.
-* **DecisionBench 1.0:** **92.44% (990 / 1,071 correct)** | 218.4ms latency (submitted in PR #84).
-
-### 2. Senatus Council v1.1 (Multimodal & Causal MoE)
-* **Model ID:** `inevitable/senatus-council-v1-1`
-* **Composition:** Dynamic Mixture of Experts routing counterfactual covenants to The Tribune (31B) and visual UI assets to the Visual Magistrate layer.
-* **Role:** High-throughput multimodal classification and Pearlian counterfactual reasoning.
-* **DecisionBench 1.0:** **94.30% (1,010 / 1,071 correct)** | 103.7ms latency (#6 Worldwide).
+| Dimension | Senatus Council v1.0 | Senatus Council v1.1 |
+| :--- | :--- | :--- |
+| **Model ID** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) | `inevitable/senatus-council-v1-1` |
+| **Architecture** | Synchronous 3-Magistrate Consensus Voting | Dynamic Task & Modality Routing MoE |
+| **Constituents** | Praetor 27B + Augur 31B + Censor 31B | The Tribune 31B + Visual Magistrate Layer |
+| **DecisionBench 1.0 Score** | **92.44% (990 / 1,071 correct)** | **94.30% (1,010 / 1,071 correct, #6 Worldwide)** |
+| **Median Latency** | 218.4 ms (complete 3-way consensus) | 103.7 ms (dynamic routing) |
+| **Input Modalities** | Structured text, tables, indenture JSON | Multimodal: text, tables, images, charts, UI schematics |
+| **Core Differentiator** | Automated epistemic tension escalation ($\tau > 0.18$) | Counterfactual $do(X)$ mechanisms + visual grounding |
+| **Hardware Footprint** | 3x L40S (48GB) / A100 or multi-GPU node | Dedicated 80GB H100 SXM5 / multi-GPU node |
+| **Target Workload** | Credit underwriting, loan covenants, human escalation | Multimodal diligence, balance sheet restructuring, low-latency APIs |
+| **Documentation Page** | **[View v1.0 Documentation →](/models/senatus-v1-0)** | **[View v1.1 Documentation →](/models/senatus-v1-1)** |
 
 ---
 
-## Dynamic Multimodal Routing
+## Which Model Should You Use?
 
-Senatus Council v1.1 handles mixed text, tabular, and visual observation states:
+### Choose Senatus Council v1.1 If:
+* You require **state-of-the-art accuracy** (94.30% DecisionBench, #6 globally).
+* Your inputs include **visual evidence** (balance sheet charts, system architecture schematics, user interface screens).
+* Your workload demands **Pearlian causal reasoning** ($do(X = x)$ counterfactual interventions on debt, interest rates, or governance covenants).
+* You require **low latency** (~103 ms median).
 
-1. **Text & Indenture Interventions:** Passed directly to **The Tribune 31B** in FP8 with bilateral reversed-view marginalization.
-2. **Visual Documents & Design Schematics:** Routed automatically to the **Visual Magistrate** layer for pixel-grounded feature extraction.
-3. **Consensus Aggregation:**
-   $$\hat{p}_{\text{Senatus}}(y) = \sum_{m \in \text{Council}} w_m \cdot \hat{p}_m(y)$$
-4. **Tension Escalation:** If council disagreement exceeds threshold $\tau = 0.18$, the response flags an edge-case tension signal for human committee review.
+### Choose Senatus Council v1.0 If:
+* You operate under strict **OCC Bulletin 2011-12 / Federal Reserve SR 11-7** model governance requirements requiring multi-perspective verification.
+* You need **automated epistemic tension alerts** (`tension_flag: true`) when independent legal, financial, and macroeconomic heads disagree on boundary cases.
+* You are establishing a human-in-the-loop credit committee workflow where edge cases must be systematically flagged for manual escalation.
 
 ---
 
-## Example Usage
+## Detailed Model Guides
 
-### cURL
-
-```bash
-curl -X POST "https://api.inevitableco.ai/v1/systemone" \
-  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "inevitable/senatus-council-v1-1",
-    "state": {
-      "case_id": "portfolio-review-2026",
-      "portfolio_exposure": "$420M senior secured debt",
-      "market_condition": "150 bps rate shock scenario",
-      "indenture_cross_defaults": true
-    },
-    "questions": {
-      "credit_rating_impact": {
-        "type": "score",
-        "instructions": "Projected portfolio rating migration over 12 months:",
-        "levels": ["Downgrade 2+ Notches", "Downgrade 1 Notch", "Stable", "Upgrade"]
-      },
-      "immediate_action": {
-        "type": "choice",
-        "instructions": "Recommended risk mitigation workflow:",
-        "options": ["Mandatory Hedging Overlay", "Capital Call Trigger", "Routine Monitoring"]
-      }
-    }
-  }'
-```
+<CardGroup cols={2}>
+  <Card title="Senatus Council v1.1" icon="microchip-ai" href="/models/senatus-v1-1">
+    Explore the #6 worldwide multimodal council featuring The Tribune 31B and visual verification.
+  </Card>
+  <Card title="Senatus Council v1.0" icon="scale-balanced" href="/models/senatus-v1-0">
+    Explore the tripartite consensus engine with pairwise epistemic tension escalation.
+  </Card>
+</CardGroup>

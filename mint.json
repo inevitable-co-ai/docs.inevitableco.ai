@@ -51,11 +51,13 @@
     {
       "group": "Model Architecture",
       "pages": [
-        "models/tribune-31b",
         "models/senatus-council",
+        "models/senatus-v1-1",
+        "models/senatus-v1-0",
         "models/praetor-27b",
         "models/censor-31b",
-        "models/augur-31b"
+        "models/augur-31b",
+        "models/tribune-31b"
       ]
     },
     {
@@ -69,7 +71,6 @@
     {
       "group": "Deployment & Integrations",
       "pages": [
-        "guides/openrouter",
         "guides/in-vpc-deployment",
         "guides/snowflake-spcs",
         "guides/aws-marketplace"

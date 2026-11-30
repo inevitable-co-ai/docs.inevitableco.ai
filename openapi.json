@@ -665,15 +665,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "example": "inevitable-senatus-council"
+            "example": "inevitable/senatus-council-v1-1"
           },
           "name": {
             "type": "string",
-            "example": "Inevitable Senatus (Council MoE)"
+            "example": "Inevitable Senatus Council v1.1 (MoE)"
           },
           "architecture": {
             "type": "string",
-            "example": "Council MoE (The Augur 75% + The Censor 25%)"
+            "example": "Multimodal Dynamic MoE (The Tribune 31B + Visual Magistrate 27B)"
           },
           "tier": {
             "type": "string",
@@ -685,11 +685,11 @@
           },
           "median_latency_ms": {
             "type": "number",
-            "example": 218.4
+            "example": 103.7
           },
           "precision": {
             "type": "string",
-            "example": "FP8 / BF16 Hybrid"
+            "example": "Native FP8 Tensor Core"
           },
           "deployment_modes": {
             "type": "array",

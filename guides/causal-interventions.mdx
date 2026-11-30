@@ -58,10 +58,10 @@ Ingests the JSON state and executes the forward pass on **The Tribune 31B** or *
 
 To test counterfactual interventions, specify the interventions inside the `state` object or within the question `instructions`:
 
-### 1. Counterfactual Covenant Breach ($do(\text{new\_debt} = +\$120\text{M})$)
+### 1. Counterfactual Covenant Breach (`do(new_debt = +$120M)`)
 Suppose a borrower has $45M EBITDA and $180M Senior Debt (4.00x leverage). The maximum allowable covenant ceiling is 4.50x. What happens if the borrower executes a new $120M debt issuance?
 
-$$\text{Leverage} \mid do(\text{new\_debt} = +\$120\text{M}) = \frac{\$180\text{M} + \$120\text{M}}{\$45\text{M}} = 6.67\text{x} > 4.50\text{x}$$
+$$\text{Leverage} \mid do(\text{new\_debt} = +120\text{M}) = \frac{180\text{M} + 120\text{M}}{45\text{M}} = 6.67\text{x} > 4.50\text{x}$$
 
 The Tribune immediately detects that the intervention triggers a covenant breach with **74.26% breach probability**, while simultaneously identifying the mandated legal action: `reject_leverage` (44.73%), `require_hedging_first` (41.74%).
 

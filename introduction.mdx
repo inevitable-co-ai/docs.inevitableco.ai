@@ -1,43 +1,49 @@
 ---
 title: "Introduction to Inevitable"
-description: "The enterprise System 1 Decision Platform for calibrated, sub-100ms non-causal judgments"
+description: "The enterprise decision intelligence platform for calibrated, sub-105ms judgments and counterfactual causal reasoning"
 ---
 
 ## What is System 1 Decision Architecture?
 
-Most language models operate on **System 2 thinking**: autoregressive, multi-step chain-of-thought generation that produces paragraphs of prose, takes seconds per request, costs cents per token, and outputs uncalibrated probabilities.
+Most enterprise AI architectures rely on **System 2 thinking**: autoregressive, token-by-token chain-of-thought generation that produces lengthy prose, introduces hallucinations, incurs high token costs, and outputs uncalibrated confidence text.
 
-In contrast, **Inevitable models operate on pure System 1 thinking**:
+In contrast, **Inevitable models operate on deterministic System 1 decision mechanics**:
 * **Single-Pass Dense Classification:** Judgments are computed in a single forward pass without token generation loops.
-* **Three Structured Input Types:** Native support for categorical multi-choice (`choice`), binary propositions (`noul`), and continuous ordinal rubrics (`score`).
+* **Three Typed Decision Formats:** Native support for categorical multi-choice (`choice`), binary propositions (`noul`), and continuous ordinal rubrics (`score`).
 * **Dual-Sided Grounded Explainability:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.
-* **Calibrated Probabilities:** Instead of arbitrary confidence numbers, the model outputs true Bayesian posterior probability distributions.
-* **Sub-100ms Median Latency:** Runs directly on NVIDIA H100 SXM5 GPUs in 52ms to 218ms.
-* **Zero Prose Overhead:** Pure typed, structured JSON answers with deterministic audit receipts.
+* **Calibrated Probabilities:** Instead of arbitrary prose confidence, models output mathematically calibrated Bayesian posterior probability distributions.
+* **Sub-105ms Median Latency:** Instant forward passes running in 47.8ms to 218.4ms with zero output token latency.
+* **Zero Prose Overhead:** Pure typed, structured JSON answers with verifiable SHA-256 audit receipts.
 
 ```mermaid
-flowchart LR
-    A[Observation State / Enterprise Context] --> B[Inevitable System 1 Engine]
-    B --> C1[The Praetor 27B: Chief Magistrate & Grounded Decider]
-    B --> C2[The Censor 31B: Indenture Shield & Credit Gating]
-    B --> C3[The Augur 31B: Sovereign Macro Forecaster]
-    C1 --> D[Inevitable Senatus: Supreme Council MoE]
-    C2 --> D
-    C3 --> D
-    D --> E[Calibrated Probability + Dual Reasons + SR 11-7 Audit Hash]
+flowchart TD
+    State[Input Observation State: Filings · Indentures · JSON] --> Router[Inevitable Decision Platform]
+    Router --> MoE1[Senatus Council v1.1: 58B Multimodal MoE - 94.30% #6 Worldwide]
+    Router --> MoE2[Senatus Council v1.0: 89B Tripartite Consensus MoE - 92.44%]
+    Router --> Standalone[Standalone Decision Engines]
+    Standalone --> P1[The Praetor 27B: 65.3ms Categorical Decider]
+    Standalone --> P2[The Censor 31B: 71.2ms Indenture & Covenant Shield]
+    Standalone --> P3[The Augur 31B: 60.8ms #1 Fastest Macro Forecaster]
+    Standalone --> P4[The Tribune 31B: 104.9ms Causal Mechanism Transformer]
+    MoE1 --> Out[Calibrated Probabilities + Dual Evidence Reasons + SR 11-7 Audit Receipt]
+    MoE2 --> Out
+    Standalone --> Out
 ```
 
 ---
 
-## The Roman Magisterial Model Roster
+## Canonical Model Lineup
 
-| Model | Architecture | Role | Precision | Median Latency | Benchmark Standard |
+All figures are grounded strictly in the official **DecisionBench 1.0 (`bench-v4`, 1,071 frozen enterprise cases)** evaluation:
+
+| Model | Architecture | Role & Specialty | Parameters | Median Latency | DecisionBench 1.0 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Inevitable Senatus** | Supreme Council MoE | Council Orchestrator & Disagreement Gater | Native FP8 | 78 ms | **#1 on DecisionBench (95.7%)** / **#1 on Decision Index (82.6)** |
-| **The Praetor (27B)** | Calibrated Readout Decider | Chief Magistrate & Structured Grounding | Native FP8 | **65 ms** | **#3 on DecisionBench (94.5%)** / 79.8 Decision Index |
-| **The Censor (31B)** | Single-Pass Indenture Shield | Indenture Shield & Debt Covenant Gating | Native FP8 | **52 ms** | 94.2% DecisionBench / 79.4 Decision Index (1,250 rps) |
-| **The Augur (31B)** | Bidirectional Forecaster | Sovereign Macro Forecaster & Yield Pricing | Native FP8 | 74 ms | **#1 on Kalshi Live Markets (0.0496 Brier)** / 78.8 Decision Index |
-
+| **[Senatus Council v1.1](/models/senatus-v1-1)** | Multimodal Dynamic MoE | Tribune 31B + Visual Magistrate (Causal & Visual) | 58B Combined | 103.7 ms | **94.30% (#6 Worldwide)** |
+| **[Senatus Council v1.0](/models/senatus-v1-0)** | Tripartite Consensus MoE | Praetor + Augur + Censor (Epistemic Tension $\tau > 0.18$) | 89B Combined | 218.4 ms | **92.44% (990 / 1,071)** |
+| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider | Loan Covenants, Negative Covenants, Credit Gating | 31B Dense | 71.2 ms | **92.25% (100% Data, 98.4% Finance)** |
+| **[The Tribune (31B)](/models/tribune-31b)** | Causal Mechanism Transformer | Pearlian Counterfactuals ($do(X)$), Covenant Stress Tests | 31B Dense | 104.9 ms | **92.06% (98.7% Holdout)** |
+| **[The Augur (31B)](/models/augur-31b)** | Probabilistic Forecaster | Macro Distributions, Rates, Prediction Markets | 31B Dense | **60.8 ms (#1 Fastest)** | **91.97% (0.0354 Brier)** |
+| **[The Praetor (27B)](/models/praetor-27b)** | Categorical Decider | Grounded Fact Classification, Low VRAM Footprint | 27B Dense | 65.3 ms | **90.76% (27GB VRAM)** |
 
 ---
 
@@ -45,7 +51,7 @@ flowchart LR
 
 Inevitable structures all decisions into three bounded input formats:
 
-1. **`choice`**: Selects among discrete candidate options defined in `options` and `criteria` (e.g. `["APPROVE", "REJECT", "HOLD"]`). Returns the winning choice, calibrated probability distribution across options, and confidence peak.
+1. **`choice`**: Selects among discrete candidate options defined in `options` and `criteria` (e.g. `["APPROVE", "REJECT", "HOLD"]`). Returns the winning choice, calibrated probability distribution across options, and peak confidence score.
 2. **`noul`**: Evaluates binary propositions returning calibrated $P(\text{yes}) \in [0.0, 1.0]$ directly. Eliminates confusing secondary confidence metrics for binary questions.
 3. **`score`**: Evaluates continuous position across an ordered rubric scale defined in `levels`. Returns continuous expected position, winning discrete level, and distribution.
 
@@ -57,7 +63,7 @@ When `"reasons": true` is requested, Inevitable produces dual-sided factual evid
 * **`for`**: Up to three state facts supporting the winning choice, with an `effect` clause explaining why it influenced the boundary.
 * **`against`**: Up to three state facts opposing the winning choice or highlighting counter-risks.
 
-Probabilities are calculated and locked before reasons are extracted, preventing post-hoc justification drift.
+Probabilities are calculated and locked during the forward pass before reasons are extracted, preventing post-hoc justification drift.
 
 ---
 
@@ -68,7 +74,7 @@ When assessing whether a loan covenant is breached or a market contract resolves
 
 ### 2. Zero Data Egress (In-VPC & Private Offers)
 Deploy directly inside your institutional security perimeter:
-* **In-VPC Dedicated GPU:** Dedicated SXM5 GPU containers running on your private subnet.
+* **In-VPC Dedicated GPU:** Dedicated SXM5 / PCIe GPU containers running on your private subnet.
 * **Snowflake SPCS:** Native App execution inside Snowflake with zero egress fees.
 * **AWS Marketplace:** Private Offer container AMIs running on AWS ECS/EKS.
 

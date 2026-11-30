@@ -48,7 +48,7 @@ The Tribune is evaluated across standardized benchmarks and institutional credit
 Traditional autoregressive LLMs process options sequentially, introducing token position bias and hallucinated probability text. The Tribune operates as a **System 1 Slot Classifier**:
 
 1. **Structured State Ingress:** The observation state (contracts, balance sheets, market quotes) is encoded into a continuous latent graph.
-2. **$do(X)$ Interventions:** Hypotheses are applied directly to the DAG ($do(\text{debt} = +\$120\text{M})$, $do(\text{benchmark\_rate} = +150\text{ bps})$).
+2. **Counterfactual Interventions:** Hypotheses are applied directly to the DAG (`do(debt = +$120M)`, `do(benchmark_rate = +150 bps)`).
 3. **Bilateral Reversed-View Marginalization:**
    $$\hat{p}_{\text{marginalized}}(y) = \frac{1}{2} \left[ \hat{p}(y \mid \text{order}) + \hat{p}(y \mid \text{reversed(order)}) \right]$$
 4. **Calibrated Readout:** Outputs posterior probabilities across discrete choices, continuous rubrics, and binary hypotheses simultaneously.

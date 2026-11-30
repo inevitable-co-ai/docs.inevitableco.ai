@@ -3,3 +3,117 @@ title: "GET /v1/models"
 openapi: "GET /v1/models"
 description: "List registered decision heads, architectures, and empirical calibration metrics"
 ---
+
+## Overview
+
+The `GET /v1/models` endpoint returns real-time availability, architecture specifications, empirical benchmark scores, and latency targets for all registered Inevitable decision engines.
+
+Use this endpoint during application startup or within dynamic routing orchestrators to inspect cluster readiness, model capabilities, and supported input modalities.
+
+---
+
+## Canonical Model Catalog
+
+| Model ID | Name | Architecture | Parameters | Median Latency | DecisionBench 1.0 | Primary Specialty |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`inevitable/senatus-council-v1-1`** | Senatus Council v1.1 | Multimodal MoE | 58B | 103.7 ms | **94.30% (#6 Global)** | Causal covenants ($do(X)$) + visual layout grounding |
+| **`inevitable/senatus-council`** | Senatus Council v1.0 | Tripartite Consensus MoE | 89B | 218.4 ms | **92.44% (990/1,071)** | 3-way consensus + epistemic tension escalation ($\tau > 0.18$) |
+| **`the-censor-31b`** | The Censor 31B | Indenture Shield Decider | 31B | 71.2 ms | **92.25% (100% Data)** | Loan covenants, negative covenants, balance sheet limits |
+| **`the-tribune-31b`** | The Tribune 31B | Causal Mechanism Transformer | 31B | 104.9 ms | **92.06% (98.7% Holdout)** | Pearlian counterfactuals ($do(X)$), indenture stress tests |
+| **`the-augur-31b`** | The Augur 31B | Probabilistic Forecaster | 31B | **60.8 ms (#1 Fastest)** | **91.97% (0.0354 Brier)** | Macro forecasting, rate shocks, event distributions |
+| **`the-praetor-27b`** | The Praetor 27B | Categorical Decider | 27B | 65.3 ms | **90.76% (27GB VRAM)** | Structured classification, entity routing, contract terms |
+
+---
+
+## Example Usage
+
+### cURL
+
+```bash
+curl -X GET "https://api.inevitableco.ai/v1/models" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY"
+```
+
+### Response
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "inevitable/senatus-council-v1-1",
+      "name": "Inevitable Senatus Council v1.1 (MoE)",
+      "architecture": "Multimodal Dynamic MoE (Tribune 31B + Visual Magistrate 27B)",
+      "parameters": "58B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 103.7,
+      "decision_bench_accuracy": 0.9430,
+      "global_rank": 6,
+      "modalities": ["text", "tables", "images", "schematics"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    },
+    {
+      "id": "inevitable/senatus-council",
+      "name": "Inevitable Senatus Council v1.0 (MoE)",
+      "architecture": "Tripartite Consensus MoE (Praetor 27B + Augur 31B + Censor 31B)",
+      "parameters": "89B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 218.4,
+      "decision_bench_accuracy": 0.9244,
+      "epistemic_tension_threshold": 0.18,
+      "modalities": ["text", "tables", "json"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    },
+    {
+      "id": "the-censor-31b",
+      "name": "The Censor (31B)",
+      "architecture": "Single-Pass Indenture Shield Decider",
+      "parameters": "31B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 71.2,
+      "decision_bench_accuracy": 0.9225,
+      "hardware_requirement": "Single NVIDIA L40S (48GB) or A100 (40GB/80GB)",
+      "modalities": ["text", "tables", "json"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    },
+    {
+      "id": "the-tribune-31b",
+      "name": "The Tribune (31B)",
+      "architecture": "Dense Block-Bidirectional Causal Mechanism Transformer",
+      "parameters": "31B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 104.9,
+      "decision_bench_accuracy": 0.9206,
+      "holdout_accuracy": 0.9870,
+      "hardware_requirement": "Dedicated 80GB H100 SXM5",
+      "modalities": ["text", "tables", "dag_interventions"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    },
+    {
+      "id": "the-augur-31b",
+      "name": "The Augur (31B)",
+      "architecture": "Bidirectional Probabilistic Forecaster",
+      "parameters": "31B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 60.8,
+      "decision_bench_accuracy": 0.9197,
+      "brier_score": 0.0354,
+      "hardware_requirement": "Single NVIDIA L40S (48GB)",
+      "modalities": ["text", "tables", "json"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    },
+    {
+      "id": "the-praetor-27b",
+      "name": "The Praetor (27B)",
+      "architecture": "Calibrated Readout Categorical Decider",
+      "parameters": "27B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 65.3,
+      "decision_bench_accuracy": 0.9076,
+      "hardware_requirement": "Single GPU (27GB VRAM / RTX 6000 Ada)",
+      "modalities": ["text", "tables", "json"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    }
+  ]
+}
+```
