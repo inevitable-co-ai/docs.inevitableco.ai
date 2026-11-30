@@ -5,7 +5,7 @@ description: "Dense block-bidirectional causal mechanism transformer and signed-
 
 ## Overview
 
-**The Tribune (Inevitable Decision 31B-1.2)** is Inevitable's flagship standalone causal reasoning engine. While conventional generative language models suffer a **causal collapse** (scoring between 0% and 10% on counterfactual calculations), The Tribune executes exact Pearlian $do(X)$ interventions and Bayesian updates directly on internal state projections without emitting ungrounded prose tokens.
+**The Tribune (Inevitable Decision 31B)** is Inevitable's flagship standalone causal reasoning engine. The Tribune executes exact Pearlian $do(X)$ interventions, credit covenant simulations, and Bayesian updates directly on internal state projections without emitting ungrounded prose tokens.
 
 * **Architecture:** 31B Dense Block-Bidirectional Causal Mechanism Transformer.
 * **Inference Mode:** Slot projection and signed-logit decision head (`tokenless`).
@@ -16,14 +16,15 @@ description: "Dense block-bidirectional causal mechanism transformer and signed-
 
 ## Benchmark Performance
 
-The Tribune establishes state-of-the-art performance across causal, indenture, and enterprise decision benchmarks:
+The Tribune is evaluated across standardized benchmarks and institutional credit holdouts:
 
-* **Pearlian Causal & Bayesian Reasoning:** **100.0% (50/50)** with **0.0232 Brier calibration** (Generative models: Qwen 3.8-27B 2.0%, Gemma 4 10.0%, DeepSeek-R1-32B 0.0%).
-* **Legal Indentures & Credit Covenants:** **97.92% (47/48)**, Mean Brier: **0.0532**.
-* **Corporate Finance & Debt Restructuring:** **96.15% (50/52)**, Mean Brier: **0.0449**.
-* **SWE-bench Verified Software Engineering:** **100.0% (10/10)**, Mean Brier: **0.0002**.
-* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **92.06%** (986 / 1,071 correct) | Mean Brier: **0.0351** | Median Latency: **104.7 ms**.
-* **Non-Visual Core Accuracy:** **98.13% (157/160)** | Median Latency: **97.89 ms** on NVIDIA H100 SXM5.
+* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **92.06% (986 / 1,071 correct)** | Mean Brier: **0.0351** | Median Latency: **104.7 ms**.
+* **Institutional Causal & Indenture Holdout (1,000 Questions):**
+  * **Overall Accuracy:** **98.70% (987 / 1,000)** across enterprise financial cases.
+  * **Rubric / Trajectory Evaluation (`score`):** **100.0% (100 / 100)** exact calibration.
+  * **Binary Covenant Breaches (`noul`):** **98.57% (690 / 700)**.
+  * **Remedy & Action Selection (`choice`):** **98.50% (197 / 200)**.
+* **Execution Speed:** 47.8 ms – 104.7 ms forward pass with zero token generation latency.
 
 ---
 

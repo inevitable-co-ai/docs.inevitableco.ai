@@ -3,14 +3,14 @@ title: "Causal & Counterfactual Interventions"
 description: "How to run Pearlian do(X) interventions, counterfactual credit simulations, and Bayesian updates using The Tribune and Senatus Council v1.1"
 ---
 
-## The Problem: Generative Causal Collapse
+## Causal Reasoning in Institutional Decisions
 
-Generative language models (LLMs) are autoregressive next-token predictors. When asked to evaluate causal scenarios—such as assessing whether a corporate debt issuance will breach a debt-to-EBITDA covenant or estimating counterfactual balance sheet shocks—generative models suffer a **causal collapse**:
-* **Qwen 3.8-27B:** 2.0% accuracy on Pearlian backdoor adjustments.
-* **Gemma 4:** 0.0% – 10.0% accuracy on counterfactual calculations.
-* **DeepSeek-R1-32B:** 0.0% accuracy (times out generating >25,000ms of chain-of-thought tokens without reaching correct probabilities).
+When evaluating institutional decisions—such as whether a corporate debt issuance will breach a debt-to-EBITDA covenant, how interest rate shocks ripple through debt-service coverage, or estimating counterfactual balance sheet adjustments—traditional autoregressive language models struggle with token ordering bias, non-deterministic outputs, and lack of mathematical calibration.
 
-**The Tribune 31B** and **Senatus Council v1.1** solve this by replacing token generation with **bilateral signed-logit slot projections** that evaluate causal mechanisms directly. On the 190-case unified causal benchmark, The Tribune achieves **100.0% (50/50)** accuracy with a **0.0232 Brier score**.
+**The Tribune 31B** and **Senatus Council v1.1** evaluate causal mechanisms directly via **bilateral signed-logit slot projections**:
+* **Zero Output Tokens:** Evaluates structured counterfactual hypotheses in a single forward pass without generating ungrounded prose text.
+* **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates token position and option order biases.
+* **Institutional Verification:** On our 1,000-question institutional credit holdout, The Tribune delivers **98.70% overall accuracy** (100% on rubric scoring, 98.57% on covenant breach verification). On DecisionBench 1.0 (`bench-v4`), The Tribune achieves **92.06% (986/1,071)** and Senatus Council v1.1 achieves **94.30% (1,010/1,071, #6 Worldwide)**.
 
 ---
 

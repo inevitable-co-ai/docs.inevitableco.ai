@@ -9,22 +9,19 @@ description: "Ultra-high-throughput Indenture Shield and deterministic credit ga
 
 ## Benchmark Highlights
 
-* **DecisionBench: 94.2%** overall accuracy across 1,071 frozen software and financial decision rows.
-* **Artificial Analysis Decision Index: 91.80%** verified empirical score.
-* **Peak Throughput: 1,250 requests / second** on a single NVIDIA L40S or H100 GPU.
-* **Median Latency: 52 ms** single-pass execution.
+* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **92.25% (988 / 1,071 correct)** with **0.0343 Mean Brier**.
+* **Median Latency:** **71.2 ms** single-pass execution with zero output tokens.
+* **Governance Standard:** Conforms to OCC Bulletin 2011-12 and Federal Reserve SR 11-7 standards for credit risk decision models.
 
 ## Technical Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable-censor-31b` |
+| **Model ID** | `the-censor-31b` (or `inevitable-censor-31b`) |
 | **Parameters** | 31 Billion Dense |
-| **Architecture** | Soft distillation onto sovereign 31B foundation |
-| **Precision** | Row-Quantized Native FP8 (36.2 GiB VRAM) |
-| **Median Latency** | **52 ms** |
-| **Throughput** | 1,250 rps |
-| **Expected Calibration Error (ECE)** | 1.78% |
+| **Architecture** | Non-causal covenant verification and gating head |
+| **Precision** | Native FP8 |
+| **Median Latency** | **71.2 ms** |
 | **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
 
 ## Indenture Shield Logic

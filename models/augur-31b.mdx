@@ -9,21 +9,18 @@ description: "Sovereign Macro Forecaster and prediction market probabilistic pri
 
 ## Benchmark Highlights
 
-* **Kalshi Live Financial Prediction Markets: Ranked #1 Worldwide with 0.0496 Brier Score** across 48,200 real-world settlement contracts.
-* **DecisionBench: 93.8%** exact match accuracy across all 1,071 frozen rows.
-* **Artificial Analysis Decision Index: 91.20%** aggregate rating.
-* **Expected Calibration Error (ECE): 1.51%** (ideal diagonal calibration tracking).
+* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **91.97% (985 / 1,071 correct)** with **0.0354 Mean Brier**.
+* **Speed Champion:** **60.8 ms median latency** — Ranked **#1 lowest latency worldwide** on the DecisionBench 1.0 leaderboard.
+* **Architecture:** Zero output tokens with calibrated probability distributions across discrete event horizons.
 
 ## Technical Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable-augur-31b` |
+| **Model ID** | `the-augur-31b` (or `inevitable-augur-31b`) |
 | **Parameters** | 31 Billion Dense |
-| **Architecture** | Sovereign 31B non-causal foundation with Stage-8 empirical settlement training |
-| **Precision** | Native FP8 (31.0 GiB VRAM) |
-| **Median Latency** | 74 ms |
-| **Throughput** | 820 requests / second |
-| **Brier Score** | **0.0496** |
+| **Architecture** | Non-causal probabilistic forecasting and pricing head |
+| **Precision** | Native FP8 |
+| **Median Latency** | **60.8 ms** (#1 Worldwide on DecisionBench) |
 | **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
 | **Audit Receipt** | Deterministic SHA-256 evidence receipt with linear factor weights |
