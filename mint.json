@@ -90,6 +90,26 @@
       "source": "/guides/dual-council",
       "destination": "/guides/council-architecture",
       "permanent": true
+    },
+    {
+      "source": "/models/tribune",
+      "destination": "/models/tribune-31b",
+      "permanent": true
+    },
+    {
+      "source": "/models/tribune-58b",
+      "destination": "/models/tribune-31b",
+      "permanent": true
+    },
+    {
+      "source": "/models/the-tribune-31b",
+      "destination": "/models/tribune-31b",
+      "permanent": true
+    },
+    {
+      "source": "/models/the-tribune",
+      "destination": "/models/tribune-31b",
+      "permanent": true
     }
   ],
   "footerSocials": {

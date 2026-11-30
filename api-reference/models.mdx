@@ -16,10 +16,11 @@ Use this endpoint during application startup or within dynamic routing orchestra
 
 | Model ID | Name | Architecture | Parameters | Median Latency | DecisionBench 1.0 | Primary Specialty |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`inevitable/senatus-council-v1-1`** | Senatus Council v1.1 | Multimodal MoE | 58B | 103.7 ms | **94.30% (#6 Global)** | Causal covenants ($do(X)$) + visual layout grounding |
+| **`inevitable/senatus-council-v1-1`** | Senatus Council v1.1 | Multimodal MoE | 85B | 103.7 ms | **94.30% (#6 Global)** | Causal covenants ($do(X)$) + visual layout grounding |
 | **`inevitable/senatus-council`** | Senatus Council v1.0 | Tripartite Consensus MoE | 89B | 218.4 ms | **92.44% (990/1,071)** | 3-way consensus + epistemic tension escalation ($\tau > 0.18$) |
 | **`the-censor-31b`** | The Censor 31B | Indenture Shield Decider | 31B | 71.2 ms | **92.25% (100% Data)** | Loan covenants, negative covenants, balance sheet limits |
-| **`the-tribune-31b`** | The Tribune 31B | Causal Mechanism Transformer | 31B | 104.9 ms | **92.06% (98.7% Holdout)** | Pearlian counterfactuals ($do(X)$), indenture stress tests |
+| **`inevitable/tribune-31b`** | The Tribune (Direct 31B) | Causal Mechanism Transformer (Step 2 as Step 1) | 31B | 47.8 ms | **92.06% (98.7% Holdout)** | Direct state evaluation, counterfactual interventions ($do(X)$) |
+| **`inevitable/tribune-58b`** | The Tribune (Pipeline 58B) | 2-Tier Causal DAG Pipeline (27B Ingress + 31B Causal Engine) | 58B | 104.7 ms | **92.06% (98.7% Holdout)** | End-to-end raw indentures, automated DAG discovery, stress tests |
 | **`the-augur-31b`** | The Augur 31B | Probabilistic Forecaster | 31B | **60.8 ms (#1 Fastest)** | **91.97% (0.0354 Brier)** | Macro forecasting, rate shocks, event distributions |
 | **`the-praetor-27b`** | The Praetor 27B | Categorical Decider | 27B | 65.3 ms | **90.76% (27GB VRAM)** | Structured classification, entity routing, contract terms |
 
@@ -43,8 +44,8 @@ curl -X GET "https://api.inevitableco.ai/v1/models" \
     {
       "id": "inevitable/senatus-council-v1-1",
       "name": "Inevitable Senatus Council v1.1 (MoE)",
-      "architecture": "Multimodal Dynamic MoE (Tribune 31B + Visual Magistrate 27B)",
-      "parameters": "58B",
+      "architecture": "85B Bundled Multimodal MoE (27B Ingress + 31B Tribune + 27B Visual Magistrate)",
+      "parameters": "85B",
       "precision": "Native FP8 Tensor Core",
       "median_latency_ms": 103.7,
       "decision_bench_accuracy": 0.9430,
@@ -77,16 +78,29 @@ curl -X GET "https://api.inevitableco.ai/v1/models" \
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {
-      "id": "the-tribune-31b",
-      "name": "The Tribune (31B)",
-      "architecture": "Dense Block-Bidirectional Causal Mechanism Transformer",
+      "id": "inevitable/tribune-31b",
+      "name": "The Tribune (Direct 31B)",
+      "architecture": "Single-Stage Causal Mechanism Transformer (Step 2 as Step 1)",
       "parameters": "31B",
       "precision": "Native FP8 Tensor Core",
-      "median_latency_ms": 104.9,
+      "median_latency_ms": 47.8,
       "decision_bench_accuracy": 0.9206,
       "holdout_accuracy": 0.9870,
-      "hardware_requirement": "Dedicated 80GB H100 SXM5",
-      "modalities": ["text", "tables", "dag_interventions"],
+      "hardware_requirement": "Single NVIDIA L40S (48GB) or RTX 6000 Ada (GPU_NV_S)",
+      "modalities": ["text", "tables", "structured_state"],
+      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
+    },
+    {
+      "id": "inevitable/tribune-58b",
+      "name": "The Tribune (Pipeline 58B)",
+      "architecture": "Two-Tier Causal Mechanism Pipeline (27B Ingress + 31B Causal Engine)",
+      "parameters": "58B",
+      "precision": "Native FP8 Tensor Core",
+      "median_latency_ms": 104.7,
+      "decision_bench_accuracy": 0.9206,
+      "holdout_accuracy": 0.9870,
+      "hardware_requirement": "Dedicated 80GB H100 SXM5 / A100-80GB (GPU_NV_M)",
+      "modalities": ["raw_documents", "indentures", "dag_interventions"],
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {

@@ -1,28 +1,85 @@
 ---
-title: "The Tribune (58B Causal Decision Pipeline)"
-description: "Two-tier causal decision engine bundling a 27B Ingress Parser with a 31B Causal Mechanism Transformer for Pearlian do(X) counterfactuals"
+title: "The Tribune (Causal Decision Engine)"
+description: "Dual-mode causal decision engine: 31B direct state evaluator or 58B two-tier causal DAG pipeline for Pearlian do(X) counterfactuals"
 ---
 
 ## Overview
 
 **The Tribune** is Inevitable's flagship prescriptive causal decision engine. While traditional generative language models experience catastrophic reasoning collapse when evaluating counterfactual financial shocks, The Tribune executes exact Pearlian `do(X)` interventions, credit indenture stress tests, and Bayesian likelihood updates directly on continuous latent state projections—with **exactly 0 output tokens**.
 
-* **Architecture:** 58B Two-Tier Causal Pipeline
-  * **Tier 1 (27B):** Semantic State & Causal DAG Ingress Parser extracting state vectors and directed acyclic graphs from messy raw documents.
-  * **Tier 2 (31B):** Dense Block-Bidirectional Causal Mechanism Transformer evaluating counterfactual intervention vectors and covenant boundaries.
+* **Dual Execution Modes:**
+  * **Mode 1 (Standalone Direct - 31B):** When structured state or financial tables are provided, **Step 2 becomes Step 1**. The 31B Causal Mechanism Transformer evaluates interventions directly in **47.8 ms** on a single 48GB GPU (`GPU_NV_S`).
+  * **Mode 2 (End-to-End Causal Pipeline - 58B):** Chained execution bundling a 27B Semantic State & Causal DAG Ingress Parser with the 31B Causal Engine in **104.7 ms** on a dedicated 80GB GPU (`GPU_NV_M`).
 * **Inference Mode:** Slot projection and signed-logit decision heads with zero token decoding overhead.
 * **Option-Order Invariance:** Bilateral reversed-view marginalization (`view="reversed"`).
-* **Model ID:** `inevitable/tribune-31b` (or `the-tribune-31b`).
-* **Container Requirement:** Dedicated Tier II 80GB container (NVIDIA H100 SXM5 80GB or A100 80GB, or 2× 48GB GPU node) consuming ~70–74 GB VRAM.
+* **Model Slugs / IDs:**
+  * `inevitable/tribune-31b` (or `the-tribune-31b`): Standalone Direct 31B Mode
+  * `inevitable/tribune-58b` (or `inevitable/tribune`, `the-tribune-58b`): Two-Tier 58B Causal Pipeline Mode
 
 ```mermaid
 flowchart TD
-    Raw[Raw Enterprise Observation: Indentures, 10-Ks, Credit Agreements, Continuous Financial Tables] --> Tier1[Tier 1 Ingress: 27B Semantic State & Causal DAG Parser]
-    Tier1 -->|Latent State Vector + Causal DAG Graph| Intervene[Pearlian Counterfactual Intervention: do X]
-    Intervene --> Tier2[Tier 2 Causal Engine: The Tribune 31B Dense Transformer]
-    Tier2 --> Reversed[Bilateral Reversed-View Marginalization: view=reversed]
-    Reversed --> Output[Calibrated Posterior Distribution + Signed Path B Audit Seal: 47.8ms - 104.7ms]
+    subgraph Mode1["Mode 1: Standalone Direct Decision (31B Dense)"]
+        StructuredInput["Structured Input: Pre-Extracted State, Balances, Covenant Metrics"]
+        StructuredInput --> Step2Direct["Step 1 (Direct 31B Engine): The Tribune Causal Transformer<br/>(Step 2 functions as Step 1 when bypassing causal chain)"]
+        Step2Direct --> MarginDirect["Bilateral Reversed-View Marginalization (view='reversed')"]
+        MarginDirect --> OutDirect["Deterministic Posterior + Path B Causal Attribution<br/>Latency: ~47.8ms | Memory: 48GB GPU (GPU_NV_S)"]
+    end
+
+    subgraph Mode2["Mode 2: Two-Tier Causal Pipeline (58B Chained Engine)"]
+        RawDoc["Raw Enterprise Documents: Indentures, 10-Ks, Credit Agreements"]
+        RawDoc --> Step1Ingress["Step 1 (Tier 1 Ingress - 27B): Semantic State & Causal DAG Ingress Parser"]
+        Step1Ingress -->|Latent State Vector + Causal DAG Graph| Interventions["Pearlian Counterfactual Interventions: do(X)"]
+        Interventions --> Step2Causal["Step 2 (Tier 2 Engine - 31B): The Tribune Causal Transformer"]
+        Step2Causal --> MarginChain["Bilateral Reversed-View Marginalization (view='reversed')"]
+        MarginChain --> OutChain["Calibrated Posterior + Signed SHA-256 Audit Seal<br/>Latency: ~104.7ms | Memory: 80GB GPU (GPU_NV_M)"]
+    end
 ```
+
+---
+
+## Dual Operational Modes
+
+The Tribune supports two operational execution modes depending on whether your data pipeline already supplies pre-extracted structured state variables or raw enterprise documents:
+
+### Mode 1: Standalone Direct Decision Mode (`inevitable/tribune-31b`)
+
+When upstream workflows or analytical databases already provide structured financial parameters, debt figures, and covenant terms, there is no need to run the raw text parser or causal DAG extractor. 
+
+**In this mode, Step 2 becomes Step 1**:
+* The **31B Causal Mechanism Transformer** is invoked directly on the structured state vector and counterfactual variables.
+* **Execution Latency:** **47.8 ms** (median).
+* **Hardware Requirement:** Single NVIDIA L40S (48GB), RTX 6000 Ada, or A100 (40GB/80GB) (`GPU_NV_S` in Snowflake SPCS).
+* **Model ID:** `inevitable/tribune-31b` or `the-tribune-31b`.
+
+### Mode 2: Two-Tier End-to-End Causal Pipeline (`inevitable/tribune-58b` / `inevitable/tribune`)
+
+When evaluating raw, unstructured enterprise documents (such as 100-page syndicated credit agreements, bond indentures, or 10-K regulatory filings), The Tribune executes the full two-tier causal chain:
+* **Step 1 (Tier 1 Ingress - 27B):** The 27B Semantic State & Causal DAG Ingress Parser ingests raw unstructured text, extracts quantitative parameters, maps causal dependencies, and constructs the continuous directed acyclic graph (DAG).
+* **Step 2 (Tier 2 Causal Transformer - 31B):** The 31B Causal Mechanism Transformer evaluates the latent state and DAG, applies Pearlian counterfactual surgery operators (`do(X)`), and computes exact covenant margins and failure likelihoods.
+* **Total Parameters:** **58B Active Parameters** (27B Ingress + 31B Causal Engine).
+* **Execution Latency:** **104.7 ms** (median).
+* **Hardware Requirement:** Dedicated NVIDIA H100 SXM5 80GB or A100 80GB (`GPU_NV_M` in Snowflake SPCS).
+* **Model ID:** `inevitable/tribune-58b` or `inevitable/tribune`.
+
+---
+
+## Technical Specifications
+
+| Parameter | Mode 1: Direct Standalone | Mode 2: Full Causal Pipeline |
+| :--- | :--- | :--- |
+| **Model Slug / ID** | `inevitable/tribune-31b` (or `the-tribune-31b`) | `inevitable/tribune-58b` (or `inevitable/tribune`) |
+| **Pipeline Architecture** | Single-Stage Causal Mechanism Transformer (**Step 2 as Step 1**) | 2-Tier Chained Pipeline (27B Ingress + 31B Causal Engine) |
+| **Active Parameters** | **31B Dense Parameters** | **58B Active Parameters** |
+| **Primary Input** | Structured JSON State / Financial Tables | Raw Indentures / Credit Agreements / 10-Ks |
+| **Precision** | Native FP8 Tensor Core Execution | Native FP8 Tensor Core Execution |
+| **Median Latency** | **47.8 ms** (NVIDIA H100 / L40S) | **104.7 ms** (NVIDIA H100 SXM5) |
+| **Tokens Generated** | Exactly 0 (tokenless forward pass) | Exactly 0 (tokenless forward pass) |
+| **Option Invariance** | Bilateral reversed-view marginalization (`view="reversed"`) | Bilateral reversed-view marginalization (`view="reversed"`) |
+| **VRAM Footprint** | ~28 GB VRAM | ~70–74 GB VRAM |
+| **Hardware Pool** | 1× 48GB GPU (`GPU_NV_S`) | 1× 80GB GPU (`GPU_NV_M`) |
+| **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
+| **Audit Receipt** | Path B Causal Attribution ($\Delta P$) | SHA-256 Sealed Receipt with Verbatim Citations |
+| **Pricing** | $42.00 per 1M decisions ($0.042/1k) | $120.00 per 1M decisions ($0.120/1k) |
 
 ---
 
@@ -107,7 +164,9 @@ Federal Reserve SR 11-7 and OCC Bulletin 2011-12 require financial institutions 
 
 ## Example Usage
 
-### cURL
+### Mode 1: Direct Standalone Evaluation (31B - Step 2 as Step 1)
+
+When structured state parameters are provided, The Tribune executes directly over the 31B decision heads:
 
 ```bash
 curl -X POST "https://api.inevitableco.ai/v1/systemone" \
@@ -140,7 +199,9 @@ curl -X POST "https://api.inevitableco.ai/v1/systemone" \
   }'
 ```
 
-### Python SDK
+### Mode 2: Two-Tier Causal Pipeline with Raw Document (58B)
+
+When evaluating raw credit agreements or indentures, Step 1 parses the text and extracts the causal DAG before Step 2 executes counterfactual interventions:
 
 ```python
 import os
@@ -153,14 +214,19 @@ headers = {
 }
 
 payload = {
-    "model": "inevitable/tribune-31b",
+    "model": "inevitable/tribune-58b",  # or "inevitable/tribune"
     "view": "reversed",
-    "state": {
-        "indenture": "Section 4.09 Limitation on Indebtedness",
-        "existing_debt": 180_000_000,
-        "consolidated_ebitda": 45_000_000,
-        "covenant_limit": 4.50,
-        "proposed_issuance": 120_000_000,
+    "document": """
+    SECTION 4.09. Limitation on Indebtedness. The Borrower will not, and will not
+    permit any Restricted Subsidiary to, Incur any Indebtedness; provided, however,
+    that the Borrower may Incur Indebtedness if the Consolidated Leverage Ratio as
+    of the date on which such additional Indebtedness is Incurred would have been no
+    greater than 4.50 to 1.00. Borrower reported Consolidated EBITDA of $45.0M and
+    Senior Secured Debt of $180.0M for the trailing four quarters.
+    """,
+    "interventions": {
+        "proposed_note_issuance": 120_000_000,
+        "benchmark_rate_shock_bps": 150,
     },
     "questions": {
         "breach_likelihood": {
@@ -180,5 +246,5 @@ data = response.json()
 
 print(f"Breach Likelihood: {data['answers']['breach_likelihood']['noul']:.2%}")
 print(f"Mandated Remedy:   {data['answers']['required_remedy']['choice']}")
-print(f"Latency:           {data['latency_ms']} ms | Tokens Generated: 0")
+print(f"Pipeline Latency:  {data['latency_ms']} ms | Tokens Generated: 0")
 ```

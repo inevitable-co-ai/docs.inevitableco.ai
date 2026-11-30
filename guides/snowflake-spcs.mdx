@@ -16,18 +16,19 @@ The **Inevitable Decision Engine** is an institutional System 1 Decision Intelli
 ```mermaid
 flowchart TD
     subgraph CustomerTenancy["Customer Snowflake Tenancy (Zero Data Egress)"]
-        Warehouse[Enterprise Tables: Portfolios, Indentures, 10-Ks] --> SQLQuery[SQL Function Call: core.judge_praetor / core.judge_senatus]
+        Warehouse[Enterprise Tables: Portfolios, Indentures, 10-Ks, PDF Stages] --> SQLQuery["SQL Function: core.judge_senatus_v1_1 / core.judge_tribune / core.judge_praetor"]
         SQLQuery --> SPCS[Snowpark Container Services: Inevitable GPU Service]
         
         subgraph SPCSCompute["Dedicated GPU Compute Pool (GPU_NV_S / GPU_NV_M)"]
-            SPCS --> M1[The Praetor 27B: <65ms Grounded Receipts]
-            SPCS --> M2[The Augur 31B: <75ms Macro Forecaster]
-            SPCS --> M3[The Censor 31B: <70ms Indenture Shield]
-            SPCS --> M4[The Tribune 31B: Causal Mechanism Engine]
-            SPCS --> M5[Senatus Council v1.0 & v1.1: Consensus MoE]
+            SPCS --> M1["The Praetor 27B: <65ms Grounded Receipts"]
+            SPCS --> M2["The Augur 31B: <75ms Macro Forecaster"]
+            SPCS --> M3["The Censor 31B: <70ms Indenture Shield"]
+            SPCS --> M4["The Tribune: 31B Direct / 58B Causal Pipeline"]
+            SPCS --> M5["Senatus Council v1.0: 89B Tripartite Consensus MoE"]
+            SPCS --> M6["Senatus Council v1.1: 85B Bundled Multimodal MoE (#6 Global 94.3%)"]
         end
         
-        SPCSCompute --> Output[Structured JSON Result: Probabilities + SR 11-7 Receipts]
+        SPCSCompute --> Output[Structured JSON Result: Calibrated Posterior + SR 11-7 Receipts]
         Output --> Warehouse
     end
 ```
@@ -178,11 +179,14 @@ CREATE COMPUTE POOL IF NOT EXISTS inevitable_council_pool
 Execute the application initialization procedure, specifying the target compute pool and desired service specification:
 
 ```sql
--- Start the default Tripartite Decision Service
+-- Start the low-latency magistrate (Praetor 27B on GPU_NV_S)
 CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_praetor-27b.yml');
 
--- Or start the Senatus Council v1.1 Multimodal MoE
-CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_senatus-council.yml');
+-- Start the two-tier causal engine (The Tribune on GPU_NV_M)
+CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_tribune-31b.yml');
+
+-- Or start the flagship Senatus Council v1.1 Multimodal MoE (85B on GPU_NV_M)
+CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_senatus-v1-1.yml');
 ```
 
 The container cold-starts in ~12 seconds and maintains warm persistent GPU memory snapshots for sub-80ms inferences.
@@ -222,6 +226,8 @@ SELECT
 SELECT 
     facility_id,
     borrower,
+    -- Flagship multilateral consensus via Senatus Council v1.1 (85B MoE, #6 Global)
+    inevitable_app.core.judge_senatus_v1_1(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:internal_rating:choice::STRING AS council_consensus_rating,
     -- Deterministic covenant compliance via The Censor (31B)
     inevitable_app.core.judge_censor(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:covenant_breach_risk:noul::FLOAT AS censor_breach_probability,
     -- Fast enterprise judgment via The Praetor (27B)

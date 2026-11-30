@@ -49,8 +49,11 @@ Ingests messy legal documents, indentures, and corporate financial tables into a
 * `state`: The factual baseline parameters of the system.
 * `interventions`: The counterfactual changes represented as $do(X = x)$.
 
+> [!NOTE]
+> **Dual Execution Paths:** If your architecture already extracts or stores structured parameters (in Snowflake tables, PostgreSQL, or an enterprise feature store), Tier 1 is bypassed entirely. **Tier 2 (The Tribune 31B) acts as Step 1 directly**, executing in **47.8 ms** with zero text parsing overhead.
+
 ### Tier 2: Bidirectional Causal Decision
-Ingests the JSON state and executes the forward pass on **The Tribune 31B** or **Senatus Council v1.1**, returning calibrated posterior probabilities.
+Ingests the JSON state and executes the forward pass on **The Tribune 31B** (or **Senatus Council v1.1** for multilateral consensus), returning calibrated posterior probabilities.
 
 ---
 
