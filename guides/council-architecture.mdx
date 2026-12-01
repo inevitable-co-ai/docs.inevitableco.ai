@@ -1,82 +1,81 @@
 ---
 title: "Council Architectures & Decision Consensus"
-description: "How Senatus Council v1.0 (Tripartite Consensus) combines multiple decision models with pairwise disagreement tracking"
+description: "How Senatus Council 1.2 (116B) unites three multimodal System 1 magistrates with a 27B Causal Ingress Engine and automatic disagreement escalation"
 ---
 
 ## Overview
 
-In mission-critical enterprise environments—such as commercial credit underwriting, regulatory compliance, and cross-border trade—relying on a single monolithic language model presents vulnerabilities: conversational drift, stochastic hallucinations, and uncalibrated confidence scores.
+In high-stakes enterprise environments such as commercial credit underwriting, regulatory compliance, and autonomous AI agent orchestration, relying on a single monolithic generative model introduces conversational drift, hallucinations, and overconfident errors.
 
-To address this, **Inevitable Senatus** introduces council-level ensemble architectures. Rather than relying on a single decider, **Senatus Council v1.0** coordinates multiple decision models running on dedicated GPU clusters with pairwise disagreement escalation ($\tau > 0.18$).
+**Senatus Council 1.2 (`inevitable/senatus-council`)** solves this with a **116B Multimodal & Causal System 1 Council**. Every magistrate natively evaluates both text and images in a single forward pass with **zero output tokens**, while a dedicated **27B Causal Ingress Engine** structures complex documents and what-if scenarios before consensus aggregation and automatic human escalation (`tau > 0.18`).
 
 ---
 
-## Senatus Council v1.0: Tripartite Consensus Architecture
+## Senatus Council 1.2 (116B): Multimodal & Causal Architecture
 
-Council v1.0 evaluates incoming observations across three constituent models:
+Senatus Council 1.2 unites four specialized engines inside a unified FP8 runtime (`116.3 GiB` total VRAM on a single NVIDIA B200):
 
-* **The Praetor (27B):** Chief Magistrate delivering categorical classifications and contract term compliance.
-* **The Augur (31B):** Probabilistic forecaster pricing event distributions, interest rate outcomes, and macroeconomic trends.
-* **The Censor (31B):** Indenture Shield evaluating credit covenants, debt service coverage, and regulatory capital limits.
+* **The Augur 31B:** Calibrated probabilistic forecaster (`94.12%` Decision Bench, `0.0066` ECE, `122/122` images).
+* **The Censor 31B:** Indenture shield and compliance policy gater (`93.46%` Decision Bench, `100.0%` Data & Analytics, `122/122` images).
+* **The Praetor 27B:** Fast agent tool routing (`36/36`) and engineering diff auditor (`93.00%` Decision Bench, `95.33%` Engineering).
+* **27B Causal Ingress Engine:** Extracts entities, baseline metrics, rules, and proposed what-if interventions (`do(X)`) for counterfactual stress testing.
 
 ```mermaid
 flowchart TD
-    Input[Incoming Enterprise Observation State] --> P1[The Praetor 27B]
-    Input --> P2[The Augur 31B]
-    Input --> P3[The Censor 31B]
-    P1 -->|Logits p_praetor| Agg[Tripartite Consensus Aggregator]
-    P2 -->|Logits p_augur| Agg
-    P3 -->|Logits p_censor| Agg
-    Agg -->|Domain Weighted Softmax| Output[Consensus Decision Receipt]
-    Agg -->|Pairwise Divergence tau > 0.18| Escalation[Automated Escalation: tension_flag: true]
+    Input["Incoming State: Text, Tables, Financial Docs, Charts & Images"] --> Mode{"Standard or What-If Stress Test?"}
+    Mode -->|"What-If / Causal Mode"| Ingress["27B Causal Ingress Engine (Variables, Rules & Interventions)"]
+    Mode -->|"Direct Multimodal Mode"| Magistrates
+    Ingress --> Magistrates
+
+    subgraph Magistrates["Native Multimodal FP8 Magistrates (0 Output Tokens Each)"]
+        P1["The Praetor 27B (Engineering & Routing)"]
+        P2["The Augur 31B (0.0066 ECE Calibration)"]
+        P3["The Censor 31B (100% Data & Compliance)"]
+    end
+
+    P1 --> Agg["Calibrated Log-Space Consensus Aggregator"]
+    P2 --> Agg
+    P3 --> Agg
+
+    Agg --> Verdict["Calibrated Council Verdict (94.68% Decision Bench · 122/122 Images)"]
+    Agg -->|"Model Disagreement tau > 0.18"| Escalation["Automatic Human Escalation (escalation_flag: true)"]
 ```
 
-### Tripartite Consensus Formulation
+---
 
-The council aggregates magistrate probabilities using domain-calibrated weighting vectors:
+### Automatic Disagreement Escalation (`tau > 0.18`)
 
-$$\hat{p}_{\text{Council}}(y) = \sum_{m \in \{\text{Praetor, Augur, Censor}\}} w_m \cdot \hat{p}_m(y)$$
-
-| Domain Hint | Praetor Weight ($w_{\text{Praetor}}$) | Censor Weight ($w_{\text{Censor}}$) | Augur Weight ($w_{\text{Augur}}$) | Primary Optimization Target |
-| :--- | :--- | :--- | :--- | :--- |
-| **`general` / `legal`** | 0.60 | 0.30 | 0.10 | Contract terms, clause interpretation, entity verification |
-| **`finance` / `credit`** | 0.25 | 0.60 | 0.15 | Indenture covenants, debt cushion, transaction fraud |
-| **`markets` / `macro`** | 0.15 | 0.15 | 0.70 | Event probabilities, rate forecast, yield distributions |
-
-### Pairwise Epistemic Tension Safeguard ($\tau > 0.18$)
-
-Under Federal Reserve SR 11-7 and OCC Bulletin 2011-12 guidelines, enterprise risk management systems benefit from flagging cases where constituent models diverge. Council v1.0 calculates pairwise probability divergence $\tau$:
+Under Federal Reserve SR 11-7 and OCC Bulletin 2011-12 governance frameworks, autonomous agents and risk engines need a mathematical signal for when to stop and ask a human. Senatus Council 1.2 measures maximum pairwise probability divergence `tau` across the three magistrates:
 
 $$\tau = \max_{i, j} \max_y | \hat{p}_i(y) - \hat{p}_j(y) |$$
 
-When $\tau > 0.18$ (firing on 171 / 1,071 rows, or 16.0%, on `bench-v4`; median $\tau = 0.0333$; thresholds should be tuned to institutional risk appetite), Council v1.0 attaches an elevated disagreement indicator:
+When `tau > 0.18`, Senatus Council 1.2 flags the decision automatically so humans review genuinely ambiguous edge cases instead of rubber-stamping uncertain approvals:
 
 ```json
 {
+  "model": "inevitable/senatus-council",
+  "max_tau": 0.2184,
+  "escalation_flag": true,
   "audit": {
     "sr11_7_compliant": true,
-    "epistemic_tension": 0.2184,
-    "tension_flag": true,
     "escalation_recommended": true
   }
 }
 ```
 
-This surfaces disputed cases to credit committees rather than silently executing uncertain approvals.
-
 ---
 
-## Architecture Summary
+## Architecture Summary (Verified `bench-v4`)
 
-| Dimension | Senatus Council v1.0 |
+| Dimension | Senatus Council 1.2 |
 | :--- | :--- |
-| **Model Slug** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) |
-| **Primary Architecture** | Synchronous Tripartite Consensus Voting |
-| **Decision Bench (`bench-v4`)** | **92.34% (989 / 1,071)** · Brier 0.1057 · ECE 0.0340 |
-| **Output Tokens** | Exactly 0 (tokenless forward pass) |
-| **Constituents** | Praetor 27B + Augur 31B + Censor 31B |
-| **Modalities** | Text, structured financial tables, JSON indentures |
-| **Disagreement Handling** | Automated pairwise divergence flag ($\tau > 0.18$) |
-| **Hardware Requirement** | Multi-GPU node (NVIDIA L40S / A100 / H100) |
-| **Compliance Footprint** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
-| **Recommended Use Case** | Regulated credit underwriting, committee escalation |
+| **Canonical Model Slug** | `inevitable/senatus-council` |
+| **Total Active Parameters** | **116B** (`Augur 31B` + `Censor 31B` + `Praetor 27B` + `27B Causal Ingress`) |
+| **Decision Bench (`bench-v4`)** | **94.68% (1,014 / 1,071 · #3 Worldwide)** · Brier `0.0817` · ECE `0.0240` |
+| **Multimodal Image Rows** | **122 / 122 (100.0%)** · `30 / 30` UI & Visual Design |
+| **Causal Stress Testing** | Integrated 27B Causal Ingress (`98.70%` Institutional Causal Benchmark via Augur Causal) |
+| **Output Tokens** | **0** (`$0.00` output billing; `$0.30 / 1M` input serverless) |
+| **Disagreement Escalation** | Automatic pairwise tension flagging (`tau > 0.18`) |
+| **Hardware Footprint** | **116.3 GiB FP8** (fits on 1x NVIDIA B200 192GB or 2x H100/H200) |
+| **Compliance Alignment** | OCC Bulletin 2011-12 & Federal Reserve SR 11-7 |
+| **Deployment Channels** | US/EU Serverless API, AWS Marketplace (`v1.2.0`), Snowflake SPCS, Databricks |

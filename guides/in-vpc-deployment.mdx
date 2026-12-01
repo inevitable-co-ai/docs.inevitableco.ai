@@ -1,53 +1,62 @@
 ---
 title: "In-VPC Dedicated GPU Deployment"
-description: "Deploy private Inevitable GPU inference clusters with zero external network egress"
+description: "Deploy private Inevitable System 1 GPU clusters or unified single-B200 pods with zero external network egress"
 ---
 
 ## Overview
 
-For institutional banks, insurance providers, and asset managers subject to strict data sovereignty rules, Inevitable models can be deployed entirely inside your own VPC or dedicated GPU infrastructure.
+For global banks, insurance carriers, asset managers, and regulated enterprises with strict data sovereignty policies, the complete **Inevitable v1.2.0 System 1 Decision Fleet** can be deployed inside your private VPC or on-premises GPU infrastructure with **zero external egress**.
+
+You can deploy either a **Unified Single-B200 Pod** (holding all four FP8 engines simultaneously in `116.3 GiB / 192 GiB` VRAM to serve all five endpoints from one GPU) or **Independent Single-Model Containers** across L40S, H100, or H200 nodes.
 
 ```mermaid
 flowchart TD
-    Client[Institutional Application Client] -->|Private Subnet / mTLS| Ingress[VPC Ingress Controller]
-    subgraph Isolated Private VPC
-        Ingress --> Node1[Dedicated SXM5 GPU: The Augur 31B]
-        Ingress --> Node2[Dedicated SXM5 GPU: The Censor 31B]
-        Ingress --> Node3[Dedicated SXM5 GPU: The Praetor 27B]
-        Ingress --> Node4[Dedicated 2x SXM5 GPU: Inevitable Senatus MoE]
-        Node1 --> Audit[Append-Only Audit Ledger]
+    Client["Enterprise Apps & AI Agents (Text, Tables, Images)"] -->|"Private Subnet / mTLS"| Ingress["VPC API Gateway / Ingress Controller"]
+
+    subgraph IsolatedVPC["Isolated Private VPC (Zero External Egress · Hardened v1.2.0 OCI)"]
+        Ingress --> Unified["Option A: Unified Single-B200 Pod (116.3 GiB / 192 GiB FP8 · All 5 Slugs)"]
+        Ingress --> Dedicated["Option B: Dedicated Single-Model GPU Nodes (H100 / H200 / L40S)"]
+
+        Unified --> Engines["Praetor 27B + Censor 31B + Augur 31B + 27B Causal Ingress"]
+        Dedicated --> Node1["The Praetor 27B (26 GiB FP8)"]
+        Dedicated --> Node2["The Censor 31B (31 GiB FP8)"]
+        Dedicated --> Node3["The Augur 31B & Causal (31-58 GiB FP8)"]
+
+        Engines --> Audit["SR 11-7 Append-Only Audit Ledger + Escalation Queue (tau > 0.18)"]
+        Node1 --> Audit
         Node2 --> Audit
         Node3 --> Audit
-        Node4 --> Audit
     end
 ```
 
 ---
 
-## Hardware Requirements & Container Tiers
+## Hardware Requirements & Container Tiers (v1.2.0 Native FP8)
 
-Inevitable classifies model deployments into two container profiles based on pipeline architecture:
+Every `v1.2.0` model runs natively in FP8 with built-in text and image support (no separate vision worker needed):
 
-| Model | Pipeline Architecture | Recommended GPU Container | VRAM Footprint | Precision |
+| Deployment Profile | Models Loaded | Recommended GPU | Live VRAM Footprint | Precision |
 | :--- | :--- | :--- | :--- | :--- |
-| **The Praetor (27B)** | Standalone Classification Head | 1 × NVIDIA L40S (48GB) or H100 | 27.8 GiB | Native BF16 |
-| **The Censor (31B)** | Standalone Indenture Shield | 1 × NVIDIA L40S (48GB) or H100 | 36.2 GiB | Native FP8 |
-| **The Augur (31B)** | Standalone Forecasting & Causal Counterfactual Engine | 1 × NVIDIA L40S (48GB) or H100 | 31.0 GiB | Native FP8 |
-| **Senatus Council v1.0** | 89B Tripartite Consensus Ensemble | 2 × NVIDIA H100 (80GB) or 2 × L40S | 67.2 GiB | Native FP8 |
-| **Senatus Council v1.1** | Multimodal Router (Senatus v1.0 + 27B Vision Worker) | Multi-GPU NVIDIA H100 (80GB) | 80 GiB+ | Native FP8 / BF16 |
+| **Unified 4-Model Council Pod** | Senatus Council 1.2 (116B) + Augur Causal + Augur 31B + Censor 31B + Praetor 27B | **1 x NVIDIA B200 (192GB)** or 2 x H100/H200 | **116.3 GiB** (`75.7 GiB` KV headroom on B200) | Native FP8 |
+| **The Augur Causal** | Augur 31B + 27B Causal Ingress Engine | 1 x NVIDIA H100 (80GB) / H200 (141GB) | ~58 GiB | Native FP8 |
+| **The Augur 31B** | Standalone Calibrated Forecaster (Multimodal) | 1 x NVIDIA L40S (48GB) or H100 (80GB) | ~31 GiB | Native FP8 |
+| **The Censor 31B** | Standalone Indenture Shield & Policy Gater (Multimodal) | 1 x NVIDIA L40S (48GB) or H100 (80GB) | ~31 GiB | Native FP8 |
+| **The Praetor 27B** | Standalone Fast Tool Routing & Code Auditor (Multimodal) | 1 x NVIDIA L40S (48GB) or H100 (80GB) | **26 GiB** | Native FP8 |
 
 ---
 
 ## Deployment Configuration
 
-Use the official Inevitable container runner image (`ghcr.io/inevitableco/systemone:latest`):
+Pull the official hardened non-root (`USER 65532:65532`) `v1.2.0` container image from AWS Marketplace ECR (or your private enterprise mirror):
 
 ```bash
 docker run --gpus all -d \
-  -p 8080:8080 \
-  -e MODEL_NAME=inevitable-senatus-council \
-  -e AUDIT_SIGNING_KEY=$INEVITABLE_AUDIT_KEY \
-  ghcr.io/inevitableco/systemone:latest
+  --name inevitable-senatus-1-2 \
+  -p 8000:8000 \
+  -e MODEL_NAME="inevitable/senatus-council" \
+  -e PORT=8000 \
+  -e AUDIT_SIGNING_KEY="$INEVITABLE_AUDIT_KEY" \
+  709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-senatus:1.2.0-senatus
 ```
 
-The container maintains warm persistent GPU memory snapshots for single-pass, zero-output-token inference.
+Containers keep model weights resident in GPU VRAM for single-pass, zero-output-token System 1 inference across `/v1/decisions` and `/v1/systemone`.

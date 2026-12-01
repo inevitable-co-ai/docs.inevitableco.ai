@@ -1,50 +1,50 @@
 ---
 title: "AWS Marketplace & Container Deployment Guide"
-description: "Deploy Inevitable System 1 Decision Containers inside your AWS VPC with zero data egress via Amazon ECS, EKS, or SageMaker"
+description: "Deploy hardened Inevitable System 1 Decision Containers inside your AWS VPC with zero data egress via Amazon ECS, EKS, or SageMaker"
 ---
 
 ## Overview
 
-The **Inevitable Decision Engine** suite is available on the **AWS Marketplace** as institutional OCI container products and custom Enterprise Private Offers. Engineered for global investment banks, private credit managers, algorithmic trading desks, and regulated fintechs, Inevitable executes single-pass System 1 evaluations with zero output tokens directly inside your private Amazon Web Services (AWS) VPC—with **zero external data egress**.
+The **Inevitable Decision Engine (v1.2.0)** is available on the **AWS Marketplace** as hardened, non-root Chainguard OCI containers and custom Enterprise Private Offers. Built for investment banks, private credit managers, algorithmic trading desks, and enterprise AI agent platforms, Inevitable executes single-pass **System 1** evaluations across text, tables, and images directly inside your private Amazon Web Services (AWS) VPC with **zero external data egress** and **zero output tokens**.
 
 * **AWS Marketplace Seller Profile:** Canonic Holdings, Inc. (Account `4150-3971-4299`)
 * **Procurement:** 100% eligible for **AWS Enterprise Discount Program (EDP)** drawdown.
-* **Delivery Method:** Encrypted Amazon Elastic Container Registry (ECR) container images.
-* **Orchestration Runtimes:** Amazon Elastic Container Service (Amazon ECS), Amazon Elastic Kubernetes Service (Amazon EKS), or Amazon SageMaker Private Endpoints.
-* **Hardware Sizing:** Standard single-GPU instances (`g5.12xlarge`, `g6e.4xlarge`) or dedicated 80GB instances (`p4d.24xlarge`, `p5.48xlarge`).
+* **Delivery Method:** Hardened, non-root (`USER 65532:65532`, pure `linux/amd64`) Amazon Elastic Container Registry (ECR) images (`v1.2.0`).
+* **Orchestration Runtimes:** Amazon ECS, Amazon EKS, EC2 GPU instances, or Amazon SageMaker Private Endpoints.
+* **Hardware Sizing:** Single-GPU FP8 instances (`g6e.4xlarge`, `p5.4xlarge`, `p5e.48xlarge`) or a unified single-`B200` (192 GiB) / 2x `H100` (160 GiB) node for the complete 116B council + causal stack.
 * **Governance Standard:** Aligned with **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12** model risk management frameworks.
 
 ```mermaid
 flowchart TD
-    subgraph CustomerVPC["Customer AWS Tenancy (Dedicated VPC - Zero Data Egress)"]
-        ClientApp["Enterprise Systems: Underwriting, Portfolios, Order Management"] --> API["REST API Call: POST http://localhost:8000/v1/systemone"]
-        API --> Orchestrator["Amazon ECS Task / Amazon EKS Pod / EC2 GPU Instance"]
-        
-        subgraph GPUInstance["Dedicated GPU Runtime (NVIDIA L40S / A100 / H100)"]
-            Orchestrator --> C1["The Praetor 27B: Categorical Decider"]
-            Orchestrator --> C2["The Augur 31B: Forecasting & Causal Counterfactuals"]
-            Orchestrator --> C3["The Censor 31B: Indenture Shield"]
-            Orchestrator --> C5["Senatus Council: Consensus & Multimodal MoE"]
+    subgraph CustomerVPC["Customer AWS Tenancy (Private VPC · Zero Data Egress)"]
+        ClientApp["Enterprise Apps & AI Agents (Text, Tables, Charts, Screenshots)"] --> API["REST API: POST http://localhost:8000/v1/decisions"]
+        API --> Orchestrator["Hardened Non-Root OCI Container v1.2.0 (Amazon ECS / EKS / EC2)"]
+
+        subgraph GPURuntime["Dedicated NVIDIA FP8 Runtime (L40S / H100 / H200 / B200)"]
+            Orchestrator --> M1["Senatus Council 1.2 (116B): Multimodal Consensus + 27B Causal Ingress"]
+            Orchestrator --> M2["The Augur 31B & Augur Causal: Forecasting + What-If Stress Testing"]
+            Orchestrator --> M3["The Censor 31B: Covenant, Compliance & Schema Gating"]
+            Orchestrator --> M4["The Praetor 27B: Fast Agent Tool Routing & Code Diff Audits"]
         end
-        
-        GPUInstance --> Inference["Zero-Token Single-Pass Evaluation"]
-        Inference --> Output["Calibrated Posterior Distribution + SHA-256 SR 11-7 Audit Receipts"]
+
+        GPURuntime --> Readout["Single-Pass System 1 Readout (0 Output Tokens · Native Text + Vision)"]
+        Readout --> Output["Calibrated Probabilities + Escalation Flag (tau > 0.18) + SHA-256 Audit Receipt"]
         Output --> ClientApp
     end
 ```
 
 ---
 
-## Canonical AWS Marketplace Catalog
+## Canonical AWS Marketplace Catalog (v1.2.0)
 
-Each Inevitable decision engine is packaged as an independent, single-tenant container product available for direct subscription or syndicated Private Offer:
+Every `v1.2.0` container natively scores both text and images in FP8 with zero separate vision worker required:
 
-| Product Name | Entity ID | Architecture & Parameters | Recommended AWS Instance | Documentation Link |
+| Product Name | Entity ID | Architecture & Verified `bench-v4` | Recommended AWS Instance | ECR Tag (`v1.2.0`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Senatus Council (MoE)** | `prod-l7fibkd2vplp2` | Tripartite Consensus Ensemble (v1.0) & Multimodal Router (v1.1) | `p4de.24xlarge` / `p5.48xlarge` (Multi-GPU / 80GB VRAM) | [Senatus Council Docs](/models/senatus-council) |
-| **The Praetor (27B)** | `prod-uqjliqnphm7gy` | Dense 27B Magistrate & Grounded Receipts | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Praetor Docs](/models/praetor-27b) |
-| **The Augur (31B)** | `prod-gt2qr2aswxa3y` | Dense 31B Macro Forecaster & Causal Counterfactual Engine | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Augur Docs](/models/augur-31b) |
-| **The Censor (31B)** | `prod-a62mblyn2jqzc` | Dense 31B Indenture Shield & Credit Covenant Gater | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Censor Docs](/models/censor-31b) |
+| **Senatus Council 1.2 (116B)** | `prod-l7fibkd2vplp2` | 116B Multimodal & Causal System 1 Council (`94.68%` acc, `0.0817` Brier, `122/122` images) | `p5.48xlarge` / `p5e.48xlarge` / `p6-b200` (116.3 GiB unified FP8) | `inevitable-decision-senatus:1.2.0-senatus` |
+| **The Augur 31B & Causal** | `prod-gt2qr2aswxa3y` | 31B Forecaster (`94.12%` acc, `0.0066` ECE, `122/122` images) + Causal `do(X)` (`98.70%` Causal Bench) | `g6e.4xlarge` (48GB) or `p5` H100 (80GB) | `inevitable-decision-augur:1.2.0-augur` |
+| **The Censor 31B** | `prod-a62mblyn2jqzc` | 31B Indenture Shield & Policy Gater (`93.46%` acc, `100.0%` Data & Analytics, `122/122` images) | `g6e.4xlarge` (48GB) or `p5` H100 (80GB) | `inevitable-decision-censor:1.2.0-censor` |
+| **The Praetor 27B** | `prod-uqjliqnphm7gy` | 27B High-Speed Tool Routing & Engineering Auditor (`93.00%` acc, `95.33%` Engineering, `26 GiB` FP8) | `g6e.4xlarge` (48GB) or `g5.12xlarge` | `inevitable-decision-praetor:1.2.0-praetor` |
 
 ---
 
@@ -53,14 +53,14 @@ Each Inevitable decision engine is packaged as an independent, single-tenant con
 ### Step 1: Subscribe via AWS Marketplace
 
 1. Navigate to the product page on the [AWS Marketplace Console](https://aws.amazon.com/marketplace).
-2. Click **Continue to Subscribe** and accept terms (or accept your custom Private Offer agreement).
-3. Once accepted, your AWS account is granted pull permissions for the Inevitable ECR container repositories hosted under `709825985650.dkr.ecr.us-east-1.amazonaws.com`.
+2. Click **Continue to Subscribe** and accept terms (or accept your custom Enterprise Private Offer).
+3. Once active, your AWS account receives pull permissions for the Inevitable ECR registry at `709825985650.dkr.ecr.us-east-1.amazonaws.com`.
 
 ---
 
 ### Step 2: Configure ECR Authentication
 
-Authenticate your local Docker daemon or container orchestration node to pull the licensed container image:
+Authenticate your container host or CI/CD pipeline to pull the licensed `v1.2.0` container image:
 
 ```bash
 aws ecr get-login-password --region us-east-1 | \
@@ -69,25 +69,23 @@ aws ecr get-login-password --region us-east-1 | \
 
 ---
 
-### Step 3: Run Container via Docker / Amazon EC2
+### Step 3: Run Hardened `v1.2.0` Container via Docker / EC2
 
-Launch the decision container on your GPU-equipped Amazon EC2 instance (`g5.12xlarge` or `p4de.24xlarge`):
+Launch **Senatus Council 1.2 (116B)** on your GPU host:
 
 ```bash
-# Launch Senatus Council v1.0 Container
 docker run -d \
-  --name inevitable-council \
+  --name inevitable-senatus-council \
   --gpus all \
   --restart unless-stopped \
   -p 8000:8000 \
   -e MODEL_NAME="inevitable/senatus-council" \
   -e PORT=8000 \
-  -e BATCH_SIZE=16 \
-  -e ATTENTION_MODE="noncausal" \
-  709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-senatus:1.0.0-senatus
+  709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-senatus:1.2.0-senatus
 ```
 
-For The Praetor 27B on a single 48GB GPU:
+For **The Praetor 27B** on a single 48GB GPU (`26 GiB` FP8 footprint):
+
 ```bash
 docker run -d \
   --name inevitable-praetor \
@@ -96,18 +94,18 @@ docker run -d \
   -p 8000:8000 \
   -e MODEL_NAME="inevitable/praetor-27b" \
   -e PORT=8000 \
-  709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-praetor:1.0.0-praetor
+  709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-praetor:1.2.0-praetor
 ```
 
 ---
 
-### Step 4: Amazon ECS Task Definition (Fargate / EC2)
+### Step 4: Amazon ECS Task Definition
 
-Deploying to Amazon ECS ensures auto-scaling, automated health monitoring, and VPC security groups:
+Deploying to Amazon ECS provides auto-scaling, health monitoring, and VPC security group isolation:
 
 ```json
 {
-  "family": "inevitable-decision-engine",
+  "family": "inevitable-decision-engine-v1-2",
   "requiresCompatibilities": ["EC2"],
   "networkMode": "awsvpc",
   "cpu": "8192",
@@ -115,8 +113,9 @@ Deploying to Amazon ECS ensures auto-scaling, automated health monitoring, and V
   "containerDefinitions": [
     {
       "name": "inevitable-decision-senatus",
-      "image": "709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-senatus:1.0.0-senatus",
+      "image": "709825985650.dkr.ecr.us-east-1.amazonaws.com/inevitable/inevitable-decision-senatus:1.2.0-senatus",
       "essential": true,
+      "user": "65532:65532",
       "portMappings": [
         {
           "containerPort": 8000,
@@ -132,11 +131,11 @@ Deploying to Amazon ECS ensures auto-scaling, automated health monitoring, and V
         { "type": "GPU", "value": "1" }
       ],
       "healthCheck": {
-        "command": ["CMD-SHELL", "curl -f http://localhost:8000/healthz || exit 1"],
+        "command": ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')\" || exit 1"],
         "interval": 15,
         "timeout": 5,
         "retries": 3,
-        "startPeriod": 30
+        "startPeriod": 45
       }
     }
   ]
@@ -145,75 +144,74 @@ Deploying to Amazon ECS ensures auto-scaling, automated health monitoring, and V
 
 ---
 
-## Verification & API Inference
+## Verification & Multimodal API Inference
 
-Once started, test container readiness and execute System 1 decision scoring:
+Both `/v1/decisions` and `/v1/systemone` accept text, structured JSON state, and optional base64 `images` arrays.
 
 ### 1. Health Probe
 ```bash
 curl http://localhost:8000/healthz
-# {"status":"ready","model":"inevitable/senatus-council","vram_allocated_gb":67.2}
+# {"status":"ok","version":"1.2.0","model":"inevitable/senatus-council","vision":true}
 ```
 
-### 2. Multi-Question Counterfactual Evaluation
+### 2. Multimodal & What-If Evaluation
 ```bash
-curl -X POST "http://localhost:8000/v1/systemone" \
+curl -X POST "http://localhost:8000/v1/decisions" \
   -H "Content-Type: application/json" \
   -d '{
+    "model": "inevitable/senatus-council",
     "view": "reversed",
     "state": {
       "company": "Apex Logistics International",
       "senior_debt": 220000000,
       "ebitda": 55000000,
       "maximum_leverage_covenant": "4.50x",
-      "interventions": {
+      "proposed_scenario": {
         "new_debt_facility": 60000000,
         "rate_hike_bps": 150
       }
     },
+    "images": ["data:image/png;base64,<OPTIONAL_CHART_OR_DOCUMENT_PNG>"],
     "questions": {
       "covenant_breach": {
         "type": "noul",
-        "instructions": "Will the proposed $60M debt facility cause a leverage covenant breach under do(rate_hike_bps=150)?"
+        "instructions": "Will the proposed $60M debt facility cause a leverage covenant breach under a +150 bps rate hike?"
       },
       "credit_recommendation": {
         "type": "choice",
         "instructions": "Determine credit committee action under Article VI:",
-        "options": ["APPROVE_INCURRENCE", "REQUIRE_EQUITY_CUSHION", "REJECT_EXCESS_LEVERAGE"]
+        "criteria": {
+          "APPROVE_INCURRENCE": "Within covenant with adequate headroom",
+          "REQUIRE_EQUITY_CUSHION": "Breaches ceiling without additional equity",
+          "REJECT_EXCESS_LEVERAGE": "Material default risk"
+        }
       }
     }
   }'
 ```
 
-### 3. Response Payload (Zero Tokens, 100% Deterministic)
+### 3. Response Payload (Zero Output Tokens)
 ```json
 {
+  "model": "inevitable/senatus-council",
   "answers": {
     "covenant_breach": {
       "type": "noul",
-      "noul": 0.884,
-      "decision": true,
-      "confidence": 0.884,
-      "reasons": {
-        "for": [
-          {
-            "quote": "Post-intervention leverage reaches 5.09x ($280M / $55M), exceeding the 4.50x maximum ceiling.",
-            "effect": "Direct covenant violation triggering technical event of default."
-          }
-        ]
-      }
+      "noul": 0.912,
+      "decision": true
     },
     "credit_recommendation": {
       "type": "choice",
       "choice": "REQUIRE_EQUITY_CUSHION",
       "probabilities": {
-        "APPROVE_INCURRENCE": 0.041,
-        "REQUIRE_EQUITY_CUSHION": 0.682,
-        "REJECT_EXCESS_LEVERAGE": 0.277
+        "APPROVE_INCURRENCE": 0.032,
+        "REQUIRE_EQUITY_CUSHION": 0.694,
+        "REJECT_EXCESS_LEVERAGE": 0.274
       }
     }
   },
-  "latency_ms": 78.4,
+  "max_tau": 0.0412,
+  "escalation_flag": false,
   "tokens_emitted": 0,
   "audit_hash": "sha256:d82e...194f",
   "sr11_7_compliant": true
@@ -224,10 +222,10 @@ curl -X POST "http://localhost:8000/v1/systemone" \
 
 ## Security, Compliance & Governance
 
-* **Zero External Network Egress:** Containers require no outbound internet connectivity during inference. Models load from local container images or mounted EBS volumes.
-* **OCC 2011-12 & Federal Reserve SR 11-7 Compliance:** All inferences feature bilateral reversed-view marginalization (`view="reversed"`), guaranteeing option-order invariance and reproducible audit receipts.
-* **AWS CloudTrail & IAM Least Privilege:** Enforce IAM role policies restricting container access strictly to your application security group.
-* **Private Offers & Enterprise Quotas:** For custom annual volume commitments, specialized SLAs, or multi-year enterprise contracts, contact [enterprise@inevitableco.ai](mailto:enterprise@inevitableco.ai).
+* **Zero External Network Egress:** Containers require no outbound internet connectivity during inference.
+* **Hardened Chainguard Base (`v1.2.0`):** Non-root execution (`UID 65532`), minimal attack surface, and pure `linux/amd64` provenance for AWS Marketplace compliance.
+* **OCC 2011-12 & Federal Reserve SR 11-7 Alignment:** Supports bilateral reversed-view marginalization (`view="reversed"`), automatic disagreement escalation (`tau > 0.18`), and reproducible audit receipts.
+* **Private Offers & Enterprise Quotas:** Contact [enterprise@inevitableco.ai](mailto:enterprise@inevitableco.ai) for EDP private offers or dedicated enterprise SLAs.
 
 ---
 
