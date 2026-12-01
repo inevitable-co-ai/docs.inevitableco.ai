@@ -5,18 +5,18 @@ description: "High-throughput Indenture Shield and deterministic compliance gati
 
 ## Overview
 
-**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, schema verification, and institutional credit risk enforcement. It executes single-pass non-causal forward evaluations in native FP8 on a single NVIDIA L40S GPU with **exactly 0 output tokens**.
+**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, schema verification, and institutional credit risk enforcement. It executes native multimodal (text + image) single-pass non-causal forward evaluations in FP8 with **exactly 0 output tokens**.
 
 ---
 
 ## Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
-Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, FP8 on single NVIDIA L40S):
+Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, native multimodal FP8):
 
-* **Accuracy:** **91.69% (982 / 1,071 correct)** — 18 tasks at 100% exact match.
+* **Accuracy:** **93.46% (1,001 / 1,071 correct)** — **122 / 122 (100.0%)** on multimodal image rows (`30 / 30` on `DSN-1`).
 * **Domain Strengths:** **100.00%** on Data & Analytics (`126/126`), **98.51%** on Customer Support & Routing (`66/67`), **98.35%** on Finance & Corporate Treasury (`119/121`), **95.24%** on Legal Indentures (`120/126`).
-* **Calibration:** **0.0356 ECE** · **0.1163 Brier** (Decision Bench native multi-class scoring).
-* **Execution Profile:** Text-only single-pass forward evaluation with zero generated output tokens.
+* **Calibration:** **0.0324 ECE** · **0.0950 Brier** (Decision Bench native multi-class scoring).
+* **Execution Profile:** Native multimodal (text + image) single-pass forward evaluation with zero generated output tokens.
 * **Governance Standard:** Designed for OCC Bulletin 2011-12 and Federal Reserve SR 11-7 credit risk model governance workflows.
 
 ---
@@ -27,9 +27,9 @@ Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 er
 | :--- | :--- |
 | **Model ID** | `inevitable/censor-31b` / `the-censor-31b` |
 | **Parameters** | 31 Billion Dense |
-| **Architecture** | Non-causal covenant verification and compliance gating engine |
-| **Precision / Hardware** | Native FP8 · Single NVIDIA L40S (48 GB, ~31 GB VRAM) |
-| **Decision Bench (`bench-v4`)** | 91.69% (982 / 1,071) · ECE 0.0356 · Brier 0.1163 |
+| **Architecture** | Non-causal multimodal covenant verification and compliance gating engine |
+| **Precision** | Native FP8 (~31 GB VRAM) |
+| **Decision Bench (`bench-v4`)** | 93.46% (1,001 / 1,071) · ECE 0.0324 · Brier 0.0950 · 122/122 images |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
 

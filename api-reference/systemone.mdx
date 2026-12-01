@@ -147,11 +147,11 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 
 ## Supported Model Identifiers
 
-* **`inevitable/senatus-omni`** *(alias `inevitable/senatus-council-v1-1`)*: Multimodal decision router combining Senatus Council for text rows with a dedicated 27B vision worker for image rows.
-* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B) with pairwise disagreement flagging ($\tau > 0.18$) and `mode: "consensus" | "causal"`.
-* **`inevitable/augur-31b`** *(aliases `the-augur-31b`, `inevitable/tribune-31b`)*: 31B Probabilistic forecasting and causal counterfactual ($do(X)$) decision engine (FP8 on L40S) with option-order invariance (`view: "reversed"`).
-* **`inevitable/censor-31b`** *(alias `the-censor-31b`)*: 31B Compliance gating, SQL/schema verification, and loan covenant decision model (FP8 on L40S).
-* **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)*: 27B Grounded categorical classification, diff audit, and tool routing magistrate (FP8 on L40S).
+* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Multimodal Tripartite Equal Log-Pool Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B, FP8) with native text + image evidence and pairwise disagreement flagging ($\tau > 0.18$).
+* **`inevitable/augur-causal`**: Dedicated Pearlian causal intervention ($do(X)$) pipeline pairing 27B causal DAG ingress with The Augur 31B bilateral reversed-view marginalization.
+* **`inevitable/augur-31b`** *(aliases `the-augur-31b`, `inevitable/tribune-31b`)*: 31B Multimodal probabilistic forecasting and causal decision engine (FP8) with optional option-order invariance (`view: "reversed"`).
+* **`inevitable/censor-31b`** *(alias `the-censor-31b`)*: 31B Multimodal compliance gating, SQL/schema verification, and loan covenant decision model (FP8).
+* **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)*: 27B Multimodal grounded categorical classification, diff audit, and tool routing magistrate (FP8).
 
 ---
 

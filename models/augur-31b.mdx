@@ -16,12 +16,12 @@ description: "Probabilistic forecaster and Pearlian causal decision engine with 
 
 ## Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
-Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, FP8 on single NVIDIA L40S):
+Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, native multimodal FP8):
 
-* **Accuracy:** **91.78% (983 / 1,071 correct)** — 19 tasks at 100% exact match.
-* **Calibration:** **0.0084 ECE** · **0.1061 Brier** (Decision Bench native multi-class scoring).
+* **Accuracy:** **94.12% (1,008 / 1,071 correct)** — **122 / 122 (100.0%)** on multimodal image rows (`30 / 30` on `DSN-1`).
+* **Calibration:** **0.0066 ECE** · **0.0833 Brier** · **0.1477 Log-Loss** (Decision Bench native multi-class scoring).
 * **Institutional Causal Benchmark (1,000 Holdout Questions):** **98.70% accuracy (987 / 1,000)** · **0.0053 Brier** across multi-entity state tracking (100.0%), Pearlian backdoor adjustment (98.5%), Bayesian diagnostic updating (98.0%), and deterministic logic tracing (96.0%).
-* **Architecture:** Text-only single-pass forward evaluation with zero generated output tokens.
+* **Architecture:** Native multimodal (text + image) single-pass forward evaluation with zero generated output tokens.
 
 ---
 
@@ -29,11 +29,11 @@ Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 er
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable/augur-31b` / `the-augur-31b` *(alias: `inevitable/tribune-31b`)* |
+| **Model ID** | `inevitable/augur-31b` *(causal pipeline slug: `inevitable/augur-causal`; alias: `inevitable/tribune-31b`)* |
 | **Parameters** | 31 Billion Dense |
-| **Architecture** | Non-causal probabilistic forecasting & causal decision engine |
-| **Precision / Hardware** | Native FP8 · Single NVIDIA L40S (48 GB) |
-| **Decision Bench (`bench-v4`)** | 91.78% (983 / 1,071) · ECE 0.0084 · Brier 0.1061 |
+| **Architecture** | Non-causal multimodal probabilistic forecasting & causal decision engine |
+| **Precision** | Native FP8 (~31.5 GB VRAM) |
+| **Decision Bench (`bench-v4`)** | 94.12% (1,008 / 1,071) · ECE 0.0066 · Brier 0.0833 · 122/122 images |
 | **Causal Benchmark (1,000q)** | 98.70% (987 / 1,000) · Brier 0.0053 |
 | **View Modes** | `"reversed"` (option-order invariant, default) · `"joint"` (fastest 1-pass) |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |

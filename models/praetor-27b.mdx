@@ -5,18 +5,18 @@ description: "Chief Magistrate grounded decider with calibrated probability read
 
 ## Overview
 
-**The Praetor (27B)** serves as the Chief Magistrate of the Inevitable model family. Built on a compact 27-billion parameter decider architecture with a calibrated readout head, Praetor excels at grounded categorical judgments, code and diff auditing, contract interpretation, and high-throughput tool routing on a single L40S GPU (~26 GB VRAM in FP8).
+**The Praetor (27B)** serves as the Chief Magistrate of the Inevitable model family. Built on a compact 27-billion parameter multimodal decider architecture with a calibrated readout head (~26 GB VRAM in FP8), Praetor excels at grounded categorical judgments, code and diff auditing, contract interpretation, and high-throughput tool routing across text and image evidence.
 
 ---
 
 ## Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
-Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, FP8 on single NVIDIA L40S):
+Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, native multimodal FP8):
 
-* **Accuracy:** **91.04% (975 / 1,071 correct)** — 16 tasks at 100% exact match.
+* **Accuracy:** **93.00% (996 / 1,071 correct)** — **120 / 122 (98.4%)** on multimodal image rows (`28 / 30` on `DSN-1`).
 * **Domain Strengths:** **99.21%** on Data & Analytics (`125/126`), **98.35%** on Finance & Corporate Treasury (`119/121`), **95.52%** on Customer Support (`64/67`), **95.33%** on Engineering Diff & Code Audit (`143/150`).
-* **Calibration:** **0.0288 ECE** · **0.1183 Brier** (Decision Bench native multi-class scoring).
-* **Execution Profile:** Text-only single-pass forward evaluation with **0 output tokens**.
+* **Calibration:** **0.0292 ECE** · **0.0988 Brier** (Decision Bench native multi-class scoring).
+* **Execution Profile:** Native multimodal (text + image) single-pass forward evaluation with **0 output tokens**.
 * **SR 11-7 Audit Receipts:** Deterministic SHA-256 evidence receipts with linear factor weights.
 
 ---
@@ -27,9 +27,9 @@ Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 er
 | :--- | :--- |
 | **Model ID** | `inevitable/praetor-27b` / `the-praetor-27b` |
 | **Parameters** | 27 Billion Dense |
-| **Architecture** | Grounded single-pass categorical decider with calibrated readout head |
-| **Precision / Hardware** | Native FP8 · Single NVIDIA L40S (48 GB, ~26 GB VRAM) |
-| **Decision Bench (`bench-v4`)** | 91.04% (975 / 1,071) · ECE 0.0288 · Brier 0.1183 |
+| **Architecture** | Grounded single-pass multimodal categorical decider with calibrated readout head |
+| **Precision** | Native FP8 (~26 GB VRAM) |
+| **Decision Bench (`bench-v4`)** | 93.00% (996 / 1,071) · ECE 0.0292 · Brier 0.0988 · 120/122 images |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Audit Trail** | OCC SR 11-7 aligned structured decision receipts |
 

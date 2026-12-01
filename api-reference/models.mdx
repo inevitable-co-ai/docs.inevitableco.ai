@@ -16,11 +16,11 @@ Use this endpoint during application startup or within dynamic routing orchestra
 
 | Model ID | Name | Architecture | Parameters / Hardware | Decision Bench (`bench-v4`) | Primary Specialty |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`inevitable/senatus-omni`** *(alias `inevitable/senatus-council-v1-1`)* | Senatus Omni 1.2 | Multimodal Router (Senatus Council + 27B Vision Worker) | 3× L40S FP8 + 1× A100-80GB | **94.40% (1,011 / 1,071)** · Brier 0.0854 | Multimodal text + image decision routing |
-| **`inevitable/senatus-council`** | Senatus Council 1.2 | Tripartite Consensus Ensemble | 3× L40S FP8 (89B Combined) | **92.34% (989 / 1,071)** · Brier 0.1057 | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
-| **`inevitable/augur-31b`** *(alias `the-augur-31b`)* | The Augur 31B | Bidirectional Forecasting & Causal Decision Engine | 31B Dense · L40S (FP8) | **91.78% (983 / 1,071)** · ECE 0.0084 | Macro forecasting, Pearlian counterfactuals ($do(X)$), event distributions |
-| **`inevitable/censor-31b`** *(alias `the-censor-31b`)* | The Censor 31B | Indenture Shield Decider | 31B Dense · L40S (FP8) | **91.69% (982 / 1,071)** · 100% Data | Loan covenants, SQL/schema gating, balance sheet limits |
-| **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)* | The Praetor 27B | Grounded Categorical Decider | 27B Dense · L40S (FP8) | **91.04% (975 / 1,071)** · ECE 0.0288 | Structured classification, code diff audit, tool routing |
+| **`inevitable/senatus-council`** | Senatus Council 1.2 | Multimodal Tripartite Equal Log-Pool Ensemble | 89B Combined · FP8 | **94.68% (1,014 / 1,071)** · Brier 0.0817 · 122/122 images | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
+| **`inevitable/augur-causal`** | The Augur Causal | Pearlian Causal (`do(X)`) Pipeline (27B DAG Ingress + Augur 31B) | 27B + 31B · FP8 | **98.70%** Causal Benchmark · Brier 0.0053 | Raw-document causal DAG extraction & counterfactual interventions |
+| **`inevitable/augur-31b`** *(alias `the-augur-31b`)* | The Augur 31B | Multimodal Forecasting & Causal Decision Engine | 31B Dense · FP8 | **94.12% (1,008 / 1,071)** · ECE 0.0066 · Brier 0.0833 | Macro forecasting, counterfactuals ($do(X)$), event distributions |
+| **`inevitable/censor-31b`** *(alias `the-censor-31b`)* | The Censor 31B | Multimodal Indenture Shield Decider | 31B Dense · FP8 | **93.46% (1,001 / 1,071)** · Brier 0.0950 · 100% Data | Loan covenants, SQL/schema gating, balance sheet limits |
+| **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)* | The Praetor 27B | Multimodal Grounded Categorical Decider | 27B Dense · FP8 | **93.00% (996 / 1,071)** · Brier 0.0988 · ECE 0.0292 | Structured classification, code diff audit, tool routing |
 
 ---
 

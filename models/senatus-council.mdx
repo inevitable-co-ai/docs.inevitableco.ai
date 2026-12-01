@@ -1,42 +1,40 @@
 ---
 title: "Senatus Council: Overview"
-description: "Overview of Inevitable Senatus Council v1.0 (Tripartite Consensus Ensemble)"
+description: "Overview of Inevitable Senatus Council 1.2 (Multimodal Tripartite Consensus Ensemble)"
 ---
 
 ## Overview
 
-**Inevitable Senatus** represents our council-level decision architecture. Rather than relying on a single monolithic decider with single-point failure modes, the Senatus Council coordinates multiple decision models to deliver calibrated enterprise judgments with zero output tokens.
-
-Inevitable documents **Senatus Council v1.0 (Tripartite Consensus Ensemble)** ([View v1.0 Documentation →](/models/senatus-v1-0)), combining The Praetor 27B, The Augur 31B, and The Censor 31B with pairwise disagreement tracking ($\tau > 0.18$) for regulated audit workflows.
+**Inevitable Senatus Council 1.2** represents our flagship multimodal council-level decision architecture. Rather than relying on a single monolithic decider with single-point failure modes, Senatus Council 1.2 combines **The Praetor 27B**, **The Augur 31B**, and **The Censor 31B** via equal-weight log-odds pooling (Log-Pool) across both text and native image inputs — delivering calibrated enterprise judgments with zero output tokens and automated pairwise disagreement tracking ($\tau > 0.18$).
 
 ---
 
 ## Architecture Summary
 
-| Dimension | Senatus Council v1.0 | Senatus Council v1.1 (Multimodal) |
-| :--- | :--- | :--- |
-| **Model ID** | `inevitable/senatus-council` | `inevitable/senatus-council-v1-1` |
-| **Architecture** | Synchronous 3-Model Consensus Voting | Live Modality Router (Senatus v1.0 for text + 27B Visual Worker for images) |
-| **Constituents** | Praetor 27B + Augur 31B + Censor 31B | Senatus Council v1.0 + 27B Visual Decision Worker |
-| **Input Modalities** | Structured text, tables, indenture JSON | Text, JSON, and base64 images (`images` field) |
-| **Decision Bench (`bench-v4`)** | **92.34% (989 / 1,071)** · Brier 0.1057 | **94.40% (1,011 / 1,071)** · Brier 0.0854 |
-| **Output Tokens** | Exactly 0 (tokenless forward pass) | Exactly 0 (tokenless forward pass) |
-| **Documentation Page** | **[View v1.0 Documentation →](/models/senatus-v1-0)** | **[View v1.1 Documentation →](/models/senatus-v1-1)** |
+| Dimension | Senatus Council 1.2 |
+| :--- | :--- |
+| **Model ID** | `inevitable/senatus-council` |
+| **Architecture** | Synchronous 3-Model Multimodal Equal Log-Pool Consensus |
+| **Constituents** | The Praetor 27B + The Augur 31B + The Censor 31B (89B Combined, FP8) |
+| **Input Modalities** | Structured text, tables, JSON, and native base64/URL images (`images` field) |
+| **Decision Bench (`bench-v4`)** | **94.68% (1,014 / 1,071)** · **0.0817 Brier** · **0.0240 ECE** · **122/122 image rows** |
+| **Output Tokens** | Exactly 0 (tokenless forward pass) |
+| **Epistemic Tension** | Automatic `tension_flag: true` when pairwise $\tau > 0.18$ |
 
 ---
 
-## When to Use Senatus Council v1.0
+## When to Use Senatus Council 1.2
 
 * You operate under **OCC Bulletin 2011-12 / Federal Reserve SR 11-7** model governance workflows requiring multi-model consensus checks.
 * You want automated **disagreement alerts** (`tension_flag: true`) whenever constituent probability distributions diverge by more than $\tau = 0.18$.
-* You are establishing a human-in-the-loop credit committee workflow where disputed cases are escalated for manual review.
+* You evaluate mixed **text, table, and image** evidence in a single unified endpoint with zero output tokens.
 
 ---
 
 ## Detailed Model Guide
 
 <CardGroup cols={1}>
-  <Card title="Senatus Council v1.0" icon="scale-balanced" href="/models/senatus-v1-0">
-    Explore the tripartite consensus engine with pairwise disagreement escalation.
+  <Card title="Senatus Council Architecture" icon="scale-balanced" href="/models/senatus-v1-0">
+    Explore the tripartite Equal Log-Pool consensus engine and pairwise disagreement escalation.
   </Card>
 </CardGroup>

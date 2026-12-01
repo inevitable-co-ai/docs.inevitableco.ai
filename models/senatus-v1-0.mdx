@@ -27,12 +27,12 @@ flowchart TD
 
 ## Benchmark Performance
 
-Evaluated end-to-end via the open `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors):
+Evaluated end-to-end via the open `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, native multimodal FP8):
 
-* **Accuracy:** **92.34% (989 / 1,071 correct)** — outperforming all three individual constituent models.
-* **Calibration:** **0.1057 Brier** · **0.0340 ECE** (Decision Bench native multi-class scoring).
-* **Disagreement Rate:** Pairwise tension $\tau > 0.18$ fires on **171 / 1,071 rows (16.0%)**, median $\tau = 0.0333$.
-* **Hardware Profile:** 3× NVIDIA L40S (FP8) parallel serverless endpoints or In-VPC node.
+* **Accuracy:** **94.68% (1,014 / 1,071 correct)** — outperforming all three individual constituent models across both text and image evidence (**122 / 122** image rows).
+* **Calibration:** **0.0817 Brier** · **0.0240 ECE** · **0.1491 Log-Loss** (Decision Bench native multi-class scoring).
+* **Aggregation:** Equal-weight log-odds pooling (Log-Pool, zero benchmark-tuned weights) with pairwise tension $\tau > 0.18$ escalation.
+* **Hardware Profile:** Unified FP8 multi-model deployment (NVIDIA B200 192GB or In-VPC cluster).
 
 ---
 
@@ -41,14 +41,14 @@ Evaluated end-to-end via the open `decision_bench` harness (`bench-v4`, 1,071 fr
 | Parameter | Specification |
 | :--- | :--- |
 | **Model ID** | `inevitable/senatus-council` (or `inevitable-senatus-council`) |
-| **Active Council Parameters** | 89B Synchronous Tripartite Ensemble |
-| **Architecture** | Parallel Forward-Pass Consensus Voting |
-| **Constituent Magistrates** | Praetor 27B, Augur 31B, Censor 31B |
-| **Decision Bench (`bench-v4`)** | 92.34% (989 / 1,071) · Brier 0.1057 · ECE 0.0340 |
+| **Active Council Parameters** | 89B Synchronous Tripartite Multimodal Ensemble |
+| **Architecture** | Equal-Weight Log-Pool Consensus (Praetor 27B + Augur 31B + Censor 31B) |
+| **Modalities** | Structured text, tables, JSON, and native images (`images` field) |
+| **Decision Bench (`bench-v4`)** | 94.68% (1,014 / 1,071) · Brier 0.0817 · ECE 0.0240 · 122/122 images |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
-| **Tension Threshold** | $\tau > 0.18$ (fires on 16.0% of bench-v4 rows; median $\tau = 0.0333$) |
+| **Tension Threshold** | $\tau > 0.18$ automatic `tension_flag: true` escalation |
 | **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
-| **Pricing** | $55.00 per 1,000,000 decisions ($0.0550 per 1k decisions) |
+| **API Pricing** | $0.30 / 1M input tokens · $0.00 output |
 
 ---
 
