@@ -5,13 +5,17 @@ description: "Ultra-high-throughput Indenture Shield and deterministic credit ga
 
 ## Overview
 
-**The Censor (31B)** is engineered for high-throughput, low-latency transaction gating, loan covenant monitoring, and institutional credit risk enforcement. Built via soft distillation onto our non-causal foundation and row-quantized to native FP8, The Censor achieves sub-60ms response times with zero output tokens.
+**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, and institutional credit risk enforcement (`inevitable-decision-31b-2.0`: Bison-1 base + Stage-8 LoRA merged, row-quantized to native FP8). It executes single-pass forward evaluations with zero generated output tokens.
 
 ## Benchmark Highlights
 
-* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **92.25% (988 / 1,071 correct)** with **0.0343 Mean Brier**.
-* **Median Latency:** **71.2 ms** single-pass execution with zero output tokens.
-* **Governance Standard:** Conforms to OCC Bulletin 2011-12 and Federal Reserve SR 11-7 standards for credit risk decision models.
+Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, Modal H100 FP8 over HTTPS):
+
+* **Accuracy:** **91.22% (977 / 1,071 correct)** — Wilson 95% CI: `[89.38%, 92.77%]` (Rank #35 / 59).
+* **Calibration:** **0.0361 ECE** · **0.1167 Brier** · **0.2172 Log Loss** (Decision Bench native multi-class scoring).
+* **Latency:** **1,282.4 ms** end-to-end p50 over HTTPS (**~923.9 ms** estimated server time), with **0 output tokens**.
+* **Execution Profile:** Text-only single-pass forward evaluation (image rows evaluated from text rendering).
+* **Governance Standard:** Designed for OCC Bulletin 2011-12 and Federal Reserve SR 11-7 credit risk model governance workflows.
 
 ## Technical Specifications
 
@@ -19,10 +23,12 @@ description: "Ultra-high-throughput Indenture Shield and deterministic credit ga
 | :--- | :--- |
 | **Model ID** | `the-censor-31b` (or `inevitable-censor-31b`) |
 | **Parameters** | 31 Billion Dense |
+| **Checkpoint** | `inevitable-decision-31b-2.0` (Bison-1 base + Stage-8 LoRA merged) |
 | **Architecture** | Non-causal covenant verification and gating head |
-| **Precision** | Native FP8 |
-| **Median Latency** | **71.2 ms** |
-| **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
+| **Precision** | Native FP8 (NVIDIA H100) |
+| **Decision Bench (`bench-v4`)** | 91.22% (977 / 1,071) · ECE 0.0361 |
+| **End-to-End p50 Latency** | 1,282.4 ms (~923.9 ms server est.) |
+| **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
 
 ## Indenture Shield Logic
 

@@ -16,7 +16,7 @@ Inevitable is engineered to **score an entire decision scenario in one pass**. R
 * **Continuous Ordinal Rubrics (`score`)**: Position along an ordered rubric scale.
 * **Discrete Categorical Candidates (`choice`)**: Selection among discrete candidate options with normalized probability distributions.
 
-Because the non-causal dense encoder ingests the observation state once and forks simultaneously into specialized readout heads, an entire multi-question scenario resolves in a single forward pass under 100ms.
+Because the non-causal dense encoder ingests the observation state once and forks simultaneously into specialized readout heads, an entire multi-question scenario resolves in a single forward pass with zero output tokens.
 
 ---
 
@@ -147,13 +147,12 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 
 ## Supported Model Identifiers
 
-* **`inevitable/tribune-31b`** (or `the-tribune-31b`): Standalone Direct 31B Causal Mechanism Transformer. Evaluates pre-extracted structured state and counterfactual interventions directly (**Step 2 as Step 1**) in ~47.8 ms.
-* **`inevitable/tribune-58b`** (or `inevitable/tribune`, `the-tribune-58b`): Two-Tier 58B Causal Pipeline. Ingests raw unstructured indentures and credit agreements via 27B Ingress & DAG Parser before executing 31B Causal Mechanism Transformer in ~104.7 ms.
-* **`inevitable/senatus-council-v1-1`**: 85B Bundled Multimodal Mixture-of-Experts Decision Council (27B Ingress + 31B Tribune + 27B Visual Magistrate). #6 Worldwide on DecisionBench 1.0 (94.30%).
-* **`inevitable/senatus-council`** (or `inevitable-senatus-council`): 89B Tripartite Consensus Voting MoE (Praetor 27B + Augur 31B + Censor 31B) with epistemic tension gating ($\tau > 0.18$). 92.44% DecisionBench score.
-* **`the-augur-31b`**: 31B Probabilistic forecasting and market pricing magistrate (#1 fastest worldwide at 60.8ms).
-* **`the-censor-31b`**: 31B Compliance gating and loan covenant verification head.
+* **`the-augur-31b`**: 31B Probabilistic forecasting and risk evaluation decision model (`prism-decision-31B-1.2`, FP8) with reversed-view marginalization.
+* **`the-censor-31b`**: 31B Compliance gating and loan covenant verification decision model (`inevitable-decision-31b-2.0`, FP8).
+* **`inevitable/tribune-31b`** (or `the-tribune-31b`): Standalone Direct 31B causal workflow mode (shares the `prism-decision-31B-1.2` backbone with The Augur).
+* **`inevitable/tribune-58b`** (or `inevitable/tribune`, `the-tribune-58b`): Two-Tier 58B causal pipeline ingesting raw documents via a 27B parser before executing the 31B decision engine.
 * **`the-praetor-27b`**: 27B Grounded categorical classification and structured routing magistrate.
+* **`inevitable/senatus-council`** (or `inevitable-senatus-council`): 89B Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B) with pairwise disagreement flagging ($\tau > 0.18$).
 
 ---
 

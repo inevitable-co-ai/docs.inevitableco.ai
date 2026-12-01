@@ -13,26 +13,24 @@ description: "Tripartite Consensus MoE combining The Praetor 27B, The Augur 31B,
 
 ```mermaid
 flowchart TD
-    Input[Input Enterprise State] --> P1[The Praetor 27B: 65.3ms]
-    Input --> P2[The Augur 31B: 60.8ms]
-    Input --> P3[The Censor 31B: 71.2ms]
-    P1 -->|Grounded Logits p_praetor| Agg[Tripartite Consensus Aggregator]
-    P2 -->|Macro Priors p_augur| Agg
-    P3 -->|Covenant Cushion p_censor| Agg
+    Input[Input Enterprise State] --> P1[The Praetor 27B]
+    Input --> P2[The Augur 31B]
+    Input --> P3[The Censor 31B]
+    P1 -->|Logits p_praetor| Agg[Tripartite Consensus Aggregator]
+    P2 -->|Logits p_augur| Agg
+    P3 -->|Logits p_censor| Agg
     Agg -->|Consensus Logits| Out[Calibrated Decision]
     Agg -->|Pairwise Divergence tau > 0.18| Tension[Automated Escalation: tension_flag: true]
 ```
 
 ---
 
-## Benchmark Performance
+## Benchmark Status
 
-Senatus Council v1.0 is evaluated on DecisionBench 1.0 (`bench-v4`, 1,071 frozen enterprise cases):
+Official end-to-end **Decision Bench (`bench-v4`, 1,071 frozen cases)** evaluation for Senatus Council v1.0 is pending deployment of a unified `/v1/systemone` ensemble endpoint tested directly through the open `decision_bench` harness.
 
-* **DecisionBench 1.0 (Overall):** **92.44% (990 / 1,071 correct)** with **0.0331 Mean Brier**.
-* **Median Latency:** **218.4 ms** (complete parallel evaluation across all 3 magistrates, logit aggregation, and tension calculation).
-* **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`), eliminating conversational prompt sensitivity.
-* **Hardware Profile:** 3x single-GPU instances (e.g. 3x NVIDIA L40S 48GB or 3x A100 40GB/80GB) or a dedicated multi-GPU node.
+* **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) on supported constituents.
+* **Hardware Profile:** Multi-GPU node (e.g. NVIDIA L40S 48GB or A100/H100 80GB).
 
 ---
 
@@ -41,25 +39,24 @@ Senatus Council v1.0 is evaluated on DecisionBench 1.0 (`bench-v4`, 1,071 frozen
 | Parameter | Specification |
 | :--- | :--- |
 | **Model ID** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) |
-| **Active Council Parameters** | 89B Synchronous Tripartite Mixture of Experts |
+| **Active Council Parameters** | 89B Synchronous Tripartite Ensemble |
 | **Architecture** | Parallel Forward-Pass Consensus Voting |
 | **Constituent Magistrates** | Praetor 27B, Augur 31B, Censor 31B |
-| **DecisionBench Accuracy** | 92.44% (990 / 1,071 correct) |
-| **Median Latency** | 218.4 ms |
+| **Benchmark Status** | Pending official `/v1/systemone` Decision Bench harness run |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
-| **Tension Threshold** | $\tau > 0.18$ (automated escalation flag) |
-| **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 Audited |
+| **Tension Threshold** | $\tau > 0.18$ (flags ~19% of DecisionBench rows in internal ensemble testing) |
+| **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
 | **Pricing** | $55.00 per 1,000,000 decisions ($0.0550 per 1k decisions) |
 
 ---
 
 ## Pairwise Epistemic Tension Gating ($\tau > 0.18$)
 
-Under Federal Reserve SR 11-7 and OCC guidance, model risk management requires identifying edge cases where independent risk assessors disagree. Council v1.0 computes pairwise divergence across all magistrates during every decision pass:
+Under Federal Reserve SR 11-7 and OCC guidance, model risk management benefits from identifying cases where constituent models diverge. Council v1.0 computes pairwise divergence across all magistrates during every decision pass:
 
 $$\tau = \max_{i, j} \max_y | p_i(y) - p_j(y) |$$
 
-When $\tau > 0.18$ (e.g., The Censor identifies negative covenant covenant strain while The Augur projects favorable market refinancing conditions), the API automatically returns:
+When $\tau > 0.18$ (which fires on roughly 19% of rows in internal bench-v4 ensemble testing; thresholds should be calibrated per workload), the API automatically returns:
 
 ```json
 {
@@ -69,7 +66,7 @@ When $\tau > 0.18$ (e.g., The Censor identifies negative covenant covenant strai
 }
 ```
 
-Downstream enterprise orchestrators use this signal to route edge cases directly to human credit or risk committees while executing high-confidence consensus decisions instantly.
+Downstream enterprise orchestrators use this signal to route disputed or ambiguous cases to human credit or risk committees while executing higher-consensus decisions automatically.
 
 ---
 

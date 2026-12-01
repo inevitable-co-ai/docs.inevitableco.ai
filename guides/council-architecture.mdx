@@ -1,38 +1,33 @@
 ---
 title: "Council Architectures & Decision Consensus"
-description: "How Senatus Council v1.0 (Tripartite Consensus) and Council v1.1 (Multimodal & Causal MoE) achieve deterministic enterprise consensus"
+description: "How Senatus Council v1.0 (Tripartite Consensus) combines multiple decision models with pairwise disagreement tracking"
 ---
 
 ## Overview
 
-In mission-critical enterprise environments—such as commercial credit underwriting, regulatory compliance, and cross-border trade—relying on a single monolithic language model presents fatal vulnerabilities: conversational drift, stochastic hallucinations, and uncalibrated confidence scores.
+In mission-critical enterprise environments—such as commercial credit underwriting, regulatory compliance, and cross-border trade—relying on a single monolithic language model presents vulnerabilities: conversational drift, stochastic hallucinations, and uncalibrated confidence scores.
 
-To solve this, **Inevitable Senatus** introduces council-level mixture architectures. Rather than relying on a single decider, Senatus coordinates specialized, domain-trained magistrates running on dedicated GPU clusters.
-
-Inevitable provides two distinct council architectures to match institutional governance needs:
-
-1. **Senatus Council v1.0 (Tripartite Consensus MoE):** Synchronous parallel voting across three domain magistrates with automated epistemic tension escalation ($\tau > 0.18$).
-2. **Senatus Council v1.1 (Multimodal & Causal MoE):** High-throughput dynamic task and modality routing engine combining The Tribune 31B and the Visual State Magistrate, ranking **#6 Worldwide** on DecisionBench 1.0 (94.30%).
+To address this, **Inevitable Senatus** introduces council-level ensemble architectures. Rather than relying on a single decider, **Senatus Council v1.0** coordinates multiple decision models running on dedicated GPU clusters with pairwise disagreement escalation ($\tau > 0.18$).
 
 ---
 
-## 1. Senatus Council v1.0: Tripartite Consensus Architecture
+## Senatus Council v1.0: Tripartite Consensus Architecture
 
-Council v1.0 operates on the principle of institutional checks and balances. Every input observation is simultaneously dispatched to three independent, specialized magistrates:
+Council v1.0 evaluates incoming observations across three constituent models:
 
-* **The Praetor (27B):** Chief Magistrate delivering grounded categorical classifications and contract term compliance.
-* **The Augur (31B):** Sovereign Macro Forecaster pricing probabilistic event markets, interest rate distributions, and macroeconomic trends.
+* **The Praetor (27B):** Chief Magistrate delivering categorical classifications and contract term compliance.
+* **The Augur (31B):** Probabilistic forecaster pricing event distributions, interest rate outcomes, and macroeconomic trends.
 * **The Censor (31B):** Indenture Shield evaluating credit covenants, debt service coverage, and regulatory capital limits.
 
 ```mermaid
 flowchart TD
-    Input[Incoming Enterprise Observation State] --> P1[The Praetor 27B: 65.3ms]
-    Input --> P2[The Augur 31B: 60.8ms]
-    Input --> P3[The Censor 31B: 71.2ms]
+    Input[Incoming Enterprise Observation State] --> P1[The Praetor 27B]
+    Input --> P2[The Augur 31B]
+    Input --> P3[The Censor 31B]
     P1 -->|Logits p_praetor| Agg[Tripartite Consensus Aggregator]
     P2 -->|Logits p_augur| Agg
     P3 -->|Logits p_censor| Agg
-    Agg -->|Domain Weighted Softmax| Output[Consensus Decision Receipt: 218.4ms]
+    Agg -->|Domain Weighted Softmax| Output[Consensus Decision Receipt]
     Agg -->|Pairwise Divergence tau > 0.18| Escalation[Automated Escalation: tension_flag: true]
 ```
 
@@ -50,11 +45,11 @@ $$\hat{p}_{\text{Council}}(y) = \sum_{m \in \{\text{Praetor, Augur, Censor}\}} w
 
 ### Pairwise Epistemic Tension Safeguard ($\tau > 0.18$)
 
-Under Federal Reserve SR 11-7 and OCC Bulletin 2011-12 guidelines, enterprise risk management systems must identify and isolate boundary conditions where independent evaluators diverge. Council v1.0 calculates pairwise logit divergence $\tau$:
+Under Federal Reserve SR 11-7 and OCC Bulletin 2011-12 guidelines, enterprise risk management systems benefit from flagging cases where constituent models diverge. Council v1.0 calculates pairwise probability divergence $\tau$:
 
 $$\tau = \max_{i, j} \max_y | \hat{p}_i(y) - \hat{p}_j(y) |$$
 
-When $\tau > 0.18$ (e.g., The Censor flags high covenant default probability while The Augur projects expanding market liquidity), Council v1.0 automatically attaches an elevated disagreement indicator:
+When $\tau > 0.18$ (firing on roughly 19% of DecisionBench rows in internal ensemble testing; thresholds should be tuned to institutional risk appetite), Council v1.0 attaches an elevated disagreement indicator:
 
 ```json
 {
@@ -67,45 +62,20 @@ When $\tau > 0.18$ (e.g., The Censor flags high covenant default probability whi
 }
 ```
 
-This ensures edge cases are immediately surfaced to credit committees rather than silently executing false-positive approvals.
+This surfaces disputed cases to credit committees rather than silently executing uncertain approvals.
 
 ---
 
-## 2. Senatus Council v1.1: Multimodal & Causal MoE Architecture
+## Architecture Summary
 
-Council v1.1 is designed for high-throughput, multimodal environments where enterprise inputs contain complex counterfactual interventions ($do(X)$) alongside visual evidence (balance sheets, organizational charts, architectural diagrams).
-
-```mermaid
-flowchart TD
-    Input[Incoming Enterprise Observation] --> Router[Dynamic Task & Modality Router]
-    Router -->|Causal Interventions / Covenants| Trib[The Tribune 31B: 104.9ms]
-    Router -->|Visual Charts & UI Schematics| Vis[Visual State Magistrate 27B: 96.67%]
-    Trib --> Resolver[Multimodal MoE Resolver]
-    Vis --> Resolver
-    Resolver --> Output[Calibrated Decision + SHA-256 Audit Seal: 103.7ms]
-```
-
-### Dynamic Modality & Task Routing
-
-Rather than running every magistrate concurrently for all inputs, Council v1.1 dynamically dispatches sub-tasks:
-
-1. **Pearlian Causal Mechanisms:** Indenture interventions and counterfactual scenarios ($do(\text{leverage} = 3.5\times)$) are assigned to **The Tribune 31B** ($w=0.60$).
-2. **Visual Verification:** Document schematics, financial chart images, and user interface layouts are processed by the **Visual State Magistrate (27B)**, achieving **96.67% accuracy** on DecisionBench visual tasks.
-3. **Low Latency MoE Execution:** Dynamic routing enables Council v1.1 to complete the full forward pass in **103.7 ms median latency**—more than twice as fast as full synchronous consensus.
-
----
-
-## Architectural Comparison Matrix
-
-| Dimension | Senatus Council v1.0 | Senatus Council v1.1 |
-| :--- | :--- | :--- |
-| **Model Slug** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) | `inevitable/senatus-council-v1-1` |
-| **Primary Architecture** | Synchronous Tripartite Consensus Voting | Dynamic Multimodal & Causal MoE |
-| **DecisionBench 1.0** | **92.44% (990 / 1,071 correct)** | **94.30% (1,010 / 1,071 correct, #6 Worldwide)** |
-| **Median Latency** | 218.4 ms | 103.7 ms |
-| **Constituents** | Praetor 27B + Augur 31B + Censor 31B | The Tribune 31B + Visual Magistrate Layer |
-| **Modalities** | Text, structured financial tables, JSON indentures | Multimodal (Text, Tables, Images, PDF schematics) |
-| **Disagreement Handling** | Automated epistemic tension flag ($\tau > 0.18$) | Dynamic expert gating & confidence weighting |
-| **Hardware Requirement** | 3x L40S / A100 or multi-GPU instance | Dedicated 80GB H100 SXM5 / multi-GPU node |
-| **Compliance Footprint** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 |
-| **Recommended Use Case** | Regulated credit underwriting, committee escalation | Multimodal diligence, low-latency API decision chains |
+| Dimension | Senatus Council v1.0 |
+| :--- | :--- |
+| **Model Slug** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) |
+| **Primary Architecture** | Synchronous Tripartite Consensus Voting |
+| **Benchmark Status** | Pending official `/v1/systemone` Decision Bench harness run |
+| **Constituents** | Praetor 27B + Augur 31B + Censor 31B |
+| **Modalities** | Text, structured financial tables, JSON indentures |
+| **Disagreement Handling** | Automated pairwise divergence flag ($\tau > 0.18$) |
+| **Hardware Requirement** | Multi-GPU node (NVIDIA L40S / A100 / H100) |
+| **Compliance Footprint** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
+| **Recommended Use Case** | Regulated credit underwriting, committee escalation |

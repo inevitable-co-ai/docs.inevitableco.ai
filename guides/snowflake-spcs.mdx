@@ -5,27 +5,26 @@ description: "Deploy the Inevitable Decision Engine inside your Snowflake tenanc
 
 ## Overview
 
-The **Inevitable Decision Engine** is an institutional System 1 Decision Intelligence platform packaged as a Snowflake Native App powered by **Snowpark Container Services (SPCS)**. Engineered specifically for global investment banks, private credit managers, and regulated financial institutions, the application executes sub-80ms deterministic evaluations, covenant stress tests, and grounded audit receipts directly over enterprise tables—with **zero external data egress**.
+The **Inevitable Decision Engine** is an institutional System 1 Decision Intelligence platform packaged as a Snowflake Native App powered by **Snowpark Container Services (SPCS)**. Engineered specifically for global investment banks, private credit managers, and regulated financial institutions, the application executes single-pass evaluations with zero output tokens, covenant stress tests, and grounded audit receipts directly over enterprise tables—with **zero external data egress**.
 
 * **Marketplace Listing:** [Inevitable Decision Engine (System 1 Decision Intelligence)](https://app.snowflake.com/marketplace)
 * **Application Package:** `inevitable_app_pkg`
 * **Execution Architecture:** Snowpark Container Services (SPCS) running on dedicated NVIDIA GPU compute pools (`GPU_NV_S` / `GPU_NV_M`).
-* **Governance Standard:** Fully audited under **OCC Bulletin 2011-12** and **Federal Reserve SR 11-7** model risk management standards.
+* **Governance Standard:** Aligned with **OCC Bulletin 2011-12** and **Federal Reserve SR 11-7** model risk management standards.
 * **Pricing & Billing:** Native Snowflake Marketplace Direct Settlement (Metered compute on customer SPCS pool; flat SaaS subscription).
 
 ```mermaid
 flowchart TD
     subgraph CustomerTenancy["Customer Snowflake Tenancy (Zero Data Egress)"]
-        Warehouse[Enterprise Tables: Portfolios, Indentures, 10-Ks, PDF Stages] --> SQLQuery["SQL Function: core.judge_senatus_v1_1 / core.judge_tribune / core.judge_praetor"]
+        Warehouse[Enterprise Tables: Portfolios, Indentures, 10-Ks, PDF Stages] --> SQLQuery["SQL Function: core.judge_senatus / core.judge_censor / core.judge_augur"]
         SQLQuery --> SPCS[Snowpark Container Services: Inevitable GPU Service]
         
         subgraph SPCSCompute["Dedicated GPU Compute Pool (GPU_NV_S / GPU_NV_M)"]
-            SPCS --> M1["The Praetor 27B: <65ms Grounded Receipts"]
-            SPCS --> M2["The Augur 31B: <75ms Macro Forecaster"]
-            SPCS --> M3["The Censor 31B: <70ms Indenture Shield"]
+            SPCS --> M1["The Praetor 27B: Categorical Decider"]
+            SPCS --> M2["The Augur 31B: Macro & Event Forecaster"]
+            SPCS --> M3["The Censor 31B: Indenture Shield"]
             SPCS --> M4["The Tribune: 31B Direct / 58B Causal Pipeline"]
-            SPCS --> M5["Senatus Council v1.0: 89B Tripartite Consensus MoE"]
-            SPCS --> M6["Senatus Council v1.1: 85B Bundled Multimodal MoE (#6 Global 94.3%)"]
+            SPCS --> M5["Senatus Council v1.0: 89B Tripartite Consensus Ensemble"]
         end
         
         SPCSCompute --> Output[Structured JSON Result: Calibrated Posterior + SR 11-7 Receipts]
@@ -37,16 +36,15 @@ flowchart TD
 
 ## Canonical Model Components
 
-The Native App provides six specialized System 1 decision engines. All engines operate with **exactly 0 output tokens**, returning calibrated posterior probability distributions and optional grounded evidence receipts:
+The Native App provides specialized System 1 decision engines. All engines operate with **exactly 0 output tokens**, returning calibrated posterior probability distributions and optional grounded evidence receipts:
 
-| Model Component | SQL Function | Architecture & Parameters | Latency Profile | Primary Financial Use Cases |
-| :--- | :--- | :--- | :--- | :--- |
-| **The Praetor (27B)** | `core.judge_praetor` | Dense 27B Readout Decider (Single-GPU) | `<65 ms` (p50) | Real-time transaction screening, autonomous agent step gating, grounded causal receipts ($\Delta P$). |
-| **The Augur (31B)** | `core.judge_augur` | Dense 31B Macro Forecaster & Yield Model | `<75 ms` (p50) | Prediction market pricing, macroeconomic event forecasting, Federal Reserve policy shocks. |
-| **The Censor (31B)** | `core.judge_censor` | Dense 31B Indenture Shield & Credit Gater | `<70 ms` (p50) | Commercial debt covenant compliance, liquidity ratio thresholds, credit agreement incurrence tests. |
-| **The Tribune (31B)** | `core.judge_tribune` | 58B Causal Mechanism Pipeline (27B Ingress + 31B Transformer) | `<105 ms` (p50) | Pearlian counterfactual interventions (`do(X)`), interest rate shock simulation, capital restructuring. |
-| **Senatus Council v1.0** | `core.judge_senatus` | 89B Tripartite Consensus MoE (Praetor + Augur + Censor) | `218 ms` (parallel) | Regulatory credit committees with automated epistemic tension escalation ($\tau > 0.18$). |
-| **Senatus Council v1.1** | `core.judge_senatus_v1_1` | 85B Bundled Multimodal MoE (Ingress + Tribune + Vision) | `103.7 ms` (p50) | Flagship enterprise decision council: #6 Worldwide on DecisionBench 1.0 (94.30%). |
+| Model Component | SQL Function | Architecture & Parameters | Primary Financial Use Cases |
+| :--- | :--- | :--- | :--- |
+| **The Augur (31B)** | `core.judge_augur` | Dense 31B Forecaster (`prism-decision-31B-1.2`, FP8) | Prediction market pricing, macroeconomic event forecasting, policy shocks. |
+| **The Censor (31B)** | `core.judge_censor` | Dense 31B Indenture Shield (`inevitable-decision-31b-2.0`, FP8) | Commercial debt covenant compliance, liquidity ratio thresholds, credit agreement incurrence tests. |
+| **The Tribune (31B / 58B)** | `core.judge_tribune` | Direct 31B (shares Augur backbone) or 58B Causal Pipeline | Counterfactual interventions (`do(X)`), interest rate shock simulation, capital restructuring. |
+| **The Praetor (27B)** | `core.judge_praetor` | Dense 27B Readout Decider (Single-GPU) | Transaction screening, autonomous agent step gating, grounded receipts. |
+| **Senatus Council v1.0** | `core.judge_senatus` | 89B Tripartite Consensus Ensemble (Praetor + Augur + Censor) | Regulatory credit committees with pairwise disagreement escalation ($\tau > 0.18$). |
 
 ---
 
@@ -152,7 +150,7 @@ GRANT CREATE COMPUTE POOL ON ACCOUNT TO APPLICATION inevitable_app;
 
 ### Step 3: Create the GPU Compute Pool
 
-Create a dedicated Snowpark Container Services compute pool. For standard 27B and 31B models (Praetor, Augur, Censor), use a single-GPU instance (`GPU_NV_S`). For Senatus Council v1.1 or high-throughput batch pipelines, use `GPU_NV_M`:
+Create a dedicated Snowpark Container Services compute pool. For standard 27B and 31B models (Praetor, Augur, Censor), use a single-GPU instance (`GPU_NV_S`). For Senatus Council v1.0 or high-throughput batch pipelines, use `GPU_NV_M`:
 
 ```sql
 -- Tier I: Single GPU Pool (1x NVIDIA L40S 48GB) - Recommended for Praetor, Augur, Censor
@@ -163,7 +161,7 @@ CREATE COMPUTE POOL IF NOT EXISTS inevitable_gpu_pool
   AUTO_RESUME = TRUE
   AUTO_SUSPEND_SECS = 300;
 
--- Tier II: Multi-GPU / 80GB Pool (2x L40S or A100/H100) - For Senatus Council v1.1
+-- Tier II: Multi-GPU / 80GB Pool (2x L40S or A100/H100) - For Senatus Council v1.0
 CREATE COMPUTE POOL IF NOT EXISTS inevitable_council_pool
   MIN_NODES = 1
   MAX_NODES = 2
@@ -180,16 +178,16 @@ Execute the application initialization procedure, specifying the target compute 
 
 ```sql
 -- Start the low-latency magistrate (Praetor 27B on GPU_NV_S)
-CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_praetor-27b.yml');
+CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_praetor.yml');
 
--- Start the two-tier causal engine (The Tribune on GPU_NV_M)
-CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_tribune-31b.yml');
+-- Start The Censor (31B on GPU_NV_S)
+CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_censor.yml');
 
--- Or start the flagship Senatus Council v1.1 Multimodal MoE (85B on GPU_NV_M)
-CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_senatus-v1-1.yml');
+-- Or start Senatus Council v1.0 (Tripartite Ensemble on GPU_NV_M)
+CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_senatus.yml');
 ```
 
-The container cold-starts in ~12 seconds and maintains warm persistent GPU memory snapshots for sub-80ms inferences.
+The container maintains warm persistent GPU memory snapshots for single-pass, zero-output-token inferences.
 
 ---
 
@@ -226,8 +224,8 @@ SELECT
 SELECT 
     facility_id,
     borrower,
-    -- Flagship multilateral consensus via Senatus Council v1.1 (85B MoE, #6 Global)
-    inevitable_app.core.judge_senatus_v1_1(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:internal_rating:choice::STRING AS council_consensus_rating,
+    -- Tripartite consensus via Senatus Council v1.0
+    inevitable_app.core.judge_senatus(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:internal_rating:choice::STRING AS council_consensus_rating,
     -- Deterministic covenant compliance via The Censor (31B)
     inevitable_app.core.judge_censor(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:covenant_breach_risk:noul::FLOAT AS censor_breach_probability,
     -- Fast enterprise judgment via The Praetor (27B)

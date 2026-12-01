@@ -33,9 +33,8 @@ Inevitable classifies model deployments into two container profiles based on pip
 | **The Praetor (27B)** | Standalone Classification Head | 1 × NVIDIA L40S (48GB) or H100 | 27.8 GiB | Native FP8 |
 | **The Censor (31B)** | Standalone Indenture Shield | 1 × NVIDIA L40S (48GB) or H100 | 36.2 GiB | Native FP8 |
 | **The Augur (31B)** | Standalone Macro Forecaster | 1 × NVIDIA L40S (48GB) or H100 | 31.0 GiB | Native FP8 |
-| **The Tribune (31B)** | 58B Pipeline (27B Ingress + 31B Causal Head) | 1 × NVIDIA H100 (80GB) or 2 × L40S | 72.4 GiB | Native FP8 |
-| **Senatus Council v1.0** | 89B Tripartite Consensus MoE | 2 × NVIDIA H100 (80GB) or 2 × L40S | 67.2 GiB | Native FP8 |
-| **Senatus Council v1.1** | 85B Bundled Multimodal MoE (Ingress + Tribune + Vision) | 1 × NVIDIA H100 (80GB) or 2 × L40S | 74.8 GiB | Native FP8 |
+| **The Tribune (31B / 58B)** | Direct 31B or 58B Pipeline (27B Ingress + 31B Head) | 1 × NVIDIA H100 (80GB) or L40S | 31–72 GiB | Native FP8 |
+| **Senatus Council v1.0** | 89B Tripartite Consensus Ensemble | 2 × NVIDIA H100 (80GB) or 2 × L40S | 67.2 GiB | Native FP8 |
 
 ---
 
@@ -51,4 +50,4 @@ docker run --gpus all -d \
   ghcr.io/inevitableco/systemone:latest
 ```
 
-The container cold-starts in under 12 seconds and maintains warm persistent memory snapshots for instantaneous 52ms inference.
+The container maintains warm persistent GPU memory snapshots for single-pass, zero-output-token inference.

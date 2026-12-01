@@ -500,10 +500,10 @@ components:
       properties:
         id:
           type: string
-          example: "inevitable/senatus-council-v1-1"
+          example: "inevitable/senatus-council"
         name:
           type: string
-          example: "Inevitable Senatus Council v1.1 (MoE)"
+          example: "Inevitable Senatus Council v1.0 (MoE)"
         architecture:
           type: string
           example: "Multimodal Dynamic MoE (The Tribune 31B + Visual Magistrate 27B)"

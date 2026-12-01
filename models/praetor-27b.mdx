@@ -7,10 +7,10 @@ description: "Chief Magistrate and high-precision grounded decider with calibrat
 
 **The Praetor (27B)** serves as the Chief Magistrate of the Inevitable model family. Built on a 27-billion parameter decider architecture and paired with a Stage-7 calibrated readout head, Praetor excels at complex categorical judgments, contract interpretations, and regulatory compliance checks.
 
-## Benchmark Highlights
+## Benchmark Status
 
-* **DecisionBench 1.0 (bench-v4, 1,071 Frozen Cases):** **90.76% (972 / 1,071 correct)** with **0.0409 Mean Brier**.
-* **Inference Speed:** Native **65.3 ms** median forward pass with zero generated output tokens.
+* **Decision Bench (`bench-v4`, 1,071 Frozen Cases):** Pending official end-to-end `/v1/systemone` harness evaluation.
+* **Execution Profile:** Single-pass forward evaluation with zero generated output tokens.
 * **SR 11-7 Audit Receipts:** Deterministic SHA-256 evidence receipts with linear factor weights.
 
 ## Technical Specifications
@@ -20,11 +20,9 @@ description: "Chief Magistrate and high-precision grounded decider with calibrat
 | **Model ID** | `inevitable-praetor-27b` |
 | **Parameters** | 27 Billion Dense |
 | **Base Lineage** | Decider foundation with Stage-7 calibrated readout head |
-| **Precision** | Native FP8 |
-| **Median Latency** | 65 ms |
-| **Throughput** | 950 requests / second |
+| **Precision** | Native FP8 / BF16 |
 | **Cost** | $0.00 / token (In-VPC flat GPU allocation) |
-| **Audit Trail** | OCC SR 11-7 compliant structured decision receipts |
+| **Audit Trail** | OCC SR 11-7 aligned structured decision receipts |
 
 ## Grounded Clause Extraction
 

@@ -1,6 +1,6 @@
 ---
 title: "Introduction to Inevitable"
-description: "The enterprise decision intelligence platform for calibrated, sub-105ms judgments and counterfactual causal reasoning"
+description: "The enterprise decision intelligence platform for calibrated single-pass judgments and counterfactual causal reasoning"
 ---
 
 ## What is System 1 Decision Architecture?
@@ -11,22 +11,20 @@ In contrast, **Inevitable models operate on deterministic System 1 decision mech
 * **Single-Pass Dense Classification:** Judgments are computed in a single forward pass without token generation loops.
 * **Three Typed Decision Formats:** Native support for categorical multi-choice (`choice`), binary propositions (`noul`), and continuous ordinal rubrics (`score`).
 * **Dual-Sided Grounded Explainability:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.
-* **Calibrated Probabilities:** Instead of arbitrary prose confidence, models output mathematically calibrated Bayesian posterior probability distributions.
-* **Sub-105ms Median Latency:** Instant forward passes running in 47.8ms to 218.4ms with zero output token latency.
+* **Calibrated Probabilities:** Instead of arbitrary prose confidence, models output calibrated probability distributions directly from decision readout heads.
+* **Zero Output Token Overhead:** Single-pass forward evaluation with zero autoregressive decoding latency.
 * **Zero Prose Overhead:** Pure typed, structured JSON answers with verifiable SHA-256 audit receipts.
 
 ```mermaid
 flowchart TD
     State[Input Observation State: Filings · Indentures · JSON] --> Router[Inevitable Decision Platform]
-    Router --> MoE1[Senatus Council v1.1: 58B Multimodal MoE - 94.30% #6 Worldwide]
-    Router --> MoE2[Senatus Council v1.0: 89B Tripartite Consensus MoE - 92.44%]
+    Router --> MoE2[Senatus Council v1.0: Tripartite Consensus Ensemble]
     Router --> Standalone[Standalone Decision Engines]
-    Standalone --> P1[The Praetor 27B: 65.3ms Categorical Decider]
-    Standalone --> P2[The Censor 31B: 71.2ms Indenture & Covenant Shield]
-    Standalone --> P3[The Augur 31B: 60.8ms #1 Fastest Macro Forecaster]
-    Standalone --> P4[The Tribune 31B: 104.9ms Causal Mechanism Transformer]
-    MoE1 --> Out[Calibrated Probabilities + Dual Evidence Reasons + SR 11-7 Audit Receipt]
-    MoE2 --> Out
+    Standalone --> P1[The Praetor 27B: Categorical Decider]
+    Standalone --> P2[The Censor 31B: Indenture & Covenant Shield]
+    Standalone --> P3[The Augur 31B: Macro & Event Forecaster]
+    Standalone --> P4[The Tribune 31B: Causal Mechanism Mode]
+    MoE2 --> Out[Calibrated Probabilities + Dual Evidence Reasons + SR 11-7 Audit Receipt]
     Standalone --> Out
 ```
 
@@ -34,16 +32,15 @@ flowchart TD
 
 ## Canonical Model Lineup
 
-All figures are grounded strictly in the official **DecisionBench 1.0 (`bench-v4`, 1,071 frozen enterprise cases)** evaluation:
+Published **Decision Bench (`bench-v4`, 1,071 frozen enterprise cases)** results are generated end-to-end through the open `decision_bench` harness over HTTPS against Modal H100 endpoints (including network round-trip time). Models without a live `/v1/systemone` harness run are marked pending official verification.
 
-| Model | Architecture | Role & Specialty | Parameters | Median Latency | DecisionBench 1.0 |
+| Model | Architecture | Role & Specialty | Parameters | End-to-End p50 Latency | Decision Bench (`bench-v4`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[Senatus Council v1.1](/models/senatus-v1-1)** | Multimodal Dynamic MoE | Tribune 31B + Visual Magistrate 27B + Ingress Parser | 85B Bundled | 103.7 ms | **94.30% (#6 Worldwide)** |
-| **[Senatus Council v1.0](/models/senatus-v1-0)** | Tripartite Consensus MoE | Praetor + Augur + Censor (Epistemic Tension $\tau > 0.18$) | 89B Combined | 218.4 ms | **92.44% (990 / 1,071)** |
-| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider | Loan Covenants, Negative Covenants, Credit Gating | 31B Dense | 71.2 ms | **92.25% (100% Data, 98.4% Finance)** |
-| **[The Tribune](/models/tribune-31b)** | Causal Mechanism Transformer | Pearlian Counterfactuals ($do(X)$), Dual-Mode (31B Direct / 58B Chained) | 31B / 58B | 47.8 ms – 104.7 ms | **92.06% (98.7% Holdout)** |
-| **[The Augur (31B)](/models/augur-31b)** | Probabilistic Forecaster | Macro Distributions, Rates, Prediction Markets | 31B Dense | **60.8 ms (#1 Fastest)** | **91.97% (0.0354 Brier)** |
-| **[The Praetor (27B)](/models/praetor-27b)** | Categorical Decider | Grounded Fact Classification, Low VRAM Footprint | 27B Dense | 65.3 ms | **90.76% (27GB VRAM)** |
+| **[The Augur (31B)](/models/augur-31b)** | Bidirectional Decision Model (`prism-decision-31B-1.2`) | Probabilistic Forecasting, Rates, Prediction Markets | 31B Dense (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · ECE 0.0085 |
+| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider (`inevitable-decision-31b-2.0`) | Loan Covenants, Negative Covenants, Credit Gating | 31B Dense (FP8) | 1,282.4 ms (~923.9 ms server est.) | **91.22% (977 / 1,071)** · ECE 0.0361 |
+| **[The Tribune](/models/tribune-31b)** | Causal Workflow Mode (shares 31B backbone with The Augur) | Counterfactual Interventions ($do(X)$), Structured State Evaluation | 31B / 58B Pipeline | See The Augur (31B) | Shares Augur 31B backbone |
+| **[The Praetor (27B)](/models/praetor-27b)** | Categorical Decider | Grounded Fact Classification, Low VRAM Footprint | 27B Dense | Pending harness run | Pending official `/v1/systemone` run |
+| **[Senatus Council v1.0](/models/senatus-v1-0)** | Tripartite Consensus Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 89B Combined | Pending harness run | Pending official `/v1/systemone` run |
 
 ---
 
