@@ -1,31 +1,99 @@
 ---
 title: "The Augur (31B)"
-description: "Sovereign Macro Forecaster and prediction market probabilistic pricing engine"
+description: "Probabilistic forecaster and causal counterfactual decision engine with bilateral reversed-view marginalization and zero output tokens"
 ---
 
 ## Overview
 
-**The Augur (31B)** is our 31B dense non-causal probabilistic forecasting and risk evaluation model (`prism-decision-31B-1.2`, FP8 with bilateral reversed-view marginalization). It produces calibrated probability distributions for macroeconomic indicators, central bank rate outcomes, and systematic event risk with zero output tokens.
+**The Augur (31B)** (`prism-decision-31B-1.2`, FP8) is Inevitable's 31B dense non-causal probabilistic forecasting and causal decision engine. It combines calibrated event probability pricing with Pearlian counterfactual intervention evaluation (`do(X)`), credit indenture stress testing, and Bayesian likelihood updates — all in a single forward pass with **exactly 0 output tokens**.
 
-## Benchmark Highlights
+* **Causal & Interventional Reasoning:** Evaluates counterfactual shocks (`do(new_debt = +$120M)`, `do(rate_hike_bps = +150)`), covenant breach likelihoods, and Bayesian posterior updates directly over structured state.
+* **Option-Order Invariance:** Uses bilateral reversed-view marginalization (`view="reversed"`) to eliminate prompt and option ordering bias under Federal Reserve SR 11-7.
+* **Dual Workflow Compatibility:** Runs directly on pre-extracted structured state/tables (31B standalone) or as Tier 2 downstream of a document extraction stage for raw credit agreements and filings.
+* **Model IDs:** `the-augur-31b` / `inevitable/augur-31b` *(backwards-compatible alias: `inevitable/tribune-31b`)*.
+
+---
+
+## Official Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
 Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, Modal H100 FP8 over HTTPS):
 
-* **Accuracy:** **91.69% (982 / 1,071 correct)** — Wilson 95% CI: `[89.88%, 93.20%]` (Rank #32 / 61).
+* **Accuracy:** **91.69% (982 / 1,071 correct)** — Wilson 95% CI: `[89.88%, 93.20%]` (Rank **#33 / 62**).
 * **Calibration:** **0.0085 ECE** · **0.1063 Brier** · **0.1907 Log Loss** (Decision Bench native multi-class scoring).
 * **Latency:** **724.2 ms** end-to-end p50 over HTTPS (**~365.9 ms** estimated server time), with **0 output tokens**.
 * **Architecture:** Text-only single-pass forward evaluation with bilateral reversed-view marginalization (`view="reversed"`).
+
+---
 
 ## Technical Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `the-augur-31b` (or `inevitable-augur-31b`) |
+| **Model ID** | `the-augur-31b` / `inevitable/augur-31b` *(alias: `inevitable/tribune-31b`)* |
 | **Parameters** | 31 Billion Dense |
 | **Checkpoint** | `prism-decision-31B-1.2` |
-| **Architecture** | Non-causal probabilistic forecasting and pricing head |
+| **Architecture** | Non-causal probabilistic forecasting & causal decision engine |
 | **Precision** | Native FP8 (NVIDIA H100) |
-| **Decision Bench (`bench-v4`)** | 91.69% (982 / 1,071) · ECE 0.0085 |
+| **Decision Bench (`bench-v4`)** | 91.69% (982 / 1,071) · ECE 0.0085 · Brier 0.1063 |
 | **End-to-End p50 Latency** | 724.2 ms (~365.9 ms server est.) |
+| **Option Invariance** | Bilateral reversed-view marginalization (`view="reversed"`) |
+| **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
 | **Audit Receipt** | Deterministic SHA-256 evidence receipt with linear factor weights |
+
+---
+
+## Causal Mechanism & Bilateral Marginalization
+
+Traditional autoregressive LLMs process options sequentially, introducing prompt position bias and uncalibrated probability text. The Augur evaluates structured state and counterfactual interventions directly:
+
+1. **Counterfactual Interventions (`do(X)`):** Pass baseline parameters alongside proposed shocks (`do(new_debt = +$120M)`, `do(benchmark_rate = +150 bps)`) inside `state` or `instructions`.
+2. **Bilateral Reversed-View Marginalization (`view="reversed"`):**
+   Computes both the forward and reversed option orderings and averages the resulting distributions:
+   $$\hat{p}_{\text{marginalized}}(y) = \frac{1}{2} \left[ \hat{p}(y \mid \text{order}) + \hat{p}(y \mid \text{reversed(order)}) \right]$$
+3. **Calibrated Readout:** Projects the hidden state directly into calibrated probabilities across `choice`, `noul`, and `score` primitives without autoregressive generation.
+
+---
+
+## Core Enterprise Workflows
+
+* **Macroeconomic & Event Forecasting:** Calibrated probability distributions for central bank rate decisions, economic releases, and prediction markets (**0.0085 ECE** on Decision Bench).
+* **Syndicated Debt Incurrence & Leverage Stress Testing:** Evaluates whether proposed note issuances or rate shocks trigger Article IV leverage or interest-coverage covenant breaches under `do(X)` interventions.
+* **Model Risk Governance (OCC SR 11-7):** Option-order-invariant probabilities with deterministic SHA-256 audit seals.
+
+---
+
+## Example Usage (Counterfactual Intervention)
+
+```bash
+curl -X POST "https://api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/augur-31b",
+    "view": "reversed",
+    "state": {
+      "company": "Acme Holdings Corp.",
+      "ebitda": 45000000,
+      "senior_debt": 180000000,
+      "max_leverage_covenant": "4.50x",
+      "interventions": {
+        "new_debt": 120000000,
+        "rate_hike_bps": 150
+      }
+    },
+    "questions": {
+      "leverage_breach": {
+        "type": "noul",
+        "instructions": "Under do(new_debt = +$120M), will total leverage exceed the 4.50x covenant ceiling?"
+      },
+      "post_intervention_action": {
+        "type": "choice",
+        "instructions": "What is the legally mandated administrative agent remedy under Section 6.01?",
+        "options": ["reject_leverage", "require_hedging_first", "declare_event_of_default", "approve"]
+      }
+    }
+  }'
+```
+
+For full end-to-end counterfactual workflows and two-tier raw-document extraction pipelines, see the [Causal & Counterfactual Interventions Guide](/guides/causal-interventions).

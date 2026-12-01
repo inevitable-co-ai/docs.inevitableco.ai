@@ -22,10 +22,9 @@ flowchart TD
         
         subgraph GPUInstance["Dedicated GPU Runtime (NVIDIA L40S / A100 / H100)"]
             Orchestrator --> C1["The Praetor 27B: Categorical Decider"]
-            Orchestrator --> C2["The Augur 31B: Macro & Event Forecaster"]
+            Orchestrator --> C2["The Augur 31B: Forecasting & Causal Counterfactuals"]
             Orchestrator --> C3["The Censor 31B: Indenture Shield"]
-            Orchestrator --> C4["The Tribune: 31B Direct / 58B Causal Pipeline"]
-            Orchestrator --> C5["Senatus Council v1.0: Tripartite Consensus Ensemble"]
+            Orchestrator --> C5["Senatus Council: Consensus & Multimodal MoE"]
         end
         
         GPUInstance --> Inference["Zero-Token Single-Pass Evaluation"]
@@ -42,11 +41,10 @@ Each Inevitable decision engine is packaged as an independent, single-tenant con
 
 | Product Name | Entity ID | Architecture & Parameters | Recommended AWS Instance | Documentation Link |
 | :--- | :--- | :--- | :--- | :--- |
-| **Senatus Council v1.0 (MoE)** | `prod-l7fibkd2vplp2` | 89B Tripartite Consensus Ensemble (Praetor + Augur + Censor) | `p4de.24xlarge` / `p5.48xlarge` (Multi-GPU / 80GB VRAM) | [Senatus v1.0 Docs](/models/senatus-v1-0) |
+| **Senatus Council (MoE)** | `prod-l7fibkd2vplp2` | Tripartite Consensus Ensemble (v1.0) & Multimodal Router (v1.1) | `p4de.24xlarge` / `p5.48xlarge` (Multi-GPU / 80GB VRAM) | [Senatus Council Docs](/models/senatus-council) |
 | **The Praetor (27B)** | `prod-uqjliqnphm7gy` | Dense 27B Magistrate & Grounded Receipts | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Praetor Docs](/models/praetor-27b) |
-| **The Augur (31B)** | `prod-gt2qr2aswxa3y` | Dense 31B Macroeconomic Forecaster & Rate Model | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Augur Docs](/models/augur-31b) |
+| **The Augur (31B)** | `prod-gt2qr2aswxa3y` | Dense 31B Macro Forecaster & Causal Counterfactual Engine | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Augur Docs](/models/augur-31b) |
 | **The Censor (31B)** | `prod-a62mblyn2jqzc` | Dense 31B Indenture Shield & Credit Covenant Gater | `g5.12xlarge` / `g6e.4xlarge` (48GB VRAM) | [The Censor Docs](/models/censor-31b) |
-| **The Tribune (31B/58B)** | `tribune_31b` | Dual-Mode Causal Engine (31B Direct / 58B Pipeline) | `g5.12xlarge` (31B) or `p4d.24xlarge` (58B) | [The Tribune Docs](/models/tribune-31b) |
 
 ---
 

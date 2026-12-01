@@ -1,16 +1,16 @@
 ---
 title: "Causal & Counterfactual Interventions"
-description: "How to run Pearlian do(X) interventions, counterfactual credit simulations, and Bayesian updates using The Tribune"
+description: "How to run Pearlian do(X) interventions, counterfactual credit simulations, and Bayesian updates using The Augur (31B)"
 ---
 
 ## Causal Reasoning in Institutional Decisions
 
 When evaluating institutional decisions—such as whether a corporate debt issuance will breach a debt-to-EBITDA covenant, how interest rate shocks ripple through debt-service coverage, or estimating counterfactual balance sheet adjustments—traditional autoregressive language models struggle with token ordering bias, non-deterministic outputs, and lack of mathematical calibration.
 
-**The Tribune 31B** (built on the `prism-decision-31B-1.2` backbone) evaluates causal mechanisms directly via **bilateral signed-logit slot projections**:
+**The Augur (31B)** (`prism-decision-31B-1.2`, FP8) evaluates causal mechanisms directly via **bilateral signed-logit slot projections**:
 * **Zero Output Tokens:** Evaluates structured counterfactual hypotheses in a single forward pass without generating ungrounded prose text.
 * **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates token position and option order biases.
-* **Open Benchmark Verification:** Official end-to-end Decision Bench (`bench-v4`, 1,071 frozen cases) harness results are reported on [The Augur (31B)](/models/augur-31b) (same underlying 31B weights).
+* **Open Benchmark Verification:** Official end-to-end Decision Bench (`bench-v4`, 1,071 frozen cases) harness results are reported on [The Augur (31B)](/models/augur-31b) (**91.69% accuracy**, **0.0085 ECE**).
 
 ---
 
@@ -33,7 +33,7 @@ For real-world enterprise applications, Inevitable provides a two-tier architect
                                ▼
         ┌──────────────────────────────────────────────┐
         │       Tier 2: Causal Decision Engine         │
-        │             (The Tribune 31B)                │
+        │             (The Augur 31B)                  │
         └──────────────────────────────────────────────┘
                                │
             • 0 generated output tokens
@@ -50,10 +50,10 @@ Ingests messy legal documents, indentures, and corporate financial tables into a
 * `interventions`: The counterfactual changes represented as $do(X = x)$.
 
 > [!NOTE]
-> **Dual Execution Paths:** If your architecture already extracts or stores structured parameters (in Snowflake tables, PostgreSQL, or an enterprise feature store), Tier 1 is bypassed entirely and **Tier 2 (The Tribune 31B)** runs directly over the structured state with zero text parsing overhead.
+> **Dual Execution Paths:** If your architecture already extracts or stores structured parameters (in Snowflake tables, PostgreSQL, or an enterprise feature store), Tier 1 is bypassed entirely and **Tier 2 (The Augur 31B)** runs directly over the structured state with zero text parsing overhead.
 
 ### Tier 2: Bidirectional Causal Decision
-Ingests the JSON state and executes the forward pass on **The Tribune 31B**, returning calibrated posterior probabilities.
+Ingests the JSON state and executes the forward pass on **The Augur 31B**, returning calibrated posterior probabilities.
 
 ---
 
@@ -66,7 +66,7 @@ Suppose a borrower has $45M EBITDA and $180M Senior Debt (4.00x leverage). The m
 
 $$\text{Leverage} \mid do(\text{new\_debt} = +120\text{M}) = \frac{180\text{M} + 120\text{M}}{45\text{M}} = 6.67\text{x} > 4.50\text{x}$$
 
-The Tribune immediately detects that the intervention triggers a covenant breach with **74.26% breach probability**, while simultaneously identifying the mandated legal action: `reject_leverage` (44.73%), `require_hedging_first` (41.74%).
+The Augur evaluates the intervention and outputs the covenant breach likelihood alongside the calibrated distribution over candidate remedies (`reject_leverage`, `require_hedging_first`, etc.).
 
 ### 2. Multi-Variable Shock Scenario
 Interventions can combine operational, financial, and macroeconomic shocks simultaneously:
@@ -93,11 +93,11 @@ Interventions can combine operational, financial, and macroeconomic shocks simul
 
 Standard language models are sensitive to the order in which options appear. Shuffling the choices in a multiple-choice prompt can change an LLM's answer up to 30% of the time.
 
-To guarantee institutional repeatability under **Federal Reserve SR 11-7**, The Tribune supports bilateral reversed-view marginalization:
+To guarantee institutional repeatability under **Federal Reserve SR 11-7**, The Augur supports bilateral reversed-view marginalization:
 
 ```json
 {
-  "model": "inevitable/tribune-31b",
+  "model": "inevitable/augur-31b",
   "view": "reversed",
   "state": { ... },
   "questions": { ... }
@@ -177,7 +177,7 @@ questions = {
 }
 
 payload = {
-    "model": "inevitable/tribune-31b",
+    "model": "inevitable/augur-31b",
     "view": "reversed",
     "reasons": True,
     "state": credit_agreement_state,

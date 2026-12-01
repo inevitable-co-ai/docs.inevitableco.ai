@@ -135,7 +135,7 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 
 ```json
 {
-  "model": "inevitable/tribune-31b",
+  "model": "inevitable/augur-31b",
   "view": "reversed",
   "state": { ... },
   "questions": { ... }
@@ -147,12 +147,11 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 
 ## Supported Model Identifiers
 
-* **`the-augur-31b`**: 31B Probabilistic forecasting and risk evaluation decision model (`prism-decision-31B-1.2`, FP8) with reversed-view marginalization.
-* **`the-censor-31b`**: 31B Compliance gating and loan covenant verification decision model (`inevitable-decision-31b-2.0`, FP8).
-* **`inevitable/tribune-31b`** (or `the-tribune-31b`): Standalone Direct 31B causal workflow mode (shares the `prism-decision-31B-1.2` backbone with The Augur).
-* **`inevitable/tribune-58b`** (or `inevitable/tribune`, `the-tribune-58b`): Two-Tier 58B causal pipeline ingesting raw documents via a 27B parser before executing the 31B decision engine.
-* **`the-praetor-27b`**: 27B Grounded categorical classification and structured routing magistrate.
+* **`inevitable/senatus-council-v1-1`** (or `inevitable-senatus-council-v1-1`): Multimodal decision router combining Senatus Council v1.0 for text rows with a dedicated 27B vision worker for image rows (`94.40%` on Decision Bench).
 * **`inevitable/senatus-council`** (or `inevitable-senatus-council`): 89B Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B) with pairwise disagreement flagging ($\tau > 0.18$).
+* **`the-augur-31b`** (or `inevitable/augur-31b`; alias `inevitable/tribune-31b`): 31B Probabilistic forecasting and causal counterfactual ($do(X)$) decision engine (`prism-decision-31B-1.2`, FP8) with bilateral reversed-view marginalization.
+* **`the-censor-31b`** (or `inevitable/censor-31b`): 31B Compliance gating and loan covenant verification decision model (`inevitable-decision-31b-2.0`, FP8).
+* **`the-praetor-27b`** (or `inevitable/praetor-27b`): 27B Grounded categorical classification and structured routing magistrate (`prism-decider-27b-1.0`, BF16).
 
 ---
 

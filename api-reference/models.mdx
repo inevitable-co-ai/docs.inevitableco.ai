@@ -18,11 +18,9 @@ Use this endpoint during application startup or within dynamic routing orchestra
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`inevitable/senatus-council-v1-1`** | Senatus Council v1.1 | Multimodal Router (Senatus v1.0 + 27B Vision Worker) | 89B + 27B Vision | 1,055.9 ms | **94.40% (1,011 / 1,071)** · #5 / 62 | Multimodal text + image decision routing |
 | **`inevitable/senatus-council`** | Senatus Council v1.0 | Tripartite Consensus Ensemble | 89B Combined | 946.9 ms | **92.34% (989 / 1,071)** · #29 / 62 | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
-| **`the-augur-31b`** | The Augur 31B | Bidirectional Decision Model (`prism-decision-31B-1.2`) | 31B (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · #33 / 62 | Macro forecasting, rate shocks, event distributions |
+| **`the-augur-31b`** | The Augur 31B | Bidirectional Forecasting & Causal Decision Engine (`prism-decision-31B-1.2`) | 31B (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · #33 / 62 | Macro forecasting, Pearlian counterfactuals ($do(X)$), event distributions |
 | **`the-censor-31b`** | The Censor 31B | Indenture Shield Decider (`inevitable-decision-31b-2.0`) | 31B (FP8) | 1,282.4 ms (~923.9 ms server est.) | **91.22% (977 / 1,071)** · #37 / 62 | Loan covenants, negative covenants, balance sheet limits |
 | **`the-praetor-27b`** | The Praetor 27B | Categorical Decider (`prism-decider-27b-1.0`) | 27B (BF16) | 650.4 ms (~391.8 ms server est.) | **90.94% (974 / 1,071)** · #39 / 62 | Structured classification, entity routing, contract terms |
-| **`inevitable/tribune-31b`** | The Tribune (Direct 31B) | Causal Workflow Mode (shares Augur 31B backbone) | 31B (FP8) | See `the-augur-31b` | Shares Augur 31B backbone | Direct structured state evaluation, counterfactual interventions ($do(X)$) |
-| **`inevitable/tribune-58b`** | The Tribune (Pipeline 58B) | 2-Tier Causal Pipeline (27B Ingress + 31B Engine) | 58B | Pending harness run | Pending harness run | End-to-end raw indentures, DAG extraction, stress tests |
 
 ---
 
@@ -44,11 +42,11 @@ curl -X GET "https://api.inevitableco.ai/v1/models" \
     {
       "id": "the-augur-31b",
       "name": "The Augur (31B)",
-      "architecture": "Bidirectional Probabilistic Forecaster (prism-decision-31B-1.2)",
+      "architecture": "Bidirectional Forecasting & Causal Decision Engine (prism-decision-31B-1.2)",
       "parameters": "31B",
       "precision": "Native FP8 Tensor Core",
       "hardware_requirement": "Single NVIDIA H100 or L40S (48GB)",
-      "modalities": ["text", "tables", "json"],
+      "modalities": ["text", "tables", "json", "counterfactual_interventions"],
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {
@@ -59,26 +57,6 @@ curl -X GET "https://api.inevitableco.ai/v1/models" \
       "precision": "Native FP8 Tensor Core",
       "hardware_requirement": "Single NVIDIA H100 or L40S (48GB)",
       "modalities": ["text", "tables", "json"],
-      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
-    },
-    {
-      "id": "inevitable/tribune-31b",
-      "name": "The Tribune (Direct 31B)",
-      "architecture": "Single-Stage Causal Workflow Mode (shares Augur 31B backbone)",
-      "parameters": "31B",
-      "precision": "Native FP8 Tensor Core",
-      "hardware_requirement": "Single NVIDIA H100 or L40S (48GB)",
-      "modalities": ["text", "tables", "structured_state"],
-      "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
-    },
-    {
-      "id": "inevitable/tribune-58b",
-      "name": "The Tribune (Pipeline 58B)",
-      "architecture": "Two-Tier Causal Pipeline (27B Ingress + 31B Engine)",
-      "parameters": "58B",
-      "precision": "Native FP8 Tensor Core",
-      "hardware_requirement": "Dedicated 80GB H100 SXM5 / A100-80GB (GPU_NV_M)",
-      "modalities": ["raw_documents", "indentures", "dag_interventions"],
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {

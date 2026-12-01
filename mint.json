@@ -56,8 +56,7 @@
         "models/senatus-v1-0",
         "models/praetor-27b",
         "models/censor-31b",
-        "models/augur-31b",
-        "models/tribune-31b"
+        "models/augur-31b"
       ]
     },
     {
@@ -93,23 +92,28 @@
       "permanent": true
     },
     {
+      "source": "/models/tribune-31b",
+      "destination": "/models/augur-31b",
+      "permanent": true
+    },
+    {
       "source": "/models/tribune",
-      "destination": "/models/tribune-31b",
+      "destination": "/models/augur-31b",
       "permanent": true
     },
     {
       "source": "/models/tribune-58b",
-      "destination": "/models/tribune-31b",
+      "destination": "/models/augur-31b",
       "permanent": true
     },
     {
       "source": "/models/the-tribune-31b",
-      "destination": "/models/tribune-31b",
+      "destination": "/models/augur-31b",
       "permanent": true
     },
     {
       "source": "/models/the-tribune",
-      "destination": "/models/tribune-31b",
+      "destination": "/models/augur-31b",
       "permanent": true
     }
   ],

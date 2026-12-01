@@ -21,10 +21,9 @@ flowchart TD
         
         subgraph SPCSCompute["Dedicated GPU Compute Pool (GPU_NV_S / GPU_NV_M)"]
             SPCS --> M1["The Praetor 27B: Categorical Decider"]
-            SPCS --> M2["The Augur 31B: Macro & Event Forecaster"]
+            SPCS --> M2["The Augur 31B: Forecasting & Causal Counterfactuals"]
             SPCS --> M3["The Censor 31B: Indenture Shield"]
-            SPCS --> M4["The Tribune: 31B Direct / 58B Causal Pipeline"]
-            SPCS --> M5["Senatus Council v1.0: 89B Tripartite Consensus Ensemble"]
+            SPCS --> M5["Senatus Council: Tripartite Consensus (v1.0) & Multimodal (v1.1)"]
         end
         
         SPCSCompute --> Output[Structured JSON Result: Calibrated Posterior + SR 11-7 Receipts]
@@ -40,11 +39,11 @@ The Native App provides specialized System 1 decision engines. All engines opera
 
 | Model Component | SQL Function | Architecture & Parameters | Primary Financial Use Cases |
 | :--- | :--- | :--- | :--- |
-| **The Augur (31B)** | `core.judge_augur` | Dense 31B Forecaster (`prism-decision-31B-1.2`, FP8) | Prediction market pricing, macroeconomic event forecasting, policy shocks. |
+| **The Augur (31B)** | `core.judge_augur` | Dense 31B Forecaster & Causal Engine (`prism-decision-31B-1.2`, FP8) | Prediction market pricing, macro forecasting, Pearlian counterfactual interventions (`do(X)`), policy shocks. |
 | **The Censor (31B)** | `core.judge_censor` | Dense 31B Indenture Shield (`inevitable-decision-31b-2.0`, FP8) | Commercial debt covenant compliance, liquidity ratio thresholds, credit agreement incurrence tests. |
-| **The Tribune (31B / 58B)** | `core.judge_tribune` | Direct 31B (shares Augur backbone) or 58B Causal Pipeline | Counterfactual interventions (`do(X)`), interest rate shock simulation, capital restructuring. |
-| **The Praetor (27B)** | `core.judge_praetor` | Dense 27B Readout Decider (Single-GPU) | Transaction screening, autonomous agent step gating, grounded receipts. |
+| **The Praetor (27B)** | `core.judge_praetor` | Dense 27B Readout Decider (`prism-decider-27b-1.0`, BF16) | Transaction screening, autonomous agent step gating, grounded receipts. |
 | **Senatus Council v1.0** | `core.judge_senatus` | 89B Tripartite Consensus Ensemble (Praetor + Augur + Censor) | Regulatory credit committees with pairwise disagreement escalation ($\tau > 0.18$). |
+| **Senatus Council v1.1** | `core.judge_senatus_v1_1` | Multimodal Router (Senatus v1.0 + 27B Vision Worker) | Multimodal credit, document, and visual decision workflows. |
 
 ---
 

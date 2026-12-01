@@ -506,7 +506,7 @@ components:
           example: "Inevitable Senatus Council v1.0 (MoE)"
         architecture:
           type: string
-          example: "Multimodal Dynamic MoE (The Tribune 31B + Visual Magistrate 27B)"
+          example: "Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B)"
         tier:
           type: string
           example: "judgment"
