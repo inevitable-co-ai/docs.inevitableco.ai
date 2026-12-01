@@ -24,7 +24,7 @@ Submit an observation `state` and structured `questions` with optional `reasons:
 <CodeGroup>
 
 ```bash cURL
-curl -X POST "https://api.inevitableco.ai/v1/systemone" \
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
   -H "Authorization: Bearer $INEVITABLE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -53,7 +53,7 @@ curl -X POST "https://api.inevitableco.ai/v1/systemone" \
 ```python Python SDK
 import httpx
 
-url = "https://api.inevitableco.ai/v1/systemone"
+url = "https://decisions-api.inevitableco.ai/v1/systemone"
 headers = {
     "Authorization": f"Bearer {INEVITABLE_API_KEY}",
     "Content-Type": "application/json"
@@ -96,7 +96,7 @@ print(f"Audit Hash: {result['audit']['hash']}")
 ```typescript TypeScript
 import axios from 'axios';
 
-const url = 'https://api.inevitableco.ai/v1/systemone';
+const url = 'https://decisions-api.inevitableco.ai/v1/systemone';
 
 const payload = {
   state: 'Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M.',

@@ -1,34 +1,70 @@
 ---
 title: "The Praetor (27B)"
-description: "Chief Magistrate and high-precision grounded decider with calibrated probability readout heads"
+description: "Chief Magistrate grounded decider with calibrated probability readout heads on a compact 26 GB FP8 footprint"
 ---
 
 ## Overview
 
-**The Praetor (27B)** serves as the Chief Magistrate of the Inevitable model family. Built on a 27-billion parameter decider architecture and paired with a Stage-7 calibrated readout head, Praetor excels at complex categorical judgments, contract interpretations, and regulatory compliance checks.
+**The Praetor (27B)** serves as the Chief Magistrate of the Inevitable model family. Built on a compact 27-billion parameter decider architecture with a calibrated readout head, Praetor excels at grounded categorical judgments, code and diff auditing, contract interpretation, and high-throughput tool routing on a single L40S GPU (~26 GB VRAM in FP8).
 
-## Benchmark Highlights
+---
 
-Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, Modal H100 BF16 over HTTPS):
+## Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
-* **Accuracy:** **90.94% (974 / 1,071 correct)** — Wilson 95% CI: `[89.07%, 92.52%]` (Rank #38 / 61).
-* **Calibration:** **0.0277 ECE** · **0.1179 Brier** · **0.2138 Log Loss** (Decision Bench native multi-class scoring).
-* **Latency:** **650.4 ms** end-to-end p50 over HTTPS (**~391.8 ms** estimated server time), with **0 output tokens**.
+Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, FP8 on single NVIDIA L40S):
+
+* **Accuracy:** **91.04% (975 / 1,071 correct)** — 16 tasks at 100% exact match.
+* **Domain Strengths:** **99.21%** on Data & Analytics (`125/126`), **98.35%** on Finance & Corporate Treasury (`119/121`), **95.52%** on Customer Support (`64/67`), **95.33%** on Engineering Diff & Code Audit (`143/150`).
+* **Calibration:** **0.0288 ECE** · **0.1183 Brier** (Decision Bench native multi-class scoring).
+* **Execution Profile:** Text-only single-pass forward evaluation with **0 output tokens**.
 * **SR 11-7 Audit Receipts:** Deterministic SHA-256 evidence receipts with linear factor weights.
+
+---
 
 ## Technical Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `the-praetor-27b` (or `inevitable-praetor-27b`) |
+| **Model ID** | `inevitable/praetor-27b` / `the-praetor-27b` |
 | **Parameters** | 27 Billion Dense |
-| **Checkpoint** | `prism-decider-27b-1.0` |
-| **Precision** | Native BF16 (NVIDIA H100) |
-| **Decision Bench (`bench-v4`)** | 90.94% (974 / 1,071) · ECE 0.0277 |
-| **End-to-End p50 Latency** | 650.4 ms (~391.8 ms server est.) |
-| **Cost** | $0.00 / token (In-VPC flat GPU allocation) |
+| **Architecture** | Grounded single-pass categorical decider with calibrated readout head |
+| **Precision / Hardware** | Native FP8 · Single NVIDIA L40S (48 GB, ~26 GB VRAM) |
+| **Decision Bench (`bench-v4`)** | 91.04% (975 / 1,071) · ECE 0.0288 · Brier 0.1183 |
+| **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Audit Trail** | OCC SR 11-7 aligned structured decision receipts |
 
-## Grounded Clause Extraction
+---
 
-When requested with `"reasons": true`, The Praetor extracts verbatim supporting and opposing clauses directly from input documents, anchoring probability distributions to empirical evidence without hallucination.
+## Grounded Evidence Adjudication
+
+The Praetor evaluates multi-page evidentiary context against formal policy rules without autoregressive hallucination, returning calibrated probabilities across `choice`, `noul`, and `score` primitives on a compact single-GPU footprint.
+
+---
+
+## Example Usage
+
+```bash
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/praetor-27b",
+    "state": {
+      "ticket_id": "SUPP-98421",
+      "customer_tier": "Enterprise Tier 1",
+      "incident_description": "Database replication lag exceeded 15 minutes during peak billing.",
+      "sla_window_minutes": 30
+    },
+    "questions": {
+      "severity": {
+        "type": "choice",
+        "instructions": "Determine incident severity level:",
+        "options": ["P0_CRITICAL", "P1_HIGH", "P2_STANDARD"]
+      },
+      "escalate_to_vp": {
+        "type": "noul",
+        "instructions": "Does this incident require executive engineering escalation?"
+      }
+    }
+  }'
+```

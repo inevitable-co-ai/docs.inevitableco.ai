@@ -14,13 +14,13 @@ Use this endpoint during application startup or within dynamic routing orchestra
 
 ## Canonical Model Catalog
 
-| Model ID | Name | Architecture | Parameters | End-to-End p50 Latency | Decision Bench (`bench-v4`) | Primary Specialty |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`inevitable/senatus-council-v1-1`** | Senatus Council v1.1 | Multimodal Router (Senatus v1.0 + 27B Vision Worker) | 89B + 27B Vision | 1,055.9 ms | **94.40% (1,011 / 1,071)** · #5 / 62 | Multimodal text + image decision routing |
-| **`inevitable/senatus-council`** | Senatus Council v1.0 | Tripartite Consensus Ensemble | 89B Combined | 946.9 ms | **92.34% (989 / 1,071)** · #29 / 62 | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
-| **`the-augur-31b`** | The Augur 31B | Bidirectional Forecasting & Causal Decision Engine (`prism-decision-31B-1.2`) | 31B (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · #33 / 62 | Macro forecasting, Pearlian counterfactuals ($do(X)$), event distributions |
-| **`the-censor-31b`** | The Censor 31B | Indenture Shield Decider (`inevitable-decision-31b-2.0`) | 31B (FP8) | 1,282.4 ms (~923.9 ms server est.) | **91.22% (977 / 1,071)** · #37 / 62 | Loan covenants, negative covenants, balance sheet limits |
-| **`the-praetor-27b`** | The Praetor 27B | Categorical Decider (`prism-decider-27b-1.0`) | 27B (BF16) | 650.4 ms (~391.8 ms server est.) | **90.94% (974 / 1,071)** · #39 / 62 | Structured classification, entity routing, contract terms |
+| Model ID | Name | Architecture | Parameters / Hardware | Decision Bench (`bench-v4`) | Primary Specialty |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`inevitable/senatus-omni`** *(alias `inevitable/senatus-council-v1-1`)* | Senatus Omni 1.2 | Multimodal Router (Senatus Council + 27B Vision Worker) | 3× L40S FP8 + 1× A100-80GB | **94.40% (1,011 / 1,071)** · Brier 0.0854 | Multimodal text + image decision routing |
+| **`inevitable/senatus-council`** | Senatus Council 1.2 | Tripartite Consensus Ensemble | 3× L40S FP8 (89B Combined) | **92.34% (989 / 1,071)** · Brier 0.1057 | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
+| **`inevitable/augur-31b`** *(alias `the-augur-31b`)* | The Augur 31B | Bidirectional Forecasting & Causal Decision Engine | 31B Dense · L40S (FP8) | **91.78% (983 / 1,071)** · ECE 0.0084 | Macro forecasting, Pearlian counterfactuals ($do(X)$), event distributions |
+| **`inevitable/censor-31b`** *(alias `the-censor-31b`)* | The Censor 31B | Indenture Shield Decider | 31B Dense · L40S (FP8) | **91.69% (982 / 1,071)** · 100% Data | Loan covenants, SQL/schema gating, balance sheet limits |
+| **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)* | The Praetor 27B | Grounded Categorical Decider | 27B Dense · L40S (FP8) | **91.04% (975 / 1,071)** · ECE 0.0288 | Structured classification, code diff audit, tool routing |
 
 ---
 
@@ -29,7 +29,7 @@ Use this endpoint during application startup or within dynamic routing orchestra
 ### cURL
 
 ```bash
-curl -X GET "https://api.inevitableco.ai/v1/models" \
+curl -X GET "https://decisions-api.inevitableco.ai/v1/models" \
   -H "Authorization: Bearer $INEVITABLE_API_KEY"
 ```
 
@@ -40,38 +40,38 @@ curl -X GET "https://api.inevitableco.ai/v1/models" \
   "object": "list",
   "data": [
     {
-      "id": "the-augur-31b",
+      "id": "inevitable/augur-31b",
       "name": "The Augur (31B)",
-      "architecture": "Bidirectional Forecasting & Causal Decision Engine (prism-decision-31B-1.2)",
+      "architecture": "Bidirectional Forecasting & Causal Decision Engine",
       "parameters": "31B",
       "precision": "Native FP8 Tensor Core",
-      "hardware_requirement": "Single NVIDIA H100 or L40S (48GB)",
+      "hardware_requirement": "Single NVIDIA L40S (48GB)",
       "modalities": ["text", "tables", "json", "counterfactual_interventions"],
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {
-      "id": "the-censor-31b",
+      "id": "inevitable/censor-31b",
       "name": "The Censor (31B)",
-      "architecture": "Single-Pass Indenture Shield Decider (inevitable-decision-31b-2.0)",
+      "architecture": "Single-Pass Indenture Shield Decider",
       "parameters": "31B",
       "precision": "Native FP8 Tensor Core",
-      "hardware_requirement": "Single NVIDIA H100 or L40S (48GB)",
+      "hardware_requirement": "Single NVIDIA L40S (48GB)",
       "modalities": ["text", "tables", "json"],
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {
-      "id": "the-praetor-27b",
+      "id": "inevitable/praetor-27b",
       "name": "The Praetor (27B)",
       "architecture": "Calibrated Readout Categorical Decider",
       "parameters": "27B",
       "precision": "Native FP8 Tensor Core",
-      "hardware_requirement": "Single GPU (48GB L40S / A100-40GB)",
+      "hardware_requirement": "Single NVIDIA L40S (48GB)",
       "modalities": ["text", "tables", "json"],
       "deployment_modes": ["In-VPC Dedicated Cluster", "Snowflake SPCS", "AWS Marketplace Private Offer"]
     },
     {
       "id": "inevitable/senatus-council",
-      "name": "Inevitable Senatus Council v1.0 (MoE)",
+      "name": "Inevitable Senatus Council 1.2 (MoE)",
       "architecture": "Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B)",
       "parameters": "89B",
       "precision": "Native FP8 Tensor Core",

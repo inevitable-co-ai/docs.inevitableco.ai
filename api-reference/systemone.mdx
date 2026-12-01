@@ -141,17 +141,17 @@ Standard language models are vulnerable to option ordering biases. To enforce de
   "questions": { ... }
 }
 ```
-* **`view`**: `"reversed"` (recommended for mission-critical risk and covenant decisions) or `"original"`. When set to `"reversed"`, the model evaluates the forward view and reverse permutation in parallel and computes bilateral marginalization.
+* **`view`**: `"reversed"` (default on The Augur for option-order invariance) or `"joint"` (fastest single-pass). When set to `"reversed"`, the model evaluates forward and reversed option orderings and averages the resulting distributions.
 
 ---
 
 ## Supported Model Identifiers
 
-* **`inevitable/senatus-council-v1-1`** (or `inevitable-senatus-council-v1-1`): Multimodal decision router combining Senatus Council v1.0 for text rows with a dedicated 27B vision worker for image rows (`94.40%` on Decision Bench).
-* **`inevitable/senatus-council`** (or `inevitable-senatus-council`): 89B Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B) with pairwise disagreement flagging ($\tau > 0.18$).
-* **`the-augur-31b`** (or `inevitable/augur-31b`; alias `inevitable/tribune-31b`): 31B Probabilistic forecasting and causal counterfactual ($do(X)$) decision engine (`prism-decision-31B-1.2`, FP8) with bilateral reversed-view marginalization.
-* **`the-censor-31b`** (or `inevitable/censor-31b`): 31B Compliance gating and loan covenant verification decision model (`inevitable-decision-31b-2.0`, FP8).
-* **`the-praetor-27b`** (or `inevitable/praetor-27b`): 27B Grounded categorical classification and structured routing magistrate (`prism-decider-27b-1.0`, BF16).
+* **`inevitable/senatus-omni`** *(alias `inevitable/senatus-council-v1-1`)*: Multimodal decision router combining Senatus Council for text rows with a dedicated 27B vision worker for image rows.
+* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B) with pairwise disagreement flagging ($\tau > 0.18$) and `mode: "consensus" | "causal"`.
+* **`inevitable/augur-31b`** *(aliases `the-augur-31b`, `inevitable/tribune-31b`)*: 31B Probabilistic forecasting and causal counterfactual ($do(X)$) decision engine (FP8 on L40S) with option-order invariance (`view: "reversed"`).
+* **`inevitable/censor-31b`** *(alias `the-censor-31b`)*: 31B Compliance gating, SQL/schema verification, and loan covenant decision model (FP8 on L40S).
+* **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)*: 27B Grounded categorical classification, diff audit, and tool routing magistrate (FP8 on L40S).
 
 ---
 
@@ -160,7 +160,7 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 The following example demonstrates scoring an entire decision scenario in one pass, evaluating a `noul` binary check, a `score` ordinal trajectory, and a `choice` workflow action simultaneously:
 
 ```bash
-curl -X POST "https://api.inevitableco.ai/v1/systemone" \
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
   -H "Authorization: Bearer $INEVITABLE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

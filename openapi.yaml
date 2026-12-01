@@ -23,7 +23,7 @@ info:
     url: https://inevitableco.ai/license
 
 servers:
-  - url: https://api.inevitableco.ai
+  - url: https://decisions-api.inevitableco.ai
     description: Production API Gateway (US East)
   - url: https://private-vpc.inevitableco.ai
     description: Private In-VPC Dedicated Cluster

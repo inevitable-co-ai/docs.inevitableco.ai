@@ -21,14 +21,13 @@ flowchart TD
 
 ---
 
-## Official Decision Bench Performance (`bench-v4`, 1,071 Cases)
+## Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
-Evaluated end-to-end through the official open `decision_bench` harness (`bench-v4`, 1,071 frozen enterprise cases, 0 errors, over HTTPS against live Modal H100 endpoints — including all 122 image rows sent as real base64 image payloads):
+Evaluated end-to-end through the open `decision_bench` harness (`bench-v4`, 1,071 frozen enterprise cases, 0 errors — including all 122 image rows sent as real base64 image payloads):
 
-* **Accuracy:** **94.40% (1,011 / 1,071 correct)** — Wilson 95% CI: `[92.86%, 95.62%]` (Rank **#5 / 62**).
-* **Calibration:** **0.0854 Brier** · **0.0365 ECE** · **0.1627 Log Loss** (Decision Bench native multi-class scoring).
-* **End-to-End p50 Latency:** **1,055.9 ms** over HTTPS (including network round-trip).
-* **Multimodal Coverage:** **122 / 122** image rows evaluated live with `images_sent > 0`; **949 / 949** text rows evaluated live by Senatus Council v1.0.
+* **Accuracy:** **94.40% (1,011 / 1,071 correct)**.
+* **Calibration:** **0.0854 Brier** · **0.0365 ECE** (Decision Bench native multi-class scoring).
+* **Multimodal Coverage:** **122 / 122** image rows evaluated live with `images_sent > 0`; **949 / 949** text rows evaluated live by Senatus Council.
 * **Output Tokens:** Exactly **0**.
 
 ---
@@ -37,10 +36,10 @@ Evaluated end-to-end through the official open `decision_bench` harness (`bench-
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable/senatus-council-v1-1` (`inevitable-senatus-council-v1-1`) |
-| **Architecture** | Live Modality Router: Senatus Council v1.0 (text) + 27B Visual Decision Worker (images) |
-| **Decision Bench (`bench-v4`)** | 94.40% (1,011 / 1,071) · Rank #5 / 62 · Brier 0.0854 · ECE 0.0365 |
-| **End-to-End p50 Latency** | 1,055.9 ms over HTTPS |
+| **Model ID** | `inevitable/senatus-omni` *(alias: `inevitable/senatus-council-v1-1`)* |
+| **Architecture** | Live Modality Router: Senatus Council (text) + 27B Visual Decision Worker (images) |
+| **Hardware** | 3× NVIDIA L40S (FP8) + 1× NVIDIA A100-80GB (BF16 Vision) |
+| **Decision Bench (`bench-v4`)** | 94.40% (1,011 / 1,071) · Brier 0.0854 · ECE 0.0365 |
 | **Input Modalities** | Text, structured JSON, and base64 images (`images` field) |
 | **Output Tokens** | Exactly 0 |
 | **Pricing** | $55.00 per 1,000,000 decisions ($0.0550 per 1k decisions) |

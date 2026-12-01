@@ -39,9 +39,9 @@ The Native App provides specialized System 1 decision engines. All engines opera
 
 | Model Component | SQL Function | Architecture & Parameters | Primary Financial Use Cases |
 | :--- | :--- | :--- | :--- |
-| **The Augur (31B)** | `core.judge_augur` | Dense 31B Forecaster & Causal Engine (`prism-decision-31B-1.2`, FP8) | Prediction market pricing, macro forecasting, Pearlian counterfactual interventions (`do(X)`), policy shocks. |
-| **The Censor (31B)** | `core.judge_censor` | Dense 31B Indenture Shield (`inevitable-decision-31b-2.0`, FP8) | Commercial debt covenant compliance, liquidity ratio thresholds, credit agreement incurrence tests. |
-| **The Praetor (27B)** | `core.judge_praetor` | Dense 27B Readout Decider (`prism-decider-27b-1.0`, BF16) | Transaction screening, autonomous agent step gating, grounded receipts. |
+| **The Augur (31B)** | `core.judge_augur` | Dense 31B Forecaster & Causal Engine (FP8) | Prediction market pricing, macro forecasting, Pearlian counterfactual interventions (`do(X)`), policy shocks. |
+| **The Censor (31B)** | `core.judge_censor` | Dense 31B Indenture Shield (FP8) | Commercial debt covenant compliance, liquidity ratio thresholds, credit agreement incurrence tests. |
+| **The Praetor (27B)** | `core.judge_praetor` | Dense 27B Readout Decider (FP8) | Transaction screening, autonomous agent step gating, grounded receipts. |
 | **Senatus Council v1.0** | `core.judge_senatus` | 89B Tripartite Consensus Ensemble (Praetor + Augur + Censor) | Regulatory credit committees with pairwise disagreement escalation ($\tau > 0.18$). |
 | **Senatus Council v1.1** | `core.judge_senatus_v1_1` | Multimodal Router (Senatus v1.0 + 27B Vision Worker) | Multimodal credit, document, and visual decision workflows. |
 

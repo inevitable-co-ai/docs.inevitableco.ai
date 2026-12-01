@@ -1,35 +1,71 @@
 ---
 title: "The Censor (31B)"
-description: "Ultra-high-throughput Indenture Shield and deterministic credit gating model"
+description: "High-throughput Indenture Shield and deterministic compliance gating model with zero output tokens"
 ---
 
 ## Overview
 
-**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, and institutional credit risk enforcement (`inevitable-decision-31b-2.0`, row-quantized to native FP8). It executes single-pass forward evaluations with zero generated output tokens.
+**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, schema verification, and institutional credit risk enforcement. It executes single-pass non-causal forward evaluations in native FP8 on a single NVIDIA L40S GPU with **exactly 0 output tokens**.
 
-## Benchmark Highlights
+---
 
-Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, Modal H100 FP8 over HTTPS):
+## Decision Bench Performance (`bench-v4`, 1,071 Cases)
 
-* **Accuracy:** **91.22% (977 / 1,071 correct)** — Wilson 95% CI: `[89.38%, 92.77%]` (Rank #36 / 61).
-* **Calibration:** **0.0361 ECE** · **0.1167 Brier** · **0.2172 Log Loss** (Decision Bench native multi-class scoring).
-* **Latency:** **1,282.4 ms** end-to-end p50 over HTTPS (**~923.9 ms** estimated server time), with **0 output tokens**.
-* **Execution Profile:** Text-only single-pass forward evaluation (image rows evaluated from text rendering).
+Evaluated via the `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, FP8 on single NVIDIA L40S):
+
+* **Accuracy:** **91.69% (982 / 1,071 correct)** — 18 tasks at 100% exact match.
+* **Domain Strengths:** **100.00%** on Data & Analytics (`126/126`), **98.51%** on Customer Support & Routing (`66/67`), **98.35%** on Finance & Corporate Treasury (`119/121`), **95.24%** on Legal Indentures (`120/126`).
+* **Calibration:** **0.0356 ECE** · **0.1163 Brier** (Decision Bench native multi-class scoring).
+* **Execution Profile:** Text-only single-pass forward evaluation with zero generated output tokens.
 * **Governance Standard:** Designed for OCC Bulletin 2011-12 and Federal Reserve SR 11-7 credit risk model governance workflows.
+
+---
 
 ## Technical Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `the-censor-31b` (or `inevitable-censor-31b`) |
+| **Model ID** | `inevitable/censor-31b` / `the-censor-31b` |
 | **Parameters** | 31 Billion Dense |
-| **Checkpoint** | `inevitable-decision-31b-2.0` |
-| **Architecture** | Non-causal covenant verification and gating head |
-| **Precision** | Native FP8 (NVIDIA H100) |
-| **Decision Bench (`bench-v4`)** | 91.22% (977 / 1,071) · ECE 0.0361 |
-| **End-to-End p50 Latency** | 1,282.4 ms (~923.9 ms server est.) |
+| **Architecture** | Non-causal covenant verification and compliance gating engine |
+| **Precision / Hardware** | Native FP8 · Single NVIDIA L40S (48 GB, ~31 GB VRAM) |
+| **Decision Bench (`bench-v4`)** | 91.69% (982 / 1,071) · ECE 0.0356 · Brier 0.1163 |
+| **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Governance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
+
+---
 
 ## Indenture Shield Logic
 
-The Censor evaluates negative covenants, liquidity ratios, and debt-service coverage constraints without autoregressive text loops. Logits are computed directly through calibrated linear projections, eliminating token decoding errors.
+The Censor evaluates negative covenants, liquidity ratios, SQL migrations, and debt-service coverage constraints without autoregressive text loops. Logits are computed directly through calibrated linear projections, eliminating token decoding drift.
+
+---
+
+## Example Usage
+
+```bash
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/censor-31b",
+    "state": {
+      "facility": "First Lien Senior Secured Revolver",
+      "drawn_amount": 142000000,
+      "max_facility_size": 150000000,
+      "ttm_ebitda": 38000000,
+      "max_first_lien_leverage": 3.75
+    },
+    "questions": {
+      "compliance_status": {
+        "type": "choice",
+        "instructions": "Determine credit agreement status under Section 7.01:",
+        "options": ["COMPLIANT", "WATCHLIST_WARNING", "DEFAULT_BREACH"]
+      },
+      "drawdown_approved": {
+        "type": "noul",
+        "instructions": "Can the borrower draw the remaining $8M without triggering a covenant breach?"
+      }
+    }
+  }'
+```

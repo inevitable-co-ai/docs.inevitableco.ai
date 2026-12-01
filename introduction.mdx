@@ -31,15 +31,15 @@ flowchart TD
 
 ## Canonical Model Lineup
 
-All figures below are generated end-to-end through the official open `decision_bench` harness on **Decision Bench (`bench-v4`, 1,071 frozen enterprise cases, 0 errors)** over HTTPS against live Modal H100 `/v1/systemone` endpoints (including network round-trip time):
+All figures below are generated end-to-end through the open `decision_bench` harness on **Decision Bench (`bench-v4`, 1,071 frozen enterprise cases, 0 errors)** with zero generated output tokens:
 
-| Model | Architecture | Role & Specialty | Parameters | End-to-End p50 Latency | Decision Bench (`bench-v4`) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **[Senatus Council v1.1](/models/senatus-v1-1)** | Multimodal Router (Senatus v1.0 + 27B Vision Worker) | Live text consensus + 122/122 multimodal image routing | 89B + 27B Vision | 1,055.9 ms | **94.40% (1,011 / 1,071)** · Rank #5 / 62 · Brier 0.0854 |
-| **[Senatus Council v1.0](/models/senatus-v1-0)** | Tripartite Consensus Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 89B Combined | 946.9 ms | **92.34% (989 / 1,071)** · Rank #29 / 62 · Brier 0.1057 |
-| **[The Augur (31B)](/models/augur-31b)** | Bidirectional Decision Model (`prism-decision-31B-1.2`) | Probabilistic Forecasting, Pearlian Counterfactuals ($do(X)$), Rates & Markets | 31B Dense (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · Rank #33 / 62 · ECE 0.0085 |
-| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider (`inevitable-decision-31b-2.0`) | Loan Covenants, Negative Covenants, Credit Gating | 31B Dense (FP8) | 1,282.4 ms (~923.9 ms server est.) | **91.22% (977 / 1,071)** · Rank #37 / 62 · ECE 0.0361 |
-| **[The Praetor (27B)](/models/praetor-27b)** | Categorical Decider (`prism-decider-27b-1.0`) | Grounded Fact Classification, Low Latency Single-Pass | 27B Dense (BF16) | 650.4 ms (~391.8 ms server est.) | **90.94% (974 / 1,071)** · Rank #39 / 62 · ECE 0.0277 |
+| Model | Architecture | Role & Specialty | Parameters / Hardware | Decision Bench (`bench-v4`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **[Senatus Omni 1.2](/models/senatus-v1-1)** | Multimodal Router (Senatus Council + 27B Vision Worker) | Live text consensus + multimodal image routing | 3× L40S FP8 + 1× A100-80GB | **94.40% (1,011 / 1,071)** · Brier 0.0854 |
+| **[Senatus Council 1.2](/models/senatus-v1-0)** | Tripartite Consensus Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 3× L40S FP8 (89B Combined) | **92.34% (989 / 1,071)** · Brier 0.1057 |
+| **[The Augur (31B)](/models/augur-31b)** | Bidirectional Forecasting & Causal Engine | Probabilistic Forecasting, Pearlian Counterfactuals ($do(X)$), Rates & Markets | 31B Dense · Single L40S (FP8) | **91.78% (983 / 1,071)** · ECE 0.0084 · Causal 98.70% |
+| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider | Loan Covenants, SQL/Schema Verification, Credit Gating | 31B Dense · Single L40S (FP8) | **91.69% (982 / 1,071)** · 100% Data · ECE 0.0356 |
+| **[The Praetor (27B)](/models/praetor-27b)** | Grounded Categorical Decider | Grounded Evidence Classification, Code Diff Audit, Tool Routing | 27B Dense · Single L40S (FP8) | **91.04% (975 / 1,071)** · ECE 0.0288 |
 
 ---
 

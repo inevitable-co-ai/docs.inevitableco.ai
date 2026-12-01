@@ -7,7 +7,7 @@ description: "How to run Pearlian do(X) interventions, counterfactual credit sim
 
 When evaluating institutional decisions—such as whether a corporate debt issuance will breach a debt-to-EBITDA covenant, how interest rate shocks ripple through debt-service coverage, or estimating counterfactual balance sheet adjustments—traditional autoregressive language models struggle with token ordering bias, non-deterministic outputs, and lack of mathematical calibration.
 
-**The Augur (31B)** (`prism-decision-31B-1.2`, FP8) evaluates causal mechanisms directly via **bilateral signed-logit slot projections**:
+**The Augur (31B)** evaluates causal mechanisms directly via **bilateral signed-logit slot projections**:
 * **Zero Output Tokens:** Evaluates structured counterfactual hypotheses in a single forward pass without generating ungrounded prose text.
 * **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates token position and option order biases.
 * **Open Benchmark Verification:** Official end-to-end Decision Bench (`bench-v4`, 1,071 frozen cases) harness results are reported on [The Augur (31B)](/models/augur-31b) (**91.69% accuracy**, **0.0085 ECE**).
@@ -121,7 +121,7 @@ Here is a full Python script demonstrating the end-to-end two-tier workflow:
 import json
 import requests
 
-API_URL = "https://api.inevitableco.ai/v1/systemone"
+API_URL = "https://decisions-api.inevitableco.ai/v1/systemone"
 API_KEY = "YOUR_API_KEY"
 
 # Step 1: Define structured state from indenture

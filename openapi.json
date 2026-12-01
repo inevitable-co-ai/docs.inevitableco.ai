@@ -16,7 +16,7 @@
   },
   "servers": [
     {
-      "url": "https://api.inevitableco.ai",
+      "url": "https://decisions-api.inevitableco.ai",
       "description": "Production API Gateway (US East)"
     },
     {

@@ -27,13 +27,12 @@ flowchart TD
 
 ## Benchmark Performance
 
-Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, parallel fan-out across live Modal H100 endpoints over HTTPS):
+Evaluated end-to-end via the open `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors):
 
-* **Accuracy:** **92.34% (989 / 1,071 correct)** — Wilson 95% CI: `[90.60%, 93.79%]` (Rank #28 / 61), outperforming all three individual constituent models.
-* **Calibration:** **0.1057 Brier** · **0.0340 ECE** · **0.1968 Log Loss** (Decision Bench native multi-class scoring).
-* **End-to-End Latency:** **946.9 ms** median over HTTPS (parallel evaluation across Praetor 27B, Augur 31B, and Censor 31B).
+* **Accuracy:** **92.34% (989 / 1,071 correct)** — outperforming all three individual constituent models.
+* **Calibration:** **0.1057 Brier** · **0.0340 ECE** (Decision Bench native multi-class scoring).
 * **Disagreement Rate:** Pairwise tension $\tau > 0.18$ fires on **171 / 1,071 rows (16.0%)**, median $\tau = 0.0333$.
-* **Hardware Profile:** Multi-GPU node or parallel serverless H100 endpoints.
+* **Hardware Profile:** 3× NVIDIA L40S (FP8) parallel serverless endpoints or In-VPC node.
 
 ---
 
@@ -41,12 +40,11 @@ Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,07
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) |
+| **Model ID** | `inevitable/senatus-council` (or `inevitable-senatus-council`) |
 | **Active Council Parameters** | 89B Synchronous Tripartite Ensemble |
 | **Architecture** | Parallel Forward-Pass Consensus Voting |
 | **Constituent Magistrates** | Praetor 27B, Augur 31B, Censor 31B |
 | **Decision Bench (`bench-v4`)** | 92.34% (989 / 1,071) · Brier 0.1057 · ECE 0.0340 |
-| **End-to-End p50 Latency** | 946.9 ms |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Tension Threshold** | $\tau > 0.18$ (fires on 16.0% of bench-v4 rows; median $\tau = 0.0333$) |
 | **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
@@ -79,7 +77,7 @@ Downstream enterprise orchestrators use this signal to route disputed or ambiguo
 ### cURL
 
 ```bash
-curl -X POST "https://api.inevitableco.ai/v1/systemone" \
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
   -H "Authorization: Bearer $INEVITABLE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
