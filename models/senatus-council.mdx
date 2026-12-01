@@ -13,17 +13,15 @@ Inevitable documents **Senatus Council v1.0 (Tripartite Consensus Ensemble)** ([
 
 ## Architecture Summary
 
-| Dimension | Senatus Council v1.0 |
-| :--- | :--- |
-| **Model ID** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) |
-| **Architecture** | Synchronous 3-Model Consensus Voting |
-| **Constituents** | Praetor 27B + Augur 31B + Censor 31B |
-| **Input Modalities** | Structured text, tables, indenture JSON |
-| **Core Differentiator** | Pairwise disagreement flagging ($\tau > 0.18$) |
-| **Hardware Footprint** | Multi-GPU node (NVIDIA L40S / A100 / H100) |
-| **Decision Bench (`bench-v4`)** | **92.34% (989 / 1,071)** · Brier 0.1057 · ECE 0.0340 · Rank #28 / 61 |
-| **End-to-End p50 Latency** | 946.9 ms over HTTPS (parallel tripartite fan-out) |
-| **Documentation Page** | **[View v1.0 Documentation →](/models/senatus-v1-0)** |
+| Dimension | Senatus Council v1.0 | Senatus Council v1.1 (Multimodal) |
+| :--- | :--- | :--- |
+| **Model ID** | `inevitable/senatus-council` | `inevitable/senatus-council-v1-1` |
+| **Architecture** | Synchronous 3-Model Consensus Voting | Live Modality Router (Senatus v1.0 for text + Apache-2.0 Amos 1 Large for images) |
+| **Constituents** | Praetor 27B + Augur 31B + Censor 31B | Senatus Council v1.0 + Self-Hosted `mukaddamzaid/amos-1-large` (Apache-2.0) |
+| **Input Modalities** | Structured text, tables, indenture JSON | Text, JSON, and base64 images (`images` field) |
+| **Decision Bench (`bench-v4`)** | **92.34% (989 / 1,071)** · Brier 0.1057 · Rank #29 / 62 | **94.40% (1,011 / 1,071)** · Brier 0.0854 · Rank #5 / 62 |
+| **End-to-End p50 Latency** | 946.9 ms over HTTPS | 1,055.9 ms over HTTPS |
+| **Documentation Page** | **[View v1.0 Documentation →](/models/senatus-v1-0)** | **[View v1.1 Documentation →](/models/senatus-v1-1)** |
 
 ---
 

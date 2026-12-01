@@ -1,0 +1,47 @@
+---
+title: "Inevitable Senatus Council v1.1 (Multimodal MoE)"
+description: "Multimodal decision router combining Senatus Council v1.0 tripartite consensus for text rows with a self-hosted Apache-2.0 Amos 1 Large vision worker for image rows"
+---
+
+## Overview
+
+**Inevitable Senatus Council v1.1** is our multimodal decision routing architecture over `/v1/systemone`. Every incoming request is routed live based on input modality:
+
+* **Text-Only Requests:** Routed live to **[Senatus Council v1.0](/models/senatus-v1-0)** (synchronous tripartite consensus averaging The Praetor 27B, The Augur 31B, and The Censor 31B on Modal H100s, with pairwise epistemic tension flagging $\tau > 0.18$).
+* **Multimodal Requests (`images` present):** Routed live with full base64 image payloads to a self-hosted **Apache-2.0 `mukaddamzaid/amos-1-large` (Qwen3.8-27B base)** vision worker on NVIDIA H100.
+
+```mermaid
+flowchart TD
+    Req["POST /v1/systemone"] --> Router["Modality Router (Senatus Council v1.1)"]
+    Router -->|"No images (text-only)"| V10["Senatus Council v1.0 (Praetor 27B + Augur 31B + Censor 31B)"]
+    Router -->|"Has images (multimodal)"| Vis["Self-Hosted Amos 1 Large Vision Worker (Apache-2.0, H100)"]
+    V10 --> Out["Calibrated Probabilities (0 Output Tokens)"]
+    Vis --> Out
+```
+
+---
+
+## Official Decision Bench Performance (`bench-v4`, 1,071 Cases)
+
+Evaluated end-to-end through the official open `decision_bench` harness (`bench-v4`, 1,071 frozen enterprise cases, 0 errors, over HTTPS against live Modal H100 endpoints — including all 122 image rows sent as real base64 image payloads):
+
+* **Accuracy:** **94.40% (1,011 / 1,071 correct)** — Wilson 95% CI: `[92.86%, 95.62%]` (Rank **#5 / 62**).
+* **Calibration:** **0.0854 Brier** · **0.0365 ECE** · **0.1627 Log Loss** (Decision Bench native multi-class scoring).
+* **End-to-End p50 Latency:** **1,055.9 ms** over HTTPS (including network round-trip).
+* **Multimodal Coverage:** **122 / 122** image rows evaluated live with `images_sent > 0`; **949 / 949** text rows evaluated live by Senatus Council v1.0.
+* **Output Tokens:** Exactly **0**.
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable/senatus-council-v1-1` (`inevitable-senatus-council-v1-1`) |
+| **Architecture** | Live Modality Router: Senatus Council v1.0 (text) + Self-Hosted Apache-2.0 `mukaddamzaid/amos-1-large` (images) |
+| **Decision Bench (`bench-v4`)** | 94.40% (1,011 / 1,071) · Rank #5 / 62 · Brier 0.0854 · ECE 0.0365 |
+| **End-to-End p50 Latency** | 1,055.9 ms over HTTPS |
+| **Input Modalities** | Text, structured JSON, and base64 images (`images` field) |
+| **Output Tokens** | Exactly 0 |
+| **Vision Worker License** | Apache-2.0 (`mukaddamzaid/amos-1-large`, Qwen3.8-27B base) |
+| **Pricing** | $55.00 per 1,000,000 decisions ($0.0550 per 1k decisions) |

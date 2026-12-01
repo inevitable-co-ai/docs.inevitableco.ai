@@ -36,10 +36,11 @@ All figures below are generated end-to-end through the official open `decision_b
 
 | Model | Architecture | Role & Specialty | Parameters | End-to-End p50 Latency | Decision Bench (`bench-v4`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[Senatus Council v1.0](/models/senatus-v1-0)** | Tripartite Consensus Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 89B Combined | 946.9 ms | **92.34% (989 / 1,071)** · Brier 0.1057 |
-| **[The Augur (31B)](/models/augur-31b)** | Bidirectional Decision Model (`prism-decision-31B-1.2`) | Probabilistic Forecasting, Rates, Prediction Markets | 31B Dense (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · ECE 0.0085 |
-| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider (`inevitable-decision-31b-2.0`) | Loan Covenants, Negative Covenants, Credit Gating | 31B Dense (FP8) | 1,282.4 ms (~923.9 ms server est.) | **91.22% (977 / 1,071)** · ECE 0.0361 |
-| **[The Praetor (27B)](/models/praetor-27b)** | Categorical Decider (`pplx-decider-v1.1-27b` + adapter) | Grounded Fact Classification, Low Latency Single-Pass | 27B Dense (BF16) | 650.4 ms (~391.8 ms server est.) | **90.94% (974 / 1,071)** · ECE 0.0277 |
+| **[Senatus Council v1.1](/models/senatus-v1-1)** | Multimodal Router (Senatus v1.0 + Apache-2.0 Amos 1 Large vision) | Live text consensus + 122/122 multimodal image routing | 89B + 27B Vision | 1,055.9 ms | **94.40% (1,011 / 1,071)** · Rank #5 / 62 · Brier 0.0854 |
+| **[Senatus Council v1.0](/models/senatus-v1-0)** | Tripartite Consensus Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 89B Combined | 946.9 ms | **92.34% (989 / 1,071)** · Rank #29 / 62 · Brier 0.1057 |
+| **[The Augur (31B)](/models/augur-31b)** | Bidirectional Decision Model (`prism-decision-31B-1.2`) | Probabilistic Forecasting, Rates, Prediction Markets | 31B Dense (FP8) | 724.2 ms (~365.9 ms server est.) | **91.69% (982 / 1,071)** · Rank #33 / 62 · ECE 0.0085 |
+| **[The Censor (31B)](/models/censor-31b)** | Indenture Shield Decider (`inevitable-decision-31b-2.0`) | Loan Covenants, Negative Covenants, Credit Gating | 31B Dense (FP8) | 1,282.4 ms (~923.9 ms server est.) | **91.22% (977 / 1,071)** · Rank #37 / 62 · ECE 0.0361 |
+| **[The Praetor (27B)](/models/praetor-27b)** | Categorical Decider (`pplx-decider-v1.1-27b` + adapter) | Grounded Fact Classification, Low Latency Single-Pass | 27B Dense (BF16) | 650.4 ms (~391.8 ms server est.) | **90.94% (974 / 1,071)** · Rank #39 / 62 · ECE 0.0277 |
 | **[The Tribune](/models/tribune-31b)** | Causal Workflow Mode (shares 31B backbone with The Augur) | Counterfactual Interventions ($do(X)$), Structured State Evaluation | 31B / 58B Pipeline | See The Augur (31B) | Shares Augur 31B backbone |
 
 ---
