@@ -7,20 +7,25 @@ description: "Chief Magistrate and high-precision grounded decider with calibrat
 
 **The Praetor (27B)** serves as the Chief Magistrate of the Inevitable model family. Built on a 27-billion parameter decider architecture and paired with a Stage-7 calibrated readout head, Praetor excels at complex categorical judgments, contract interpretations, and regulatory compliance checks.
 
-## Benchmark Status
+## Benchmark Highlights
 
-* **Decision Bench (`bench-v4`, 1,071 Frozen Cases):** Pending official end-to-end `/v1/systemone` harness evaluation.
-* **Execution Profile:** Single-pass forward evaluation with zero generated output tokens.
+Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,071 frozen cases, 0 errors, Modal H100 BF16 over HTTPS):
+
+* **Accuracy:** **90.94% (974 / 1,071 correct)** — Wilson 95% CI: `[89.07%, 92.52%]` (Rank #38 / 61).
+* **Calibration:** **0.0277 ECE** · **0.1179 Brier** · **0.2138 Log Loss** (Decision Bench native multi-class scoring).
+* **Latency:** **650.4 ms** end-to-end p50 over HTTPS (**~391.8 ms** estimated server time), with **0 output tokens**.
 * **SR 11-7 Audit Receipts:** Deterministic SHA-256 evidence receipts with linear factor weights.
 
 ## Technical Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable-praetor-27b` |
+| **Model ID** | `the-praetor-27b` (or `inevitable-praetor-27b`) |
 | **Parameters** | 27 Billion Dense |
-| **Base Lineage** | Decider foundation with Stage-7 calibrated readout head |
-| **Precision** | Native FP8 / BF16 |
+| **Base Lineage** | `pplx-decider-v1.1-27b` + merged `prism-decider-27b-1.0` LoRA & readout |
+| **Precision** | Native BF16 (NVIDIA H100) |
+| **Decision Bench (`bench-v4`)** | 90.94% (974 / 1,071) · ECE 0.0277 |
+| **End-to-End p50 Latency** | 650.4 ms (~391.8 ms server est.) |
 | **Cost** | $0.00 / token (In-VPC flat GPU allocation) |
 | **Audit Trail** | OCC SR 11-7 aligned structured decision receipts |
 

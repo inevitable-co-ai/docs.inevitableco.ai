@@ -49,7 +49,7 @@ Under Federal Reserve SR 11-7 and OCC Bulletin 2011-12 guidelines, enterprise ri
 
 $$\tau = \max_{i, j} \max_y | \hat{p}_i(y) - \hat{p}_j(y) |$$
 
-When $\tau > 0.18$ (firing on roughly 19% of DecisionBench rows in internal ensemble testing; thresholds should be tuned to institutional risk appetite), Council v1.0 attaches an elevated disagreement indicator:
+When $\tau > 0.18$ (firing on 171 / 1,071 rows, or 16.0%, on `bench-v4`; median $\tau = 0.0333$; thresholds should be tuned to institutional risk appetite), Council v1.0 attaches an elevated disagreement indicator:
 
 ```json
 {
@@ -72,7 +72,8 @@ This surfaces disputed cases to credit committees rather than silently executing
 | :--- | :--- |
 | **Model Slug** | `inevitable/senatus-council` (or `inevitable-senatus-council-v1-0`) |
 | **Primary Architecture** | Synchronous Tripartite Consensus Voting |
-| **Benchmark Status** | Pending official `/v1/systemone` Decision Bench harness run |
+| **Decision Bench (`bench-v4`)** | **92.34% (989 / 1,071)** · Brier 0.1057 · ECE 0.0340 · Rank #28 / 61 |
+| **End-to-End p50 Latency** | 946.9 ms over HTTPS |
 | **Constituents** | Praetor 27B + Augur 31B + Censor 31B |
 | **Modalities** | Text, structured financial tables, JSON indentures |
 | **Disagreement Handling** | Automated pairwise divergence flag ($\tau > 0.18$) |
