@@ -5,7 +5,7 @@ description: "Ultra-high-throughput Indenture Shield and deterministic credit ga
 
 ## Overview
 
-**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, and institutional credit risk enforcement (`inevitable-decision-31b-2.0`: Bison-1 base + Stage-8 LoRA merged, row-quantized to native FP8). It executes single-pass forward evaluations with zero generated output tokens.
+**The Censor (31B)** is engineered for high-throughput transaction gating, loan covenant monitoring, and institutional credit risk enforcement (`inevitable-decision-31b-2.0`, row-quantized to native FP8). It executes single-pass forward evaluations with zero generated output tokens.
 
 ## Benchmark Highlights
 
@@ -23,7 +23,7 @@ Evaluated end-to-end via the official `decision_bench` harness (`bench-v4`, 1,07
 | :--- | :--- |
 | **Model ID** | `the-censor-31b` (or `inevitable-censor-31b`) |
 | **Parameters** | 31 Billion Dense |
-| **Checkpoint** | `inevitable-decision-31b-2.0` (Bison-1 base + Stage-8 LoRA merged) |
+| **Checkpoint** | `inevitable-decision-31b-2.0` |
 | **Architecture** | Non-causal covenant verification and gating head |
 | **Precision** | Native FP8 (NVIDIA H100) |
 | **Decision Bench (`bench-v4`)** | 91.22% (977 / 1,071) · ECE 0.0361 |

@@ -16,8 +16,8 @@ Inevitable documents **Senatus Council v1.0 (Tripartite Consensus Ensemble)** ([
 | Dimension | Senatus Council v1.0 | Senatus Council v1.1 (Multimodal) |
 | :--- | :--- | :--- |
 | **Model ID** | `inevitable/senatus-council` | `inevitable/senatus-council-v1-1` |
-| **Architecture** | Synchronous 3-Model Consensus Voting | Live Modality Router (Senatus v1.0 for text + Apache-2.0 Amos 1 Large for images) |
-| **Constituents** | Praetor 27B + Augur 31B + Censor 31B | Senatus Council v1.0 + Self-Hosted `mukaddamzaid/amos-1-large` (Apache-2.0) |
+| **Architecture** | Synchronous 3-Model Consensus Voting | Live Modality Router (Senatus v1.0 for text + 27B Visual Worker for images) |
+| **Constituents** | Praetor 27B + Augur 31B + Censor 31B | Senatus Council v1.0 + 27B Visual Decision Worker |
 | **Input Modalities** | Structured text, tables, indenture JSON | Text, JSON, and base64 images (`images` field) |
 | **Decision Bench (`bench-v4`)** | **92.34% (989 / 1,071)** · Brier 0.1057 · Rank #29 / 62 | **94.40% (1,011 / 1,071)** · Brier 0.0854 · Rank #5 / 62 |
 | **End-to-End p50 Latency** | 946.9 ms over HTTPS | 1,055.9 ms over HTTPS |
