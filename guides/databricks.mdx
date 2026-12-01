@@ -1,0 +1,191 @@
+---
+title: "Databricks Marketplace & Lakehouse Guide"
+description: "Deploy the Inevitable Decision Engine inside your Databricks Lakehouse with zero data egress via Unity Catalog, Delta Sharing, and GPU Model Serving"
+---
+
+## Overview
+
+The **Inevitable Decision Engine** brings institutional-grade System 1 Decision Intelligence directly into your **Databricks Data Intelligence Platform** via **Unity Catalog**, **Delta Sharing**, and **Databricks GPU Model Serving**. Engineered for investment banks, private credit funds, and regulated financial institutions, Inevitable executes sub-80ms deterministic evaluations, Pearlian counterfactual interventions, and Federal Reserve SR 11-7 audit receipts directly over Delta tables with **zero external data egress**.
+
+* **Marketplace Provider:** Inevitable (Canonic Holdings, Inc.)
+* **Delta Share Name:** `inevitable_decision_models_share`
+* **Unity Catalog Namespace:** `inevitable_catalog.decisions`
+* **Execution Architecture:** Dedicated Databricks GPU Model Serving endpoints (`GPU_MEDIUM` 48GB / `GPU_LARGE` 80GB) or private In-VPC container endpoints connected via Unity Catalog HTTP Connections.
+* **Governance Standard:** Fully audited under **OCC Bulletin 2011-12** and **Federal Reserve SR 11-7** model risk management standards.
+
+```mermaid
+flowchart TD
+    subgraph CustomerLakehouse["Customer Databricks Lakehouse (Zero Data Egress)"]
+        DeltaTables["Delta Tables: Credit Portfolios, Indentures, 10-Ks, Market Feeds"] --> QueryLayer["Databricks SQL (ai_query / UC Functions) or PySpark pandas_udf"]
+        QueryLayer --> Serving["Databricks GPU Model Serving / Private In-VPC Endpoint"]
+        
+        subgraph GPUCluster["Dedicated GPU Serving Pool (NVIDIA L40S 48GB / A100-H100 80GB)"]
+            Serving --> M1["The Praetor 27B: <65ms Grounded Receipts"]
+            Serving --> M2["The Augur 31B: <75ms Macro Forecaster"]
+            Serving --> M3["The Censor 31B: <70ms Indenture Shield"]
+            Serving --> M4["The Tribune: 31B Direct / 58B Causal Pipeline"]
+            Serving --> M5["Senatus Council v1.0: 89B Tripartite Consensus MoE"]
+            Serving --> M6["Senatus Council v1.1: 85B Bundled Multimodal MoE (#6 Global 94.3%)"]
+        end
+        
+        GPUCluster --> Output["Structured Delta Output: Calibrated Posterior + SHA-256 SR 11-7 Receipts"]
+        Output --> DeltaTables
+    end
+```
+
+---
+
+## Included Decision Engines
+
+All six System 1 decision engines operate with **exactly 0 output tokens**, returning calibrated probability distributions and optional grounded evidence receipts directly into Delta tables:
+
+| Model Engine | Unity Catalog Function | Serving Endpoint | Architecture & Parameters | Latency Profile | GPU Serving Tier |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Senatus Council v1.1** | `inevitable_catalog.decisions.senatus_council` | `inevitable-senatus-v1-1` | 85B Bundled Multimodal MoE (27B Ingress + 31B Tribune + 27B Vision) | `103.7 ms` (p50) | `GPU_LARGE` (80GB H100/A100) |
+| **Senatus Council v1.0** | `inevitable_catalog.decisions.senatus_v1_0` | `inevitable-senatus-v1-0` | 89B Tripartite Consensus MoE (Praetor + Augur + Censor) | `218.4 ms` (parallel) | `GPU_LARGE` (Multi-GPU) |
+| **The Tribune (31B/58B)** | `inevitable_catalog.decisions.tribune_31b` | `inevitable-tribune` | Dual-Mode Causal Engine (31B Direct / 58B Two-Tier DAG Pipeline) | `47.8 ms` / `104.7 ms` | `GPU_MEDIUM` (31B) / `GPU_LARGE` (58B) |
+| **The Praetor (27B)** | `inevitable_catalog.decisions.praetor_27b` | `inevitable-praetor-27b` | Dense 27B Low-Latency Magistrate & Grounded Receipts | `<65 ms` (p50) | `GPU_MEDIUM` (48GB L40S) |
+| **The Augur (31B)** | `inevitable_catalog.decisions.augur_31b` | `inevitable-augur-31b` | Dense 31B Macroeconomic Forecaster & Rate Model | `<75 ms` (p50) | `GPU_MEDIUM` (48GB L40S) |
+| **The Censor (31B)** | `inevitable_catalog.decisions.censor_31b` | `inevitable-censor-31b` | Dense 31B Indenture Shield & Credit Covenant Gater | `<70 ms` (p50) | `GPU_MEDIUM` (48GB L40S) |
+
+---
+
+## Deployment & Integration Walkthrough
+
+### Step 1: Mount the Delta Share in Unity Catalog
+
+After subscribing via **Databricks Marketplace** (or accepting a private provider share), mount the catalog inside your workspace:
+
+```sql
+-- Mount the shared Inevitable Decision Engine catalog
+CREATE CATALOG IF NOT EXISTS inevitable
+  USING SHARE inevitable_decision_models_share;
+
+-- Inspect available schemas and functions
+SHOW SCHEMAS IN CATALOG inevitable;
+SHOW FUNCTIONS IN SCHEMA inevitable.decisions;
+```
+
+---
+
+### Step 2: Provision a Dedicated In-VPC GPU Model Serving Endpoint
+
+Deploy the licensed Inevitable OCI container image inside your Databricks workspace using **GPU Model Serving** (zero external network egress):
+
+```json
+{
+  "name": "inevitable-senatus-v1-1",
+  "config": {
+    "served_entities": [
+      {
+        "name": "senatus-v1-1-entity",
+        "entity_name": "inevitable_catalog.models.senatus_council_v1_1",
+        "entity_version": "1",
+        "workload_type": "GPU_LARGE",
+        "workload_size": "Small",
+        "scale_to_zero_enabled": false,
+        "environment_vars": {
+          "MODEL_NAME": "inevitable/senatus-council-v1-1",
+          "ATTENTION_MODE": "noncausal",
+          "READOUT_MODE": "slot_lm"
+        }
+      }
+    ]
+  }
+}
+```
+
+Apply via the Databricks CLI:
+
+```bash
+databricks serving-endpoints create --json @model_serving_endpoints.json
+```
+
+---
+
+### Step 3: Score Delta Tables Directly in Databricks SQL (`ai_query`)
+
+Invoke your in-VPC serving endpoint across millions of Delta rows using native Databricks SQL:
+
+```sql
+WITH credit_pipeline AS (
+  SELECT
+    facility_id,
+    borrower_name,
+    to_json(named_struct(
+      'view', 'reversed',
+      'state', named_struct(
+        'text', credit_memo,
+        'senior_debt', senior_debt_usd,
+        'ebitda', trailing_ebitda_usd,
+        'max_leverage', max_leverage_covenant
+      ),
+      'questions', named_struct(
+        'covenant_breach', named_struct(
+          'type', 'noul',
+          'instructions', 'Will a 100 bps rate shock breach the financial covenant?',
+          'reasons', true
+        ),
+        'credit_grade', named_struct(
+          'type', 'choice',
+          'instructions', 'Assign internal risk rating:',
+          'options', array('PASS', 'SPECIAL_MENTION', 'SUBSTANDARD'),
+          'reasons', true
+        )
+      )
+    )) AS request_payload
+  FROM prod_credit.silver.commercial_facilities
+)
+SELECT
+  facility_id,
+  borrower_name,
+  ai_query('inevitable-senatus-v1-1', request_payload) AS decision_receipt
+FROM credit_pipeline;
+```
+
+---
+
+### Step 4: High-Throughput Vectorized PySpark Batch Inference
+
+For Spark ETL pipelines and Delta Live Tables, use the vectorized `pandas_udf` client targeting your workspace serving endpoint (or private In-VPC container URL):
+
+```python
+import os
+from inevitable_databricks_udf import score_delta_table
+
+# Point directly to your private Databricks Model Serving or In-VPC container endpoint
+endpoint_url = f"https://{os.environ['DATABRICKS_HOST']}/serving-endpoints/inevitable-senatus-v1-1/invocations"
+token = dbutils.secrets.get(scope="inevitable-credentials", key="databricks-serving-token")
+
+df = spark.table("prod_credit.silver.commercial_facilities")
+
+scored_df = score_delta_table(
+    df=df,
+    state_col="credit_state_json",
+    questions_col="decision_rubric_json",
+    output_col="inevitable_decision",
+    model_id="inevitable/senatus-council-v1-1",
+    endpoint_url=endpoint_url,
+    api_key=token,
+)
+
+scored_df.write.mode("overwrite").saveAsTable("prod_credit.gold.scored_facilities")
+```
+
+---
+
+## Model Risk Governance & SR 11-7 Compliance
+
+1. **Zero Data Egress:** All model inference executes within your Databricks Lakehouse VPC and GPU Model Serving boundary. No consumer records ever leave your cloud tenancy.
+2. **Option-Order Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates prompt position bias for 100% mathematical repeatability under **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12**.
+3. **Deterministic Zero-Token Execution:** Hidden states project directly into calibrated categorical and continuous logits with zero autoregressive text generation.
+4. **Immutable Audit Lineage:** Every row returned includes a SHA-256 cryptographic audit hash and optional verbatim evidence receipts (`reasons.for` / `reasons.against`) written directly into Unity Catalog Delta tables for full lineage tracking.
+
+---
+
+## Technical Support & Provider Contacts
+
+* **Documentation Hub:** [https://docs.inevitableco.ai](https://docs.inevitableco.ai)
+* **Direct Marketplace Inquiries:** [david@inevitableco.ai](mailto:david@inevitableco.ai)
+* **Institutional Support SLA:** [support@inevitableco.ai](mailto:support@inevitableco.ai)
+* **Legal Entity:** Canonic Holdings, Inc. (San Mateo, CA)
