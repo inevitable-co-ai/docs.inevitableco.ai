@@ -9,7 +9,7 @@ The **Inevitable Decision Engine (v1.2.0)** is a multimodal **System 1 Decision 
 
 * **Marketplace Listing:** [Inevitable Decision Engine (System 1 Decision Intelligence)](https://app.snowflake.com/marketplace)
 * **Application Package:** `inevitable_app_pkg` (Release Channel: `DEFAULT`)
-* **Execution Architecture:** Snowpark Container Services (SPCS) running hardened non-root `v1.2.0` containers on dedicated NVIDIA GPU compute pools (`GPU_NV_S` / `GPU_NV_M` / `GPU_NV_L`).
+* **Execution Architecture:** Snowpark Container Services (SPCS) running hardened non-root `v1.2.1` containers on dedicated NVIDIA GPU compute pools (`GPU_L40S` 48GB, `GPU_NV_XL` H100 80GB, or multi-GPU `GPU_NV_M` 4x24GB).
 * **Governance Standard:** Aligned with **OCC Bulletin 2011-12** and **Federal Reserve SR 11-7** model risk management frameworks.
 * **Pricing & Billing:** Native Snowflake Marketplace Direct Settlement (metered compute on your SPCS pool plus SaaS subscription).
 
@@ -19,7 +19,7 @@ flowchart TD
         Warehouse["Snowflake Tables & Stages (Credit Memos, SQL Schemas, Charts, PDFs)"] --> SQLQuery["SQL Functions: core.judge_senatus · core.judge_augur · core.judge_censor · core.judge_praetor · core.decide_multimodal"]
         SQLQuery --> SPCS["Snowpark Container Services: Hardened v1.2.0 Service"]
 
-        subgraph SPCSCompute["Dedicated SPCS GPU Compute Pool (GPU_NV_S / GPU_NV_M / GPU_NV_L)"]
+        subgraph SPCSCompute["Dedicated SPCS GPU Compute Pool (GPU_NV_XL H100 / GPU_L40S / GPU_NV_M)"]
             SPCS --> M1["Senatus Council 1.2 (116B): Multimodal Consensus + 27B Causal Ingress"]
             SPCS --> M2["The Augur 31B & Augur Causal: Forecasting + What-If Stress Testing"]
             SPCS --> M3["The Censor 31B: Covenant & SQL Compliance Gating"]
@@ -124,18 +124,18 @@ GRANT CREATE COMPUTE POOL ON ACCOUNT TO APPLICATION inevitable_app;
 
 ### Step 3: Create the GPU Compute Pool
 
-Use `GPU_NV_S` (1x 48GB GPU) for standalone 27B/31B models, or `GPU_NV_M` / `GPU_NV_L` for **Senatus Council 1.2 (116B)** and high-throughput batch pipelines:
+Use **`GPU_NV_XL` (H100 80GB, Recommended Production Tier)** or **`GPU_L40S` (48GB)** for single-GPU FP8 execution (`~150-233 ms` on H100), or **`GPU_NV_M` (`4 x 24GB A10G = 96GB`)** with automatic multi-GPU sharding. Do not use `GPU_NV_S` (`24GB` single A10G), which has insufficient VRAM for 27B/31B models:
 
 ```sql
--- Tier I: Single GPU Pool - Praetor 27B, Censor 31B, Augur 31B
+-- Tier I (Recommended Production): NVIDIA H100 80GB or L40S 48GB Pool
 CREATE COMPUTE POOL IF NOT EXISTS inevitable_gpu_pool
   MIN_NODES = 1
   MAX_NODES = 2
-  INSTANCE_FAMILY = GPU_NV_S
+  INSTANCE_FAMILY = GPU_L40S_G1_8  -- or GPU_NV_XL for H100 80GB production speed
   AUTO_RESUME = TRUE
   AUTO_SUSPEND_SECS = 300;
 
--- Tier II: Multi-GPU / High-VRAM Pool - Senatus Council 1.2 (116B) & Augur Causal
+-- Tier II (Multi-GPU Fallback): 4x NVIDIA A10G (96GB Total VRAM, Auto-Sharded)
 CREATE COMPUTE POOL IF NOT EXISTS inevitable_council_pool
   MIN_NODES = 1
   MAX_NODES = 2
@@ -147,13 +147,13 @@ CREATE COMPUTE POOL IF NOT EXISTS inevitable_council_pool
 ### Step 4: Initialize the Decision Service
 
 ```sql
--- Start The Praetor 27B (26 GiB FP8 on GPU_NV_S)
+-- Start The Praetor 27B (26 GiB FP8 on L40S / H100)
 CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_praetor.yml');
 
--- Start The Censor 31B (GPU_NV_S)
+-- Start The Censor 31B (31 GiB FP8 on L40S / H100)
 CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_censor.yml');
 
--- Start Senatus Council 1.2 (116B Multimodal & Causal Council on GPU_NV_M)
+-- Start Senatus Council 1.2 (116B Multimodal & Causal Council on H100 / Multi-GPU Pool)
 CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_senatus.yml');
 ```
 
