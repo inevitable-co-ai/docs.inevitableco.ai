@@ -887,7 +887,7 @@
           },
           "name": {
             "type": "string",
-            "example": "Inevitable Senatus Council v1.0 (MoE)"
+            "example": "Inevitable Senatus Council 1.2 (MoE)"
           },
           "architecture": {
             "type": "string",

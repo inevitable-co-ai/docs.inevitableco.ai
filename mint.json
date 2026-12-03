@@ -52,8 +52,6 @@
       "group": "Model Architecture",
       "pages": [
         "models/senatus-council",
-        "models/senatus-v1-1",
-        "models/senatus-v1-0",
         "models/praetor-27b",
         "models/censor-31b",
         "models/augur-31b",
@@ -90,6 +88,46 @@
     {
       "source": "/guides/dual-council",
       "destination": "/guides/council-architecture",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-v1-0",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-v1-1",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-v1-2",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-omni",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-council-v1-0",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-council-v1-1",
+      "destination": "/models/senatus-council",
+      "permanent": true
+    },
+    {
+      "source": "/models/senatus-council-v1-2",
+      "destination": "/models/senatus-council",
       "permanent": true
     },
     {

@@ -1,40 +1,134 @@
 ---
-title: "Senatus Council: Overview"
-description: "Overview of Inevitable Senatus Council 1.2 (Multimodal Tripartite Consensus Ensemble)"
+title: "Senatus Council 1.2 (MoE)"
+description: "Multimodal Tripartite Equal Log-Pool Consensus Ensemble combining The Praetor 27B, The Augur 31B, and The Censor 31B with automated epistemic tension gating"
 ---
 
 ## Overview
 
-**Inevitable Senatus Council 1.2** represents our flagship multimodal council-level decision architecture. Rather than relying on a single monolithic decider with single-point failure modes, Senatus Council 1.2 combines **The Praetor 27B**, **The Augur 31B**, and **The Censor 31B** via equal-weight log-odds pooling (Log-Pool) across both text and native image inputs — delivering calibrated enterprise judgments with zero output tokens and automated pairwise disagreement tracking ($\tau > 0.18$).
+**Inevitable Senatus Council 1.2** is Inevitable's flagship multimodal council-level decision architecture. Rather than relying on a single monolithic model with single-point failure modes, Senatus Council 1.2 evaluates incoming decision requests across three independent, domain-specialized engines and combines them via equal-weight log-odds pooling (Log-Pool) across both text and native images — with **0 generated output tokens** and automated pairwise disagreement tracking ($\tau > 0.18$):
+
+* **The Praetor (27B):** Grounded categorical classification, engineering diff audit, and tool routing.
+* **The Augur (31B):** Probabilistic forecasting, macro/event distributions, and counterfactual reasoning.
+* **The Censor (31B):** Indenture shield gating loan covenants, SQL/schema verification, and balance-sheet limits.
+
+```mermaid
+flowchart TD
+    Input[Input Enterprise State: Text · Tables · JSON · Images] --> P1[The Praetor 27B]
+    Input --> P2[The Augur 31B]
+    Input --> P3[The Censor 31B]
+    P1 -->|Logits p_praetor| Agg[Equal Log-Pool Consensus Aggregator]
+    P2 -->|Logits p_augur| Agg
+    P3 -->|Logits p_censor| Agg
+    Agg -->|Consensus Distribution| Out[Calibrated Decision + Constituents]
+    Agg -->|Pairwise Divergence tau > 0.18| Tension[Automated Escalation: tension_flag = true]
+```
 
 ---
 
-## Architecture Summary
+## Verified Benchmark Performance
 
-| Dimension | Senatus Council 1.2 |
+| Benchmark Suite | Scope | Accuracy / Score | Calibration / Error Metrics |
+| :--- | :--- | :--- | :--- |
+| **Decision Bench (`bench-v4`)** | 1,071 frozen enterprise cases · 122 images · 0 errors | **94.68% (1,014 / 1,071)** | **0.0817 Brier** · **0.0240 ECE** · **0.1491 Log-Loss** · **122 / 122 (100.0%)** images |
+| **S1MB (`english-v1`)** | 137 benchmarks · 26,269 decisions · 0 errors | **91.13% Task Avg** · **87.63% Choice** | **0.0545 Noul Brier** · **0.0880 Score NMAE** |
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
 | :--- | :--- |
-| **Model ID** | `inevitable/senatus-council` |
-| **Architecture** | Synchronous 3-Model Multimodal Equal Log-Pool Consensus |
-| **Constituents** | The Praetor 27B + The Augur 31B + The Censor 31B (89B Combined, FP8) |
-| **Input Modalities** | Structured text, tables, JSON, and native base64/URL images (`images` field) |
-| **Decision Bench (`bench-v4`)** | **94.68% (1,014 / 1,071)** · **0.0817 Brier** · **0.0240 ECE** · **122/122 image rows** |
+| **Model ID** | `inevitable/senatus-council` *(alias: `inevitable-senatus-council`)* |
+| **Active Council Parameters** | 89B Synchronous Tripartite Multimodal Ensemble (FP8) |
+| **Architecture** | Equal-Weight Log-Pool Consensus (Praetor 27B + Augur 31B + Censor 31B) |
+| **Modalities** | Structured text, tables, JSON, and native images (`images` array) |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
-| **Epistemic Tension** | Automatic `tension_flag: true` when pairwise $\tau > 0.18$ |
+| **Epistemic Tension Threshold** | `max_tau > 0.18` triggers `tension_flag: true` |
+| **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
+| **Deployment Modes** | Hosted API Gateway · In-VPC Dedicated GPU · AWS Marketplace · Snowflake SPCS |
 
 ---
 
-## When to Use Senatus Council 1.2
+## Pairwise Epistemic Tension Gating ($\tau > 0.18$)
 
-* You operate under **OCC Bulletin 2011-12 / Federal Reserve SR 11-7** model governance workflows requiring multi-model consensus checks.
-* You want automated **disagreement alerts** (`tension_flag: true`) whenever constituent probability distributions diverge by more than $\tau = 0.18$.
-* You evaluate mixed **text, table, and image** evidence in a single unified endpoint with zero output tokens.
+Under Federal Reserve SR 11-7 and OCC guidance, model risk management requires surfacing cases where constituent models disagree. Senatus Council 1.2 computes pairwise total-variation divergence across all three engines on every call:
+
+$$\tau = \max_{i, j} \frac{1}{2} \sum_y \left| p_i(y) - p_j(y) \right|$$
+
+Whenever `max_tau > 0.18`, the API returns `"tension_flag": true` alongside all three individual `"constituents"` (`praetor`, `censor`, `augur`) so downstream orchestrators can escalate disputed cases to human credit or risk committees while automating high-consensus decisions.
 
 ---
 
-## Detailed Model Guide
+## Example Usage
 
-<CardGroup cols={1}>
-  <Card title="Senatus Council Architecture" icon="scale-balanced" href="/models/senatus-v1-0">
-    Explore the tripartite Equal Log-Pool consensus engine and pairwise disagreement escalation.
+### cURL (`POST /v1/systemone`)
+
+```bash
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/senatus-council",
+    "state": {
+      "borrower": "Acme Industrial Holdings",
+      "leverage_ratio": "4.2x Net Debt / EBITDA",
+      "covenant_ceiling": "4.5x",
+      "liquidity_cushion": "$18M cash against $15M minimum",
+      "macro_outlook": "Recessionary credit cycle, widening BBB spreads"
+    },
+    "questions": {
+      "underwriting_stance": {
+        "type": "choice",
+        "instructions": "Determine credit approval posture for credit expansion facility:",
+        "options": [
+          "APPROVE_STANDARD",
+          "APPROVE_WITH_COVENANT_STEP_DOWN",
+          "DECLINE_OR_ESCALATE"
+        ]
+      }
+    }
+  }'
+```
+
+### Response
+
+```json
+{
+  "model": "inevitable/senatus-council",
+  "mode": "consensus",
+  "pooling": "equal_log_pool",
+  "max_tau": 0.0842,
+  "tension_flag": false,
+  "answers": {
+    "underwriting_stance": {
+      "type": "choice",
+      "choice": "APPROVE_WITH_COVENANT_STEP_DOWN",
+      "confidence": 0.8421,
+      "probabilities": {
+        "APPROVE_STANDARD": 0.0412,
+        "APPROVE_WITH_COVENANT_STEP_DOWN": 0.8421,
+        "DECLINE_OR_ESCALATE": 0.1167
+      }
+    }
+  },
+  "constituents": {
+    "praetor": { "...": "..." },
+    "censor": { "...": "..." },
+    "augur": { "...": "..." }
+  },
+  "latency_ms": 214.2
+}
+```
+
+---
+
+## Related Architectures
+
+<CardGroup cols={2}>
+  <Card title="The Augur Causal (Two-Stage)" icon="diagram-project" href="/models/augur-causal">
+    Need automatic causal DAG extraction and Pearlian do(X) counterfactual scoring? Explore our 95.05% two-stage causal pipeline.
+  </Card>
+  <Card title="Council Architecture Guide" icon="scale-balanced" href="/guides/council-architecture">
+    Deep dive into Equal Log-Pool aggregation, epistemic tension calibration, and SR 11-7 committee routing.
   </Card>
 </CardGroup>

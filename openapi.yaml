@@ -666,7 +666,7 @@ components:
           example: "inevitable/senatus-council"
         name:
           type: string
-          example: "Inevitable Senatus Council v1.0 (MoE)"
+          example: "Inevitable Senatus Council 1.2 (MoE)"
         architecture:
           type: string
           example: "Tripartite Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B)"
