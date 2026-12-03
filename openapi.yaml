@@ -593,7 +593,7 @@ components:
           default: classification
         reference_rows:
           type: array
-          description: For `classification`: 4 to 2,000 labeled historical dict records used as an in-context tabular baseline.
+          description: "For classification: 4 to 2,000 labeled historical dict records used as an in-context tabular baseline."
           items:
             type: object
             additionalProperties: true
@@ -606,7 +606,7 @@ components:
           additionalProperties: true
         history:
           type: array
-          description: For `timeseries_quantile`: at least 3 historical numeric observations.
+          description: "For timeseries_quantile: at least 3 historical numeric observations."
           items:
             type: number
         horizon:
