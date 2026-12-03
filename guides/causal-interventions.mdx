@@ -7,53 +7,58 @@ description: "How to run Pearlian do(X) interventions, counterfactual credit sim
 
 When evaluating institutional decisions—such as whether a corporate debt issuance will breach a debt-to-EBITDA covenant, how interest rate shocks ripple through debt-service coverage, or estimating counterfactual balance sheet adjustments—traditional autoregressive language models struggle with token ordering bias, non-deterministic outputs, and lack of mathematical calibration.
 
-**The Augur (31B)** evaluates causal mechanisms directly via **bilateral signed-logit slot projections**:
-* **Zero Output Tokens:** Evaluates structured counterfactual hypotheses in a single forward pass without generating ungrounded prose text.
-* **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates token position and option order biases.
-* **Open Benchmark Verification:** Official end-to-end Decision Bench (`bench-v4`, 1,071 frozen cases) harness results are reported on [The Augur (31B)](/models/augur-31b) (**91.69% accuracy**, **0.0085 ECE**).
+**The Augur Causal (`inevitable/augur-causal`)** and standalone **The Augur 31B (`inevitable/augur-31b`)** evaluate causal mechanisms directly via **bilateral signed-logit slot projections**:
+* **Zero Output Tokens in the Decision Stage:** Evaluates structured counterfactual hypotheses in a single forward pass without generating ungrounded prose text.
+* **Automatic Two-Stage Causal DAG Ingress (`inevitable/augur-causal` or `mode: "causal"`):** Extracts `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` into `causal_ingress`, then scores `{causal_dag_state, source_state}` + any attached `images` through The Augur 31B.
+* **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`, default on `inevitable/augur-causal`) eliminates token position and option order biases.
+* **Open Benchmark Verification:** On Decision Bench (`bench-v4`, 1,071 frozen cases, 0 errors), **[The Augur Causal](/models/augur-causal)** achieves **95.05% accuracy (1,018 / 1,071, 0.0772 Brier, 122/122 images)** and standalone **[The Augur 31B](/models/augur-31b)** achieves **94.12% accuracy (1,008 / 1,071, 0.0066 ECE)**. On the 1,000-question Institutional Causal Benchmark, The Augur achieves **98.70% accuracy (0.0053 Brier)**.
 
 ---
 
-## Two-Tier Production Pipeline
+## Two-Stage Causal API Pipeline (`inevitable/augur-causal`)
 
-For real-world enterprise applications, Inevitable provides a two-tier architecture:
+For raw credit agreements, filings, operational logs, or multi-hop causal scenarios, call **`POST /v1/systemone`** with `"model": "inevitable/augur-causal"` (or set `"mode": "causal"`):
 
 ```
-[ Unstructured Credit Agreements / 10-K Filings / Indentures ]
+[ Unstructured Filings / Indentures / Structured JSON / Images ]
                                │
                                ▼
         ┌──────────────────────────────────────────────┐
-        │       Tier 1: Structured Ingress             │
-        │       (Semantic AST / Ingress Parser)        │
+        │       Stage 1: 27B Causal DAG Ingress        │
+        │  Extracts key_entities, rules_or_constraints │
+        │       causal_links, and key_signals          │
         └──────────────────────────────────────────────┘
                                │
-         Extracts variables: ebitda, existing_debt,
-         covenants, proposed do(X) interventions
+           Structured `causal_ingress` JSON +
+           original `source_state` + `images`
                                │
                                ▼
         ┌──────────────────────────────────────────────┐
-        │       Tier 2: Causal Decision Engine         │
-        │             (The Augur 31B)                  │
+        │       Stage 2: Causal Decision Engine        │
+        │     The Augur 31B (`view="reversed"`)        │
         └──────────────────────────────────────────────┘
                                │
             • 0 generated output tokens
-            • Native FP8 tensor execution
+            • Native FP8 multimodal tensor execution
             • Bilateral reversed-view marginalization
                                │
                                ▼
-      [ Calibrated Probabilities + OCC SR 11-7 Audit Receipts ]
+    [ Calibrated Probabilities + `causal_ingress` Audit Trace ]
 ```
 
-### Tier 1: Grounded State Extraction
-Ingests messy legal documents, indentures, and corporate financial tables into a clean JSON structure containing:
-* `state`: The factual baseline parameters of the system.
-* `interventions`: The counterfactual changes represented as $do(X = x)$.
+### Stage 1: Automatic Causal DAG & Variable Extraction (`causal_ingress`)
+When `"model": "inevitable/augur-causal"` or `"mode": "causal"` is requested, Stage 1 ingests either unstructured prose or structured JSON and produces a compact causal representation returned verbatim in `response["causal_ingress"]`:
+* `key_entities`: Primary actors, obligors, facilities, or system components.
+* `relevant_facts`: Extracted baseline metrics, balances, dates, and state snapshots.
+* `rules_or_constraints`: Governing covenants, policy rules, thresholds, and exception baskets.
+* `causal_links`: Explicit causal pathways linking proposed `do(X)` interventions to downstream outcomes.
+* `key_signals`: Decision-critical risk flags and trigger indicators.
 
 > [!NOTE]
-> **Dual Execution Paths:** If your architecture already extracts or stores structured parameters (in Snowflake tables, PostgreSQL, or an enterprise feature store), Tier 1 is bypassed entirely and **Tier 2 (The Augur 31B)** runs directly over the structured state with zero text parsing overhead.
+> **Dual Execution Paths:** If your architecture already extracts or stores structured parameters (in Snowflake tables, PostgreSQL, or an enterprise feature store) and you want minimum single-pass latency, call **`model: "inevitable/augur-31b"`** with **`view: "reversed"`** (or **`view: "joint"`**) to bypass Stage 1 and run Stage 2 directly over your JSON state.
 
-### Tier 2: Bidirectional Causal Decision
-Ingests the JSON state and executes the forward pass on **The Augur 31B**, returning calibrated posterior probabilities.
+### Stage 2: Bilateral Causal Decision (`The Augur 31B`)
+Evaluates `{causal_dag_state, source_state}` alongside any attached `images` in a single forward pass (or dual forward/reversed views under `view="reversed"`), returning calibrated posterior probabilities across `choice`, `noul`, and `score` questions.
 
 ---
 
@@ -177,9 +182,9 @@ questions = {
 }
 
 payload = {
-    "model": "inevitable/augur-31b",
+    "model": "inevitable/augur-causal",
+    "mode": "causal",
     "view": "reversed",
-    "reasons": True,
     "state": credit_agreement_state,
     "questions": questions
 }
@@ -189,21 +194,51 @@ headers = {
     "Content-Type": "application/json"
 }
 
-resp = requests.post(API_URL, headers=headers, json=payload)
+resp = requests.post(API_URL, headers=headers, json=payload, timeout=120)
 result = resp.json()
 
-# Inspect outputs
+# Inspect calibrated outputs + extracted causal DAG ingress
 answers = result["answers"]
-print(f"--- Decision Summary (Latency: {result['latency_ms']}ms | Tokens: 0) ---")
+print(f"--- Decision Summary (Pipeline: {result['pipeline']} | Latency: {result['latency_ms']}ms) ---")
 print(f"1. Covenant Breach: P(Yes) = {answers['covenant_breach']['noul']:.2%}")
-print(f"2. Rating Level:    {answers['rating_migration']['choice']} (Score: {answers['rating_migration']['score']:.2f})")
+print(f"2. Rating Score:    {answers['rating_migration']['score']:.2f} (Conf: {answers['rating_migration']['confidence']:.2%})")
 print(f"3. Mandated Action: {answers['mandated_creditor_action']['choice']} (Conf: {answers['mandated_creditor_action']['confidence']:.2%})")
 
-# Print OCC SR 11-7 receipts
-if "reasons" in result:
-    print("\n--- OCC SR 11-7 Grounded Receipts ---")
-    for fact in result["reasons"].get("for", []):
-        print(f"  [+] {fact}")
-    for fact in result["reasons"].get("against", []):
-        print(f"  [-] {fact}")
+# Inspect Stage-1 Causal DAG extraction for SR 11-7 auditability
+if "causal_ingress" in result:
+    print("\n--- Extracted Causal Ingress (Stage 1) ---")
+    print(json.dumps(result["causal_ingress"], indent=2))
 ```
+
+---
+
+## Multimodal Causal Interventions (`images`)
+
+Both `inevitable/augur-causal` and standalone `inevitable/augur-31b` evaluate native visual evidence (financial tables, compliance charts, balance sheet scans, UI screenshots) alongside `do(X)` counterfactual hypotheses. Attach base64 data URIs in the `images` array:
+
+```python
+payload = {
+    "model": "inevitable/augur-causal",
+    "view": "reversed",
+    "state": {
+        "document_ref": "<image:1>",
+        "interventions": {"benchmark_rate_shock_bps": 150}
+    },
+    "images": ["data:image/png;base64,<BASE64_IMAGE_BYTES>"],
+    "questions": {
+        "dscr_breach": {
+            "type": "noul",
+            "instructions": "Based on the attached debt schedule and do(benchmark_rate_shock = +150bps), does DSCR fall below 1.25x?"
+        }
+    }
+}
+```
+
+---
+
+## Sequential State Tracking & Time-Series Shocks
+
+`inevitable/augur-causal` excels at **discrete state-machine tracking, rolling regime classification, and exogenous shock evaluation** (**100.0%** on multi-entity state evolution, **98.5%** on Pearlian backdoor confounding, **98.0%** on Bayesian diagnostic updating):
+
+* **Recommended Pattern for Time-Series Decisions:** Pass a rolling window of timestamped observations (or precomputed summary statistics such as rolling means, deltas, drawdown, and volatility) inside `state` alongside any policy rules or exogenous `do(X)` shocks, then ask calibrated regime/breach/action questions (`noul`, `choice`, or ordinal `score`).
+* **Where Pure Numeric Forecasters Complement Augur:** For high-frequency raw numerical curve extrapolation without textual rules or exogenous interventions, pair a dedicated numeric time-series forecaster upstream and pass its quantile forecasts into `state` for `inevitable/augur-causal` to execute the final policy-constrained risk decision.

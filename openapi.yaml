@@ -1,19 +1,20 @@
 openapi: 3.1.0
 info:
   title: Inevitable System 1 Decision API
-  version: 1.0.0
+  version: 1.2.0
   description: |
-    Ultra-low-latency deterministic and calibrated decision heads engineered for
-    sub-100ms financial, risk, and prediction market classification.
+    Ultra-low-latency deterministic, multimodal, and Pearlian causal decision engines engineered for
+    regulated financial, risk, compliance, and forecasting classification.
 
     ### Architectural Highlights
-    * **Non-Causal Single-Pass Dense Classification:** No autoregressive token generation overhead.
+    * **Non-Causal Single-Pass Dense Classification:** Zero autoregressive output tokens in the decision stage.
+    * **Two-Stage Pearlian Causal Pipeline (`inevitable/augur-causal` / `mode: "causal"`):** Automatic 27B causal DAG & variable extraction (`causal_ingress`) paired with The Augur 31B bilateral reversed-view marginalization (`view: "reversed"`).
+    * **Native Multimodal Vision (`images`):** Evaluate base64 images alongside structured JSON and text across all v1.2 engines.
     * **Three Input Question Types:** Bounded binary propositions (`noul`), discrete multi-choice classification (`choice`), and ordinal rubric rating (`score`).
     * **Dual-Sided Explainability Attribution:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.
-    * **Calibrated Probabilities:** High-precision Bayesian posterior distributions calibrated on real-world events.
-    * **Dual Council Consensus:** Synchronous Mixture-of-Experts blending The Augur forecasting with The Censor risk gating.
+    * **Tripartite Council Consensus (`inevitable/senatus-council`):** Synchronous Equal Log-Pool consensus blending The Praetor 27B, The Augur 31B, and The Censor 31B with pairwise disagreement flagging (`max_tau`, `tension_flag`).
     * **Zero Data Egress:** Fully containerized for In-VPC deployment (Dedicated GPU, Snowflake SPCS, AWS Marketplace).
-    * **Deterministic Audit Hash:** Cryptographically verifiable linear weight trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.
+    * **Deterministic Audit Hash:** Cryptographically verifiable trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.
   contact:
     name: Inevitable Engineering
     url: https://inevitableco.ai
@@ -77,7 +78,7 @@ paths:
                 summary: Ordinal Rubric Score Evaluation
                 value:
                   state: "Portfolio concentration in commercial real estate increased from 18% to 27%. Loan-to-value ratio is 74% with debt service coverage ratio at 1.18x."
-                  model: "inevitable-censor-31b"
+                  model: "inevitable/censor-31b"
                   questions:
                     cre_risk_rating:
                       type: score
@@ -88,6 +89,32 @@ paths:
                         - "Moderate Risk"
                         - "Low Risk"
                         - "Negligible Risk"
+              causal_counterfactual_intervention:
+                summary: Two-Stage Pearlian Causal Intervention (inevitable/augur-causal)
+                value:
+                  model: "inevitable/augur-causal"
+                  mode: "causal"
+                  view: "reversed"
+                  state:
+                    borrower: "Vertex Industrial Holdings"
+                    annual_ebitda: 85000000
+                    total_debt: 320000000
+                    cash: 25000000
+                    max_net_leverage_covenant: 3.75
+                    interventions:
+                      proposed_term_loan_b: 100000000
+                      interest_rate_shock_bps: 175
+                  questions:
+                    covenant_breach:
+                      type: noul
+                      instructions: "Under do(proposed_term_loan_b = +$100M, rate_shock = +175bps), does pro forma net leverage breach the 3.75x covenant ceiling?"
+                    mandated_action:
+                      type: choice
+                      instructions: "Required administrative agent action under Section 6.01"
+                      options:
+                        - "reject_new_debt"
+                        - "require_junior_lien_cure"
+                        - "approve_unconditional"
       responses:
         '200':
           description: Successful decision response with calibrated probabilities, optional reasons, and audit receipt
@@ -166,6 +193,39 @@ paths:
                       hash: "sha256:2f97a5b172a2db77dae360bfa4429944a9557ec66a70e7e17743ce81b0a5015e"
                       standard: "OCC SR 11-7 / Federal Reserve SR 11-7"
                       receipt: "Deterministic linear weight trace verified against SR 11-7 regulatory standard."
+                causal_intervention_response:
+                  summary: Two-Stage Causal Pipeline Response (with causal_ingress)
+                  value:
+                    model: "inevitable/augur-causal"
+                    mode: "causal"
+                    pipeline: "two-stage:causal-ingress-27b->augur-31b-reversed"
+                    view: "reversed"
+                    answers:
+                      covenant_breach:
+                        type: "noul"
+                        noul: 0.9841
+                      mandated_action:
+                        type: "choice"
+                        choice: "require_junior_lien_cure"
+                        confidence: 0.9144
+                        probabilities:
+                          reject_new_debt: 0.0812
+                          require_junior_lien_cure: 0.9144
+                          approve_unconditional: 0.0044
+                    causal_ingress:
+                      key_entities:
+                        - "Vertex Industrial Holdings"
+                        - "Section 6.01"
+                      relevant_facts:
+                        - "Annual EBITDA: $85M; Existing debt: $320M; Cash: $25M"
+                        - "Pro forma net leverage after +$100M Term Loan B: 4.65x"
+                      rules_or_constraints:
+                        - "Max net leverage covenant ceiling: 3.75x"
+                      causal_links:
+                        - "do(proposed_term_loan_b = +$100M) -> net leverage rises from 3.47x to 4.65x -> covenant breach"
+                      key_signals:
+                        - "pro_forma_net_leverage_breach"
+                    latency_ms: 1482.4
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -285,9 +345,15 @@ components:
         - state
       properties:
         state:
-          type: string
-          description: Full context, scenario text, transaction ledger, or document snapshot to evaluate.
-          maxLength: 100000
+          oneOf:
+            - type: string
+              maxLength: 100000
+            - type: object
+              additionalProperties: true
+          description: |
+            Full observation context as either raw unstructured text (filings, indentures, logs)
+            or a structured JSON state object containing baseline variables and optional
+            Pearlian counterfactual `interventions` (`do(X)`).
           example: "Borrower debt-to-equity ratio reached 3.42x at Q3 close. Covenant ceiling is 3.50x. EBITDA dropped 14% year-over-year. Unrestricted cash is $4.2M."
         question:
           type: string
@@ -309,15 +375,47 @@ components:
           maxProperties: 20
           additionalProperties:
             $ref: '#/components/schemas/QuestionSpec'
+        images:
+          type: array
+          description: |
+            Optional array of multimodal image inputs as base64 data URIs (`data:image/png;base64,...`)
+            or image URL objects (`{"image_url": {"url": "data:image/png;base64,..."}}`).
+            Reference attachments in `state` with `<image:1>`, `<image:2>`, etc.
+          items:
+            oneOf:
+              - type: string
+              - type: object
+                additionalProperties: true
         model:
           type: string
-          description: Model or council identifier to execute.
+          description: Canonical model or pipeline identifier to execute (hyphenated legacy aliases also accepted).
           enum:
+            - "inevitable/senatus-council"
+            - "inevitable/augur-causal"
+            - "inevitable/augur-31b"
+            - "inevitable/censor-31b"
+            - "inevitable/praetor-27b"
             - "inevitable-senatus-council"
-            - "inevitable-praetor-27b"
-            - "inevitable-censor-31b"
+            - "inevitable-augur-causal"
             - "inevitable-augur-31b"
-          example: "inevitable-senatus-council"
+            - "inevitable-censor-31b"
+            - "inevitable-praetor-27b"
+          example: "inevitable/senatus-council"
+        mode:
+          type: string
+          enum: [default, causal, consensus]
+          description: |
+            Execution mode override. Setting `"mode": "causal"` routes the request through
+            the two-stage causal DAG extraction and bilateral reversed-view pipeline (`inevitable/augur-causal`).
+          example: "causal"
+        view:
+          type: string
+          enum: [reversed, joint]
+          description: |
+            Option-ordering marginalization mode for The Augur and causal pipelines.
+            `"reversed"` (default on `inevitable/augur-causal`) averages forward and reversed option orderings
+            for option-order invariance; `"joint"` (default on standalone `inevitable/augur-31b`) executes a single pass.
+          example: "reversed"
         reasons:
           type: boolean
           default: false
@@ -326,7 +424,7 @@ components:
         domain:
           type: string
           enum: [markets, verification, finance, legal, general]
-          description: Optional domain hint used for optimal Dual Council routing and weighting.
+          description: Optional domain hint used for optimal Council routing and weighting.
           example: "finance"
 
     QuestionSpec:
@@ -389,18 +487,83 @@ components:
         model:
           type: string
           description: The active model ID or ensemble head that produced the judgment.
-          example: "inevitable-senatus-council"
+          example: "inevitable/senatus-council"
+        mode:
+          type: string
+          enum: [causal, consensus]
+          description: Present when executed via the two-stage causal pipeline (`"causal"`) or tripartite council (`"consensus"`).
+          example: "causal"
+        pipeline:
+          type: string
+          description: Present on two-stage causal responses identifying the executed pipeline stages.
+          example: "two-stage:causal-ingress-27b->augur-31b-reversed"
+        view:
+          type: string
+          enum: [reversed, joint]
+          description: Executed option-ordering view mode (`"reversed"` or `"joint"`).
+          example: "reversed"
+        pooling:
+          type: string
+          description: Present on council consensus responses (`"equal_log_pool"`).
+          example: "equal_log_pool"
+        max_tau:
+          type: number
+          format: float
+          description: Present on council consensus responses. Maximum pairwise constituent disagreement score.
+          example: 0.0412
+        tension_flag:
+          type: boolean
+          description: Present on council consensus responses. True when `max_tau > 0.18`, flagging escalation for committee review.
+          example: false
         answers:
           type: object
           description: Judgments for each submitted question key.
           additionalProperties:
             $ref: '#/components/schemas/QuestionAnswer'
+        causal_ingress:
+          $ref: '#/components/schemas/CausalIngressState'
+        constituents:
+          type: object
+          description: Present on council consensus responses containing per-constituent answers (`praetor`, `censor`, `augur`).
+          additionalProperties:
+            type: object
         latency_ms:
           type: number
           description: End-to-end inference execution latency in milliseconds.
           example: 107.2
         audit:
           $ref: '#/components/schemas/AuditMetadata'
+
+    CausalIngressState:
+      type: object
+      description: Structured causal DAG and variable extraction produced by Stage 1 of `inevitable/augur-causal`.
+      properties:
+        key_entities:
+          type: array
+          items:
+            type: string
+          description: Primary entities, obligors, or actors extracted from the state.
+        relevant_facts:
+          type: array
+          items:
+            type: string
+          description: Baseline quantitative metrics and factual state anchors.
+        rules_or_constraints:
+          type: array
+          items:
+            type: string
+          description: Governing covenants, thresholds, and policy constraints.
+        causal_links:
+          type: array
+          items:
+            type: string
+          description: Extracted causal relationships mapping `do(X)` interventions to outcomes.
+        key_signals:
+          type: array
+          items:
+            type: string
+          description: High-salience trigger signals for Stage-2 scoring.
+      additionalProperties: true
 
     QuestionAnswer:
       type: object

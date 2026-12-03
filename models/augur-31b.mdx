@@ -8,8 +8,8 @@ description: "Probabilistic forecaster and Pearlian causal decision engine with 
 **The Augur (31B)** is Inevitable's 31B dense non-causal probabilistic forecasting and causal decision engine. It combines calibrated event probability pricing with Pearlian counterfactual intervention evaluation (`do(X)`), credit indenture stress testing, and Bayesian likelihood updates — all in a single forward pass with **exactly 0 output tokens**.
 
 * **Causal & Interventional Reasoning:** Evaluates counterfactual shocks (`do(new_debt = +$120M)`, `do(rate_hike_bps = +150)`), backdoor adjustments, covenant breach likelihoods, and Bayesian posterior updates directly over structured state.
-* **Option-Order Invariance:** Supports `view: "reversed"` (default) to average forward and reversed option orderings and eliminate prompt position bias, or `view: "joint"` for fastest single-pass evaluation.
-* **Dual Workflow Compatibility:** Runs directly on pre-extracted structured state/tables (standalone 31B) or downstream of a document extraction stage for raw credit agreements and filings.
+* **Option-Order Invariance:** Supports `view: "reversed"` to average forward and reversed option orderings and eliminate prompt position bias (default on [`inevitable/augur-causal`](/models/augur-causal)), or `view: "joint"` (default on standalone `inevitable/augur-31b`) for fastest single-pass evaluation.
+* **Dual Workflow Compatibility:** Runs directly on pre-extracted structured state/tables (standalone 31B) or as Stage 2 of the automatic two-stage [`inevitable/augur-causal`](/models/augur-causal) pipeline (**95.05%** on `bench-v4`) for raw credit agreements and filings.
 * **Model IDs:** `inevitable/augur-31b` / `the-augur-31b` *(backwards-compatible alias: `inevitable/tribune-31b`)*.
 
 ---

@@ -16,8 +16,8 @@ Use this endpoint during application startup or within dynamic routing orchestra
 
 | Model ID | Name | Architecture | Parameters / Hardware | Decision Bench (`bench-v4`) | Primary Specialty |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`inevitable/augur-causal`** | The Augur Causal | Two-Stage Multimodal Causal Pipeline (27B DAG Ingress + Augur 31B `view="reversed"`) | 27B + 31B (58B) · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0772 · 122/122 images | Raw-document causal DAG extraction (`causal_ingress`) & Pearlian `do(X)` interventions |
 | **`inevitable/senatus-council`** | Senatus Council 1.2 | Multimodal Tripartite Equal Log-Pool Ensemble | 89B Combined · FP8 | **94.68% (1,014 / 1,071)** · Brier 0.0817 · 122/122 images | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
-| **`inevitable/augur-causal`** | The Augur Causal | Pearlian Causal (`do(X)`) Pipeline (27B DAG Ingress + Augur 31B) | 27B + 31B · FP8 | **98.70%** Causal Benchmark · Brier 0.0053 | Raw-document causal DAG extraction & counterfactual interventions |
 | **`inevitable/augur-31b`** *(alias `the-augur-31b`)* | The Augur 31B | Multimodal Forecasting & Causal Decision Engine | 31B Dense · FP8 | **94.12% (1,008 / 1,071)** · ECE 0.0066 · Brier 0.0833 | Macro forecasting, counterfactuals ($do(X)$), event distributions |
 | **`inevitable/censor-31b`** *(alias `the-censor-31b`)* | The Censor 31B | Multimodal Indenture Shield Decider | 31B Dense · FP8 | **93.46% (1,001 / 1,071)** · Brier 0.0950 · 100% Data | Loan covenants, SQL/schema gating, balance sheet limits |
 | **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)* | The Praetor 27B | Multimodal Grounded Categorical Decider | 27B Dense · FP8 | **93.00% (996 / 1,071)** · Brier 0.0988 · ECE 0.0292 | Structured classification, code diff audit, tool routing |
@@ -39,6 +39,16 @@ curl -X GET "https://decisions-api.inevitableco.ai/v1/models" \
 {
   "object": "list",
   "data": [
+    {
+      "id": "inevitable/augur-causal",
+      "name": "The Augur Causal (Two-Stage)",
+      "architecture": "Two-Stage Causal DAG Ingress (27B) + The Augur 31B (Bilateral Reversed-View)",
+      "parameters": "58B (27B + 31B)",
+      "precision": "Native FP8 Tensor Core",
+      "default_view": "reversed",
+      "modalities": ["text", "tables", "json", "images", "counterfactual_interventions"],
+      "deployment_modes": ["Hosted API Gateway", "In-VPC Dedicated Cluster", "Snowflake SPCS"]
+    },
     {
       "id": "inevitable/augur-31b",
       "name": "The Augur (31B)",

@@ -56,7 +56,8 @@
         "models/senatus-v1-0",
         "models/praetor-27b",
         "models/censor-31b",
-        "models/augur-31b"
+        "models/augur-31b",
+        "models/augur-causal"
       ]
     },
     {

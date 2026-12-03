@@ -129,6 +129,71 @@ Each reason object contains:
 
 ---
 
+## Causal Pipeline (`inevitable/augur-causal` & `mode: "causal"`)
+
+To run Inevitable's two-stage Pearlian causal decision pipeline over raw unstructured text, hybrid JSON + prose, or structured `do(X)` counterfactual interventions, pass either `"model": "inevitable/augur-causal"` or `"mode": "causal"`:
+
+```json
+{
+  "model": "inevitable/augur-causal",
+  "mode": "causal",
+  "view": "reversed",
+  "state": {
+    "borrower": "Vertex Industrial Holdings",
+    "ebitda": 85000000,
+    "existing_debt": 320000000,
+    "max_leverage_covenant": 3.75,
+    "interventions": {
+      "new_term_loan_b": 100000000,
+      "rate_hike_bps": 175
+    }
+  },
+  "questions": {
+    "covenant_breach": {
+      "type": "noul",
+      "instructions": "Under do(new_term_loan_b = +$100M, rate_hike = +175bps), will leverage breach the 3.75x covenant?"
+    }
+  }
+}
+```
+
+### Causal Execution Parameters
+* **`model: "inevitable/augur-causal"`** *(aliases: `augur-causal`, `inevitable-augur-causal`)*: Invokes Stage 1 (27B Causal DAG & Variable Ingress) followed by Stage 2 (The Augur 31B) over `{causal_dag_state, source_state}`.
+* **`mode: "causal"`**: Forces two-stage causal DAG extraction and reversed-view scoring regardless of the default route.
+* **`state`** *(string or JSON object)*: Accepts either raw unstructured documents (credit agreements, filings, operational logs) or a structured JSON object containing baseline variables and `interventions` (`do(X)`).
+* **`view`**: Defaults to `"reversed"` on `inevitable/augur-causal` (averages forward and reversed option orderings for option-order invariance) and `"joint"` on standalone `inevitable/augur-31b` (single-pass fastest; pass `"view": "reversed"` to enable bilateral marginalization on standalone Augur).
+
+### Causal Response Fields
+In addition to calibrated `answers` and `latency_ms`, causal responses return:
+* **`mode`**: `"causal"`
+* **`pipeline`**: Pipeline trace identifier (`"two-stage:causal-ingress-27b->augur-31b-reversed"`)
+* **`view`**: Executed view mode (`"reversed"` or `"joint"`)
+* **`causal_ingress`**: Structured causal state extracted by Stage 1 containing `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` for downstream auditing.
+
+---
+
+## Multimodal Image Input (`images`)
+
+All v1.2 models — including `inevitable/augur-causal`, `inevitable/senatus-council`, `inevitable/augur-31b`, `inevitable/censor-31b`, and `inevitable/praetor-27b` — support native multimodal text + image evaluation via the `images` array.
+
+Pass an array of base64 data URIs (`"data:image/png;base64,..."`) or image URL objects (`{"image_url": {"url": "data:image/jpeg;base64,..."}}`). You may optionally reference specific attachments inside `state` with `<image:1>`, `<image:2>`, etc.
+
+```json
+{
+  "model": "inevitable/augur-causal",
+  "state": "<image:1>\nQuarterly covenant compliance certificate attached. Evaluate breach risk under do(rate_hike_bps = +100).",
+  "images": ["data:image/png;base64,iVBORw0KGgoAAA..."],
+  "questions": {
+    "covenant_breach": {
+      "type": "noul",
+      "instructions": "Does the attached balance sheet breach the 4.00x leverage limit after a +100 bps shock?"
+    }
+  }
+}
+```
+
+---
+
 ## Option-Order Marginalization (`view`)
 
 Standard language models are vulnerable to option ordering biases. To enforce deterministic option invariance under **OCC SR 11-7**, specify `"view": "reversed"`:
@@ -141,14 +206,14 @@ Standard language models are vulnerable to option ordering biases. To enforce de
   "questions": { ... }
 }
 ```
-* **`view`**: `"reversed"` (default on The Augur for option-order invariance) or `"joint"` (fastest single-pass). When set to `"reversed"`, the model evaluates forward and reversed option orderings and averages the resulting distributions.
+* **`view`**: `"reversed"` (default on `inevitable/augur-causal`; opt-in on `inevitable/augur-31b` and `inevitable/senatus-council`) evaluates both forward and reversed option orderings and averages the resulting distributions; `"joint"` executes a single forward pass for lowest latency.
 
 ---
 
 ## Supported Model Identifiers
 
-* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Multimodal Tripartite Equal Log-Pool Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B, FP8) with native text + image evidence and pairwise disagreement flagging ($\tau > 0.18$).
-* **`inevitable/augur-causal`**: Dedicated Pearlian causal intervention ($do(X)$) pipeline pairing 27B causal DAG ingress with The Augur 31B bilateral reversed-view marginalization.
+* **`inevitable/augur-causal`** *(aliases `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)*: Two-Stage Multimodal Pearlian Causal Pipeline (27B Causal DAG Ingress + The Augur 31B bilateral reversed-view marginalization; **95.05%** Decision Bench `bench-v4`, **122/122** images).
+* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Multimodal Tripartite Equal Log-Pool Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B, FP8) with native text + image evidence and pairwise disagreement flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
 * **`inevitable/augur-31b`** *(aliases `the-augur-31b`, `inevitable/tribune-31b`)*: 31B Multimodal probabilistic forecasting and causal decision engine (FP8) with optional option-order invariance (`view: "reversed"`).
 * **`inevitable/censor-31b`** *(alias `the-censor-31b`)*: 31B Multimodal compliance gating, SQL/schema verification, and loan covenant decision model (FP8).
 * **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)*: 27B Multimodal grounded categorical classification, diff audit, and tool routing magistrate (FP8).

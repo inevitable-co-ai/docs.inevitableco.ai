@@ -1,0 +1,153 @@
+---
+title: "The Augur Causal (Two-Stage)"
+description: "Two-stage Pearlian causal DAG ingress and option-order-invariant counterfactual decision pipeline"
+---
+
+## Overview
+
+**The Augur Causal** (`inevitable/augur-causal`) is Inevitable's dedicated two-stage causal and counterfactual decision pipeline. It pairs a **27B Causal DAG & Variable Ingress stage** with **The Augur 31B** running bilateral reversed-view marginalization (`view="reversed"`), allowing you to submit raw unstructured documents, structured JSON states, `do(X)` interventions, and native multimodal images in a single API call.
+
+* **Automatic Causal DAG Extraction (`causal_ingress`):** Stage 1 parses raw filings, indentures, operational logs, or complex multi-variable states into a structured causal object (`key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, `key_signals`) returned alongside your decision for full auditability.
+* **Bilateral Reversed-View Marginalization (`view="reversed"`):** Stage 2 evaluates the extracted causal state together with the original `source_state` (and any attached `images`) across forward and reversed option orderings with **0 generated output tokens**, eliminating prompt position bias.
+* **Native Multimodal Support:** Accepts base64 data URIs in `images` alongside text and JSON state (`122 / 122 = 100.0%` on multimodal image rows in `bench-v4`).
+* **Model IDs & Routing:** Pass `"model": "inevitable/augur-causal"` (aliases: `augur-causal`, `inevitable-augur-causal`) or set `"mode": "causal"` on `/v1/systemone`.
+
+---
+
+## Verified Benchmark Performance
+
+| Benchmark Suite | Scope | Accuracy / Score | Calibration / Error Metrics |
+| :--- | :--- | :--- | :--- |
+| **Decision Bench (`bench-v4`)** | 1,071 frozen enterprise cases · 122 images · 0 errors | **95.05% (1,018 / 1,071)** | **0.0772 Brier** · **122 / 122 (100.0%)** multimodal images |
+| **Institutional Causal Benchmark** | 1,000 holdout causal questions · 0 errors | **98.70% (987 / 1,000)** | **0.0053 Brier** · 100.0% multi-state · 98.5% backdoor · 98.0% Bayesian |
+| **S1MB (`english-v1`)** | 137 benchmarks · 26,269 decisions · 0 errors | **90.89% Task Avg** · **87.44% Choice** | **0.0602 Noul Brier** · **0.0876 Score NMAE** |
+
+### Decision Bench (`bench-v4`) Domain Breakdown
+
+| Category | Cases | Accuracy |
+| :--- | :---: | :---: |
+| **Data & Analytics** | 126 | **100.00%** |
+| **Design (Multimodal UI)** | 30 | **100.00%** |
+| **Safety & Moderation** | 60 | **100.00%** |
+| **Customer Support** | 67 | **98.51%** |
+| **Commerce** | 90 | **97.78%** |
+| **Corporate Finance** | 121 | **97.52%** |
+| **Legal & Contracts** | 126 | **95.24%** |
+| **Engineering** | 150 | **94.00%** |
+| **Agents & Tooling** | 154 | **92.21%** |
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable/augur-causal` *(aliases: `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)* |
+| **Architecture** | Two-Stage Causal Pipeline: 27B Causal Ingress + The Augur 31B Decision Head |
+| **Combined Parameters** | 58B (27B Ingress + 31B Non-Causal Decision Engine) |
+| **Precision** | Native FP8 Tensor Core |
+| **Default View Mode** | `"reversed"` (bilateral forward + reversed option-order marginalization; `"joint"` optional) |
+| **Modalities** | Raw text, structured JSON (`state` + `interventions`), and native images (`images`) |
+| **Decision Stage Output Tokens** | 0 (tokenless forward pass in Stage 2) |
+| **Auditability** | Returns structured `causal_ingress` JSON alongside calibrated `answers` |
+
+---
+
+## When to Use `inevitable/augur-causal` vs. `inevitable/augur-31b`
+
+| Criterion | `inevitable/augur-causal` (Two-Stage) | `inevitable/augur-31b` (Single-Stage) |
+| :--- | :--- | :--- |
+| **Input Format** | Raw unstructured filings, indentures, transcripts, multi-hop rules, or hybrid JSON + prose | Pre-structured JSON / feature-store state tables |
+| **Causal DAG Extraction** | Automatic (`causal_ingress` returned in response) | Bypassed (caller supplies structured variables) |
+| **Default `view`** | `"reversed"` (option-order invariant) | `"joint"` (fastest 1-pass; `"reversed"` opt-in) |
+| **Decision Bench (`bench-v4`)** | **95.05% (1,018 / 1,071)** · 0.0772 Brier | **94.12% (1,008 / 1,071)** · 0.0833 Brier |
+| **Best For** | Maximum accuracy on messy documents, multi-step causal chains, and counterfactual `do(X)` audits | Ultra-low-latency scoring over already-structured records |
+
+---
+
+## API Usage & Response Schema
+
+### Request (`POST /v1/systemone`)
+
+```bash
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/augur-causal",
+    "view": "reversed",
+    "state": {
+      "borrower": "Vertex Industrial Holdings",
+      "annual_ebitda": 85000000,
+      "total_debt": 320000000,
+      "cash": 25000000,
+      "max_net_leverage_covenant": 3.75,
+      "interventions": {
+        "proposed_term_loan_b": 100000000,
+        "interest_rate_shock_bps": 175
+      },
+      "indenture_clause": "Section 6.01 prohibits incremental debt if pro forma net leverage exceeds 3.75x unless secured by a junior lien equity cure."
+    },
+    "questions": {
+      "covenant_breach": {
+        "type": "noul",
+        "instructions": "Under do(proposed_term_loan_b = +$100M, rate_shock = +175bps), does pro forma net leverage breach the 3.75x covenant ceiling?"
+      },
+      "mandated_action": {
+        "type": "choice",
+        "instructions": "What action is required by the administrative agent under Section 6.01?",
+        "options": [
+          "reject_new_debt",
+          "require_junior_lien_cure",
+          "approve_unconditional"
+        ]
+      }
+    }
+  }'
+```
+
+### Response
+
+```json
+{
+  "model": "inevitable/augur-causal",
+  "mode": "causal",
+  "pipeline": "two-stage:causal-ingress-27b->augur-31b-reversed",
+  "view": "reversed",
+  "answers": {
+    "covenant_breach": {
+      "type": "noul",
+      "noul": 0.9841
+    },
+    "mandated_action": {
+      "type": "choice",
+      "choice": "require_junior_lien_cure",
+      "probabilities": {
+        "reject_new_debt": 0.0812,
+        "require_junior_lien_cure": 0.9144,
+        "approve_unconditional": 0.0044
+      },
+      "confidence": 0.9144
+    }
+  },
+  "causal_ingress": {
+    "key_entities": ["Vertex Industrial Holdings", "Administrative Agent", "Section 6.01"],
+    "relevant_facts": [
+      "Annual EBITDA: $85M; Existing debt: $320M; Cash: $25M",
+      "Pro forma net debt after +$100M Term Loan B: $395M (4.65x net leverage)"
+    ],
+    "rules_or_constraints": [
+      "Max net leverage covenant: 3.75x",
+      "Section 6.01 exception permits incremental debt only with junior lien equity cure"
+    ],
+    "causal_links": [
+      "do(proposed_term_loan_b = +$100M) -> net leverage increases from 3.47x to 4.65x -> breaches 3.75x ceiling",
+      "do(interest_rate_shock_bps = +175) -> increases debt service burden"
+    ],
+    "key_signals": ["pro_forma_net_leverage_breach", "section_6_01_junior_lien_cure_available"]
+  },
+  "latency_ms": 1482.4
+}
+```
+
+For full Pearlian `do(X)` counterfactual syntax, multimodal causal workflows, and sequential state-tracking guidance, see the [Causal & Counterfactual Interventions Guide](/guides/causal-interventions).
