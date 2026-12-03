@@ -30,10 +30,11 @@ flowchart TD
 
 | Metric | Senatus Council Causal (`inevitable/senatus-causal`) |
 | :--- | :--- |
-| **Overall Accuracy** | **95.05% (1,018 / 1,071)** · Wilson 95% `[93.6%, 96.2%]` · **0 errors** |
-| **Multimodal Vision** | **122 / 122 (100.0%)** on image rows (`30 / 30` Design) |
-| **Calibration** | **0.0797 Brier** · **0.1470 Log-Loss** · **0.0260 ECE** · **8 high-confidence errors** |
-| **Domain Highlights** | **100.0%** Data (`126/126`) · **100.0%** Design (`30/30`) · **100.0%** Safety (`60/60`) · **97.52%** Finance · **97.01%** Support · **95.56%** Commerce · **94.44%** Legal · **94.16%** AI Agents · **94.00%** Engineering |
+| **Decision Bench (`bench-v4`)** | **95.05% (1,018 / 1,071)** · Wilson 95% `[93.6%, 96.2%]` · **0 errors** |
+| **Multimodal Vision (`bench-v4`)** | **122 / 122 (100.0%)** on image rows (`30 / 30` Design) |
+| **Calibration (`bench-v4`)** | **0.0797 Brier** · **0.1470 Log-Loss** · **0.0260 ECE** · **8 high-confidence errors** |
+| **S1MB (`english-v1`, 137 benchmarks)** | **91.03% Task Avg** · **88.09% Choice** · **0.0584 Noul Brier** · **0.0914 Score NMAE** · **0 / 26,269 errors** |
+| **Domain Highlights (`bench-v4`)** | **100.0%** Data (`126/126`) · **100.0%** Design (`30/30`) · **100.0%** Safety (`60/60`) · **97.52%** Finance · **97.01%** Support · **95.56%** Commerce · **94.44%** Legal · **94.16%** AI Agents · **94.00%** Engineering |
 
 ---
 
