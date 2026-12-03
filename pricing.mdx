@@ -1,0 +1,42 @@
+---
+title: "Pricing & Rate Limits"
+description: "Transparent per-token serverless API pricing ($0.00 output tokens) and dedicated In-VPC deployment tiers"
+---
+
+## Serverless API Pricing (`https://decisions-api.inevitableco.ai`)
+
+All Inevitable System 1 decision endpoints (`POST /v1/systemone` and `POST /v1/decisions`) meter **input tokens only** with **`$0.00` output token charges** — even on two-stage causal pipelines (`causal_ingress`) and consensus ensembles (`constituents`, `max_tau`).
+
+| Model ID | Name & Architecture | Input (`/ 1M` tokens) | Output (`/ 1M` tokens) | Est. Cost per `1,000` Decisions* | Default RPM / TPM |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`inevitable/praetor-27b`** | **The Praetor 27B** · Grounded single-pass FP8 | **`$0.12`** | **`$0.00`** | `~$0.11` | `1,500` RPM · `3.0M` TPM |
+| **`inevitable/censor-31b`** | **The Censor 31B** · Compliance & schema shield FP8 | **`$0.14`** | **`$0.00`** | `~$0.13` | `1,200` RPM · `2.5M` TPM |
+| **`inevitable/augur-31b`** | **The Augur 31B** · Calibrated forecaster (`0.66%` ECE) | **`$0.16`** | **`$0.00`** | `~$0.15` | `1,200` RPM · `2.5M` TPM |
+| **`inevitable/senatus-council`** | **Senatus Council 1.2** · 89B Equal Log-Pool + `max_tau` | **`$0.45`** | **`$0.00`** | `~$0.41` | `600` RPM · `1.5M` TPM |
+| **`inevitable/augur-causal`** | **The Augur Causal** *(Flagship)* · 58B Dual-Path Causal `do(X)` | **`$0.55`** | **`$0.00`** | `~$0.51` | `600` RPM · `1.5M` TPM |
+| **`inevitable/senatus-causal`** | **Senatus Council Causal** · 116B Causal Council + Auto-Tabular | **`$0.95`** | **`$0.00`** | `~$0.87` | `600` RPM · `1.5M` TPM |
+
+*\*Estimated at ~920 input tokens per decision (the exact empirical average across DecisionBench `bench-v4`'s 1,071 multimodal enterprise cases).*
+
+---
+
+## Metering Details
+
+* **Zero Output Token Billing (`$0.00`):** Stage-2 decision heads execute in a deterministic non-generative forward pass (`output_tokens: 0`). For two-stage causal pipelines (`inevitable/augur-causal` and `inevitable/senatus-causal`), Stage-1 causal DAG extraction (`causal_ingress`) is included in the flat input rate above with no separate completion charge.
+* **Multimodal Images (`images`):** Attached base64 or URL images are tokenized by the native vision encoder (~256–768 input tokens per image depending on resolution) and billed at the model's standard input token rate.
+* **Bilateral Option-Order Marginalization (`view="reversed"`):** Included in the published input rate on `inevitable/augur-causal` and `inevitable/senatus-causal`. On single-stage `inevitable/augur-31b`, `view="reversed"` evaluates both forward and reversed option orderings and bills the total input tokens processed across the request views.
+* **2-Lane Automatic Tabular & Time-Series Priors (`tabular_prior` / `reference_rows`):** Up to `10,000` labeled historical rows or numeric time-series observations per request are included at no extra surcharge; raw `reference_rows` are stripped prior to Stage-2 LLM prefill so you are only billed on the compact extracted prior + query state tokens.
+
+---
+
+## Dedicated & Zero-Egress In-VPC Tiers
+
+For regulated financial institutions (OCC Bulletin 2011-12 / Federal Reserve SR 11-7), healthcare systems, and high-volume workloads (`>100M` tokens/month), Inevitable offers flat-rate dedicated compute with **zero external data egress**:
+
+| Deployment Target | Packaging | Billing Model | Best For |
+| :--- | :--- | :--- | :--- |
+| **Dedicated Cloud Pod (US / EU)** | Single-tenant NVIDIA H200 / B200 FP8 cluster | Monthly reserved GPU commitment (volume discounts `30%–55%` vs. serverless) | High-throughput APIs requiring guaranteed `<500 ms` p50 SLA with zero cold starts |
+| **AWS Marketplace (ECS / EKS / SageMaker)** | Signed non-root OCI FP8 container (`UID 65532`) | Hourly AWS Marketplace software fee + customer's own `g6e` / `p5` instances | Zero-egress VPC deployment inside customer AWS accounts |
+| **Snowflake Snowpark Container Services (SPCS)** | Native Snowflake App (`core.judge_*` SQL UDFs) | Snowflake Marketplace subscription + customer compute pool credits | In-warehouse SQL decisioning directly over governed tables |
+
+To request an evaluation API key, higher rate limits, or a dedicated In-VPC cluster, contact **enterprise@inevitableco.ai** or visit [inevitableco.ai/#contact](https://inevitableco.ai/#contact).
