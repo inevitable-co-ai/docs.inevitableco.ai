@@ -1,0 +1,133 @@
+---
+title: "Senatus Council Causal (Two-Stage MoE)"
+description: "116B two-stage multimodal causal consensus ensemble combining 27B Causal DAG Ingress with Tripartite Equal Log-Pool Consensus and epistemic tension flagging"
+---
+
+## Overview
+
+**Inevitable Senatus Council Causal** (`inevitable/senatus-causal`) combines Inevitable's two strongest institutional guarantees in a single endpoint: **automatic Pearlian causal DAG & variable extraction (`causal_ingress`)** followed by **Tripartite Equal Log-Pool Consensus** across **The Praetor 27B**, **The Censor 31B**, and **The Augur 31B (`view="reversed"`)** with automated pairwise disagreement tracking ($\tau > 0.18$).
+
+* **Stage 1 — Automatic Causal DAG & Variable Ingress (27B):** Extracts structured `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` into `causal_ingress` from unstructured filings, indentures, transcripts, or hybrid JSON + text.
+* **Stage 2 — Tripartite Equal Log-Pool Consensus (89B, 0 Decision Output Tokens):** Evaluates `{causal_dag_state, source_state}` plus any attached native `images` across all three engines in FP8 and pools their log-probabilities equally (`pooling: "equal_log_pool"`), returning calibrated consensus probabilities alongside per-constituent breakdowns (`constituents`) and automated epistemic tension escalation (`max_tau`, `tension_flag` at $\tau > 0.18$).
+* **Fewer High-Confidence Errors:** On Decision Bench (`bench-v4`), Senatus Council Causal matches The Augur Causal at **95.05% (1,018 / 1,071, 0 errors, 122/122 images)** while cutting high-confidence errors by **38%** (`8` vs. `13`) and lifting AI Agents accuracy to **94.16%** (`145 / 154`) and Product Management to **88.33%**.
+
+```mermaid
+flowchart TD
+    Input[Input State: Filings · Indentures · JSON · do(X) · Images] --> S1[Stage 1: 27B Causal DAG Ingress]
+    S1 -->|causal_ingress + source_state + images| P1[The Praetor 27B]
+    S1 -->|causal_ingress + source_state + images| P2[The Censor 31B]
+    S1 -->|causal_ingress + source_state + images| P3[The Augur 31B · view=reversed]
+    P1 --> Agg[Equal Log-Pool Consensus Aggregator]
+    P2 --> Agg
+    P3 --> Agg
+    Agg --> Out[Calibrated Consensus + causal_ingress + constituents]
+    Agg -->|Pairwise Divergence tau > 0.18| Tension[Automated Escalation: tension_flag = true]
+```
+
+---
+
+## Verified Benchmark Performance (`bench-v4`, 1,071 Cases)
+
+| Metric | Senatus Council Causal (`inevitable/senatus-causal`) |
+| :--- | :--- |
+| **Overall Accuracy** | **95.05% (1,018 / 1,071)** · Wilson 95% `[93.6%, 96.2%]` · **0 errors** |
+| **Multimodal Vision** | **122 / 122 (100.0%)** on image rows (`30 / 30` Design) |
+| **Calibration** | **0.0797 Brier** · **0.1470 Log-Loss** · **0.0260 ECE** · **8 high-confidence errors** |
+| **Domain Highlights** | **100.0%** Data (`126/126`) · **100.0%** Design (`30/30`) · **100.0%** Safety (`60/60`) · **97.52%** Finance · **97.01%** Support · **95.56%** Commerce · **94.44%** Legal · **94.16%** AI Agents · **94.00%** Engineering |
+
+---
+
+## Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Model ID** | `inevitable/senatus-causal` *(aliases: `senatus-causal`, `inevitable-senatus-causal`, `inevitable/senatus-council-causal`)* |
+| **Combined Parameters** | 116B (27B Causal Ingress + 27B Praetor + 31B Censor + 31B Augur) |
+| **Precision** | Native FP8 Tensor Core |
+| **Default View Mode** | `"reversed"` on The Augur stage (`"joint"` optional) |
+| **Pooling Method** | Equal-weight log-odds pooling (`"equal_log_pool"`) |
+| **Epistemic Tension Threshold** | `max_tau > 0.18` triggers `tension_flag: true` |
+| **Modalities** | Raw text, structured JSON (`state` + `interventions`), and native images (`images`) |
+| **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |
+
+---
+
+## API Usage & Response Schema
+
+### Request (`POST /v1/systemone`)
+
+```bash
+curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "inevitable/senatus-causal",
+    "view": "reversed",
+    "state": {
+      "borrower": "Vertex Industrial Holdings",
+      "annual_ebitda": 85000000,
+      "total_debt": 320000000,
+      "cash": 25000000,
+      "max_net_leverage_covenant": 3.75,
+      "interventions": {
+        "proposed_term_loan_b": 100000000,
+        "interest_rate_shock_bps": 175
+      },
+      "indenture_clause": "Section 6.01 prohibits incremental debt if pro forma net leverage exceeds 3.75x unless secured by a junior lien equity cure."
+    },
+    "questions": {
+      "covenant_breach": {
+        "type": "noul",
+        "instructions": "Under do(proposed_term_loan_b = +$100M, rate_shock = +175bps), does pro forma net leverage breach the 3.75x covenant ceiling?"
+      },
+      "mandated_action": {
+        "type": "choice",
+        "instructions": "Required administrative agent action under Section 6.01:",
+        "options": ["reject_new_debt", "require_junior_lien_cure", "approve_unconditional"]
+      }
+    }
+  }'
+```
+
+### Response
+
+```json
+{
+  "model": "inevitable/senatus-causal",
+  "mode": "causal-consensus",
+  "pipeline": "two-stage:causal-ingress-27b->senatus-equal-log-pool",
+  "pooling": "equal_log_pool",
+  "view": "reversed",
+  "max_tau": 0.0621,
+  "tension_flag": false,
+  "answers": {
+    "covenant_breach": {
+      "type": "noul",
+      "noul": 0.9862
+    },
+    "mandated_action": {
+      "type": "choice",
+      "choice": "require_junior_lien_cure",
+      "confidence": 0.9284,
+      "probabilities": {
+        "reject_new_debt": 0.0681,
+        "require_junior_lien_cure": 0.9284,
+        "approve_unconditional": 0.0035
+      }
+    }
+  },
+  "causal_ingress": {
+    "key_entities": ["Vertex Industrial Holdings", "Section 6.01"],
+    "relevant_facts": ["Annual EBITDA: $85M; Existing debt: $320M; Cash: $25M"],
+    "rules_or_constraints": ["Max net leverage covenant: 3.75x; junior lien equity cure exception"],
+    "causal_links": ["do(proposed_term_loan_b = +$100M) -> pro forma net leverage rises to 4.65x -> covenant breach"],
+    "key_signals": ["pro_forma_net_leverage_breach", "section_6_01_cure_available"]
+  },
+  "constituents": {
+    "praetor": { "...": "..." },
+    "censor": { "...": "..." },
+    "augur": { "...": "..." }
+  },
+  "latency_ms": 1338.0
+}
+```

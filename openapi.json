@@ -523,11 +523,13 @@
             "type": "string",
             "description": "Canonical model or pipeline identifier to execute (hyphenated legacy aliases also accepted).",
             "enum": [
+              "inevitable/senatus-causal",
               "inevitable/senatus-council",
               "inevitable/augur-causal",
               "inevitable/augur-31b",
               "inevitable/censor-31b",
               "inevitable/praetor-27b",
+              "inevitable-senatus-causal",
               "inevitable-senatus-council",
               "inevitable-augur-causal",
               "inevitable-augur-31b",
@@ -541,9 +543,10 @@
             "enum": [
               "default",
               "causal",
-              "consensus"
+              "consensus",
+              "causal-consensus"
             ],
-            "description": "Execution mode override. Setting `\"mode\": \"causal\"` routes the request through\nthe two-stage causal DAG extraction and bilateral reversed-view pipeline (`inevitable/augur-causal`).\n",
+            "description": "Execution mode override. Setting `\"mode\": \"causal\"` routes through the two-stage causal DAG\nextraction + The Augur 31B pipeline (`inevitable/augur-causal`); `\"model\": \"inevitable/senatus-causal\"`\nruns Stage-1 causal DAG extraction followed by Tripartite Equal Log-Pool Consensus (`mode: \"causal-consensus\"`).\n",
             "example": "causal"
           },
           "view": {
@@ -655,14 +658,15 @@
             "type": "string",
             "enum": [
               "causal",
-              "consensus"
+              "consensus",
+              "causal-consensus"
             ],
-            "description": "Present when executed via the two-stage causal pipeline (`\"causal\"`) or tripartite council (`\"consensus\"`).",
+            "description": "Present when executed via the two-stage causal pipeline (`\"causal\"`), tripartite council (`\"consensus\"`), or two-stage causal council (`\"causal-consensus\"`).",
             "example": "causal"
           },
           "pipeline": {
             "type": "string",
-            "description": "Present on two-stage causal responses identifying the executed pipeline stages.",
+            "description": "Present on two-stage causal responses identifying the executed pipeline stages (`\"two-stage:causal-ingress-27b->augur-31b-reversed\"` or `\"two-stage:causal-ingress-27b->senatus-equal-log-pool\"`).",
             "example": "two-stage:causal-ingress-27b->augur-31b-reversed"
           },
           "view": {

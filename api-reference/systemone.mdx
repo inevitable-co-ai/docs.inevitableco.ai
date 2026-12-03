@@ -212,7 +212,8 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 
 ## Supported Model Identifiers
 
-* **`inevitable/augur-causal`** *(aliases `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)*: Two-Stage Multimodal Pearlian Causal Pipeline (27B Causal DAG Ingress + The Augur 31B bilateral reversed-view marginalization; **95.05%** Decision Bench `bench-v4`, **122/122** images).
+* **`inevitable/senatus-causal`** *(aliases `senatus-causal`, `inevitable-senatus-causal`, `inevitable/senatus-council-causal`)*: 116B Two-Stage Multimodal Causal Consensus Ensemble pairing 27B Causal DAG Ingress (`causal_ingress`) with Tripartite Equal Log-Pool Consensus (Praetor 27B + Censor 31B + Augur 31B `view="reversed"`) and pairwise epistemic tension flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
+* **`inevitable/augur-causal`** *(aliases `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)*: 58B Two-Stage Multimodal Pearlian Causal Pipeline (27B Causal DAG Ingress + The Augur 31B bilateral reversed-view marginalization; **95.05%** Decision Bench `bench-v4`, **122/122** images).
 * **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Multimodal Tripartite Equal Log-Pool Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B, FP8) with native text + image evidence and pairwise disagreement flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
 * **`inevitable/augur-31b`** *(aliases `the-augur-31b`, `inevitable/tribune-31b`)*: 31B Multimodal probabilistic forecasting and causal decision engine (FP8) with optional option-order invariance (`view: "reversed"`).
 * **`inevitable/censor-31b`** *(alias `the-censor-31b`)*: 31B Multimodal compliance gating, SQL/schema verification, and loan covenant decision model (FP8).

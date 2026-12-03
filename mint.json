@@ -51,11 +51,12 @@
     {
       "group": "Model Architecture",
       "pages": [
+        "models/senatus-causal",
         "models/senatus-council",
-        "models/praetor-27b",
-        "models/censor-31b",
+        "models/augur-causal",
         "models/augur-31b",
-        "models/augur-causal"
+        "models/censor-31b",
+        "models/praetor-27b"
       ]
     },
     {

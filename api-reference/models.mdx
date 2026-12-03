@@ -16,7 +16,8 @@ Use this endpoint during application startup or within dynamic routing orchestra
 
 | Model ID | Name | Architecture | Parameters / Hardware | Decision Bench (`bench-v4`) | Primary Specialty |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`inevitable/augur-causal`** | The Augur Causal | Two-Stage Multimodal Causal Pipeline (27B DAG Ingress + Augur 31B `view="reversed"`) | 27B + 31B (58B) · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0772 · 122/122 images | Raw-document causal DAG extraction (`causal_ingress`) & Pearlian `do(X)` interventions |
+| **`inevitable/senatus-causal`** | Senatus Council Causal | Two-Stage Causal DAG Ingress + Tripartite Equal Log-Pool Consensus | 116B Combined · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0797 · 122/122 images · 8 high-conf errors | Causal `do(X)` consensus + disagreement flagging ($\tau > 0.18$) |
+| **`inevitable/augur-causal`** | The Augur Causal | Two-Stage Multimodal Causal Pipeline (27B DAG Ingress + Augur 31B `view="reversed"`) | 58B Combined · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0772 · ECE 0.0106 · 122/122 images | Fast raw-document causal DAG extraction (`causal_ingress`) & Pearlian `do(X)` |
 | **`inevitable/senatus-council`** | Senatus Council 1.2 | Multimodal Tripartite Equal Log-Pool Ensemble | 89B Combined · FP8 | **94.68% (1,014 / 1,071)** · Brier 0.0817 · 122/122 images | 3-way consensus + disagreement flagging ($\tau > 0.18$) |
 | **`inevitable/augur-31b`** *(alias `the-augur-31b`)* | The Augur 31B | Multimodal Forecasting & Causal Decision Engine | 31B Dense · FP8 | **94.12% (1,008 / 1,071)** · ECE 0.0066 · Brier 0.0833 | Macro forecasting, counterfactuals ($do(X)$), event distributions |
 | **`inevitable/censor-31b`** *(alias `the-censor-31b`)* | The Censor 31B | Multimodal Indenture Shield Decider | 31B Dense · FP8 | **93.46% (1,001 / 1,071)** · Brier 0.0950 · 100% Data | Loan covenants, SQL/schema gating, balance sheet limits |
