@@ -26,14 +26,18 @@ flowchart TD
 
 ---
 
-## Verified Benchmark Performance (`bench-v4`, 1,071 Cases)
+## Verified Benchmark Performance (All 5 Institutional Suites)
 
 | Metric | Senatus Council Causal (`inevitable/senatus-causal`) |
 | :--- | :--- |
-| **Decision Bench (`bench-v4`)** | **95.05% (1,018 / 1,071)** · Wilson 95% `[93.6%, 96.2%]` · **0 errors** |
+| **Decision Bench (`bench-v4`)** | **95.05% (1,018 / 1,071)** (`#1` tie) · Wilson 95% `[93.6%, 96.2%]` · **0 errors** |
 | **Multimodal Vision (`bench-v4`)** | **122 / 122 (100.0%)** on image rows (`30 / 30` Design) |
-| **Calibration (`bench-v4`)** | **0.0797 Brier** · **0.1470 Log-Loss** · **0.0260 ECE** · **8 high-confidence errors** |
-| **S1MB (`english-v1`, 137 benchmarks)** | **91.03% Task Avg** · **88.09% Choice** · **0.0584 Noul Brier** · **0.0914 Score NMAE** · **0 / 26,269 errors** |
+| **Calibration (`bench-v4`)** | **0.0797 Brier** · **0.1470 Log-Loss** · **0.0260 ECE** · **8 high-confidence errors** (`38%` fewer than single-model) |
+| **Prophet Arena (`5,696` outcomes)** | **0.1017 Brier** (**89.83% `1 − Brier`**) · **0.3355 Log-Loss** · **3.56% ECE** · **+105.00%** 0%-spread return *(wins all 3 splits)* |
+| **Frontier Tournament (`90`q + `30` PNGs)** | **97.78% (88 / 90)** · **100.0%** Design (`30/30`) · **100.0%** SWE (`10/10`) · **96.0%** Causal (`48/50`) |
+| **Institutional Causal (`1,000`q)** | **97.10% (971 / 1,000)** · **0.0100 Brier** · **99.8%** Multi-State (`499/500`) · **98.0%** Bayes · **95.0%** Backdoor |
+| **S1MB (`english-v1`, 137 benchmarks)** | **#5 Global Borda (88.26%)** · **#3 Global Choice (88.09%)** · **91.03% Task Avg** · **0.0584 Noul Brier** · **0 / 26,269 errors** |
+| **Tabular & Time-Series (Auto-Routed)** | **80.00% A (`0.8214` AUC) · 85.33% B (`0.9842` AUC) · 97.50% C (`0.9966` AUC, `0.0228` Brier)** · `#1` across all 3 tracks vs. TabPFN v2 / TabPFN-TS |
 | **Domain Highlights (`bench-v4`)** | **100.0%** Data (`126/126`) · **100.0%** Design (`30/30`) · **100.0%** Safety (`60/60`) · **97.52%** Finance · **97.01%** Support · **95.56%** Commerce · **94.44%** Legal · **94.16%** AI Agents · **94.00%** Engineering |
 
 ---

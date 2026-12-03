@@ -18,9 +18,12 @@ description: "Two-stage Pearlian causal DAG ingress and option-order-invariant c
 
 | Benchmark Suite | Scope | Accuracy / Score | Calibration / Error Metrics |
 | :--- | :--- | :--- | :--- |
-| **Decision Bench (`bench-v4`)** | 1,071 frozen enterprise cases · 122 images · 0 errors | **95.05% (1,018 / 1,071)** | **0.0772 Brier** · **122 / 122 (100.0%)** multimodal images |
-| **Institutional Causal Benchmark** | 1,000 holdout causal questions · 0 errors | **98.70% (987 / 1,000)** | **0.0053 Brier** · 100.0% multi-state · 98.5% backdoor · 98.0% Bayesian |
+| **Decision Bench (`bench-v4`)** | 1,071 frozen enterprise cases · 122 images · 0 errors | **95.05% (1,018 / 1,071)** (`#1` tie) | **0.0772 Brier** · **0.0106 ECE** · **122 / 122 (100.0%)** images |
+| **Frontier Tournament** | 60 cases / 90 questions (50 Causal · 30 Design PNGs · 10 SWE) | **100.0% (90 / 90)** (`#1`) | **100.0%** Causal · **100.0%** Design · **100.0%** SWE |
+| **Institutional Causal Benchmark** | 400 holdout cases / 1,000 questions · 0 errors | **98.60% (986 / 1,000)** | **0.0052 Brier** · 100.0% multi-state · 98.5% backdoor · 98.0% Bayes |
+| **Prophet Arena** | 409 event windows / 5,696 real prediction outcomes (zero crowd odds) | **89.50% (`1 − Brier`)** | **0.1050 Brier** · **0.3448 Log-Loss** · **3.32% ECE** · **+108.79%** 0%-spread return |
 | **S1MB (`english-v1`)** | 137 benchmarks · 26,269 decisions · 0 errors | **90.89% Task Avg** · **87.44% Choice** | **0.0602 Noul Brier** · **0.0876 Score NMAE** |
+| **Tabular & Time-Series (Auto-Routed)** | 470 holdout decisions across Tracks A (UCI Credit), B (`do(X)` Covenants), C (Time Series) | **80.00% A · 82.67% B · 96.67% C** | **0.8214 / 0.9811 / 0.9955 AUC** · sweeps 3/3 tracks vs. TabPFN v2 / TabPFN-TS |
 
 ### Decision Bench (`bench-v4`) Domain Breakdown
 
