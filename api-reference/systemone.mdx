@@ -165,10 +165,46 @@ To run Inevitable's two-stage Pearlian causal decision pipeline over raw unstruc
 
 ### Causal Response Fields
 In addition to calibrated `answers` and `latency_ms`, causal responses return:
-* **`mode`**: `"causal"`
-* **`pipeline`**: Pipeline trace identifier (`"two-stage:causal-ingress-27b->augur-31b-reversed"`)
+* **`mode`**: `"causal"` (or `"causal-consensus"` on `inevitable/senatus-causal`)
+* **`pipeline`**: Pipeline trace identifier (`"two-stage:causal-ingress-27b->augur-31b-reversed"` or `"two-stage:causal-ingress-27b->senatus-equal-log-pool"`)
 * **`view`**: Executed view mode (`"reversed"` or `"joint"`)
 * **`causal_ingress`**: Structured causal state extracted by Stage 1 containing `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` for downstream auditing.
+
+---
+
+## Optional In-Context Tabular & Time-Series Prior (`tabular_prior`)
+
+When your workflow combines **labeled historical tables** (e.g., credit underwriting records, fraud logs, ERP tables) or **numeric time-series trajectories** with governing contracts, waivers, images, or `do(X)` shocks, activate Inevitable's built-in zero-training in-context tabular prior via `tabular_prior` (or shorthand `reference_rows`):
+
+```json
+{
+  "model": "inevitable/senatus-causal",
+  "tabular_prior": {
+    "task": "classification",
+    "target_column": "defaulted",
+    "reference_rows": [
+      { "leverage": 3.1, "dscr": 1.65, "cash_m": 22, "defaulted": 0 },
+      { "leverage": 5.4, "dscr": 1.02, "cash_m": 4, "defaulted": 1 }
+    ],
+    "query_row": { "leverage": 3.6, "dscr": 1.48, "cash_m": 18 }
+  },
+  "state": {
+    "borrower": "Vertex Industrial Holdings",
+    "interventions": { "proposed_term_loan_b": 100000000 },
+    "indenture_clause": "Section 6.01 prohibits incremental debt above 3.75x net leverage unless cured."
+  },
+  "questions": {
+    "covenant_breach": {
+      "type": "noul",
+      "instructions": "Under do(proposed_term_loan_b = +$100M), will the borrower breach Section 6.01?"
+    }
+  }
+}
+```
+
+* **Zero Overhead When Omitted:** If `tabular_prior` and `reference_rows` are omitted (or `tabular_prior.enabled: false`), the tabular prior stage is bypassed completely (`0 ms` overhead).
+* **Two Modes:** `"classification"` (fits in-context on 4–2,000 labeled `reference_rows` with zero offline training) and `"timeseries_quantile"` (computes quantile forecasts `q10..q90` and optional `p_exceed_threshold_pre_shock` from `history`).
+* **Auditable Causal Override:** The pre-intervention statistical baseline is returned in `response["tabular_prior"]` and explicitly labeled as an observational baseline so `inevitable/senatus-causal` and `inevitable/augur-causal` anchor on it for standard tabular risk while overriding it whenever indenture rules, waivers, images, or `do(X)` shocks alter the causal outcome.
 
 ---
 

@@ -419,6 +419,14 @@ components:
             `"reversed"` (default on `inevitable/augur-causal`) averages forward and reversed option orderings
             for option-order invariance; `"joint"` (default on standalone `inevitable/augur-31b`) executes a single pass.
           example: "reversed"
+        tabular_prior:
+          $ref: '#/components/schemas/TabularPriorConfig'
+        reference_rows:
+          type: array
+          description: Shorthand for `tabular_prior.reference_rows`. Supply 4 to 2,000 labeled historical rows to activate the in-context tabular observational prior before causal or council scoring (0 ms overhead when omitted).
+          items:
+            type: object
+            additionalProperties: true
         reasons:
           type: boolean
           default: false
@@ -525,6 +533,10 @@ components:
             $ref: '#/components/schemas/QuestionAnswer'
         causal_ingress:
           $ref: '#/components/schemas/CausalIngressState'
+        tabular_prior:
+          type: object
+          description: Present when `tabular_prior` or `reference_rows` was requested. Returns the pre-intervention in-context tabular or time-series observational baseline computed prior to causal/council scoring.
+          additionalProperties: true
         constituents:
           type: object
           description: Present on council consensus responses containing per-constituent answers (`praetor`, `censor`, `augur`).
@@ -567,6 +579,45 @@ components:
             type: string
           description: High-salience trigger signals for Stage-2 scoring.
       additionalProperties: true
+
+    TabularPriorConfig:
+      type: object
+      description: Optional zero-training in-context tabular or time-series prior executed before causal or council scoring. Bypassed with zero overhead when omitted.
+      properties:
+        enabled:
+          type: boolean
+          default: true
+        task:
+          type: string
+          enum: [classification, timeseries_quantile]
+          default: classification
+        reference_rows:
+          type: array
+          description: For `classification`: 4 to 2,000 labeled historical dict records used as an in-context tabular baseline.
+          items:
+            type: object
+            additionalProperties: true
+        target_column:
+          type: string
+          default: target
+        query_row:
+          type: object
+          description: Optional tabular feature dictionary for the current subject (defaults to matching keys in `state`).
+          additionalProperties: true
+        history:
+          type: array
+          description: For `timeseries_quantile`: at least 3 historical numeric observations.
+          items:
+            type: number
+        horizon:
+          type: integer
+          default: 1
+        seasonal_period:
+          type: number
+          default: 4.0
+        threshold:
+          type: number
+          description: Optional covenant or risk threshold to compute pre-shock exceedance probability `p_exceed_threshold_pre_shock`.
 
     QuestionAnswer:
       type: object
