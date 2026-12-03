@@ -1,6 +1,6 @@
 ---
 title: "Pricing & Rate Limits"
-description: "Transparent per-token serverless API pricing ($0.00 output tokens) and dedicated In-VPC deployment tiers"
+description: "Transparent per-token serverless API pricing ($0.00 output tokens) and dedicated In-VPC deployment tiers across AWS, Snowflake, and Databricks"
 ---
 
 ## Serverless API Pricing (`https://decisions-api.inevitableco.ai`)
@@ -20,6 +20,25 @@ All Inevitable System 1 decision endpoints (`POST /v1/systemone` and `POST /v1/d
 
 ---
 
+## Dedicated Zero-Egress In-VPC Container Licensing (AWS, Snowflake & Databricks)
+
+For regulated financial institutions (OCC Bulletin 2011-12 / Federal Reserve SR 11-7), healthcare systems, and high-volume workloads (`>25M` decisions/month), Inevitable licenses signed non-root OCI FP8 containers (`UID 65532`) directly inside your cloud account with **zero external data egress** (customer provides underlying cloud GPU instances directly):
+
+| Model | AWS / Databricks Monthly License (`P1M`) | Annual Contract (`P12M`) | Recommended Cloud GPU | Break-Even vs. Serverless |
+| :--- | :---: | :---: | :--- | :---: |
+| **The Praetor 27B** | **`$2,500 / mo`** | **`$27,000 / yr`** | `1×` NVIDIA L40S (`g6e.2xlarge`) or H100 | `~36M` decisions/mo |
+| **The Censor 31B** | **`$3,000 / mo`** | **`$32,000 / yr`** | `1×` NVIDIA L40S (`g6e.2xlarge`) or H100 | `~35M` decisions/mo |
+| **The Augur 31B** | **`$3,500 / mo`** | **`$38,000 / yr`** | `1×` NVIDIA L40S (`g6e.2xlarge`) or H100 | `~35M` decisions/mo |
+| **Senatus Council 1.2** | **`$8,500 / mo`** | **`$90,000 / yr`** | `1×` NVIDIA H200 or `2×` H100 / L40S | `~32M` decisions/mo |
+| **The Augur Causal** | **`$12,000 / mo`** | **`$130,000 / yr`** | `1×` NVIDIA H100 (80GB) or `2×` L40S | `~24M` decisions/mo |
+| **Senatus Council Causal** | **`$18,500 / mo`** | **`$195,000 / yr`** | `1×` NVIDIA H200 / B200 or `2×` H100 | `~23M` decisions/mo |
+
+### Snowflake Native App (`Snowpark Container Services`)
+* **Base Platform Plan (`$2,500 / mo`):** Deploys all governed SQL functions (`core.judge_*`) inside your Snowflake account (`GPU_NV_S` / `GPU_NV_M` / `GPU_NV_L` compute pools) + Snowflake Custom Event Billing per `1,000` SQL rows (`$0.10` Praetor · `$0.12` Censor · `$0.14` Augur · `$0.35` Senatus · `$0.55` Augur Causal · `$0.95` Senatus Causal).
+* **Unlimited Enterprise Fleet Plan (`$18,500 / mo` / `$195,000 / yr`):** Unlimited in-warehouse SQL rows across all 6 models on your own SPCS GPU compute pools.
+
+---
+
 ## Metering Details
 
 * **Zero Output Token Billing (`$0.00`):** Stage-2 decision heads execute in a deterministic non-generative forward pass (`output_tokens: 0`). For two-stage causal pipelines (`inevitable/augur-causal` and `inevitable/senatus-causal`), Stage-1 causal DAG extraction (`causal_ingress`) is included in the flat input rate above with no separate completion charge.
@@ -29,14 +48,4 @@ All Inevitable System 1 decision endpoints (`POST /v1/systemone` and `POST /v1/d
 
 ---
 
-## Dedicated & Zero-Egress In-VPC Tiers
-
-For regulated financial institutions (OCC Bulletin 2011-12 / Federal Reserve SR 11-7), healthcare systems, and high-volume workloads (`>100M` tokens/month), Inevitable offers flat-rate dedicated compute with **zero external data egress**:
-
-| Deployment Target | Packaging | Billing Model | Best For |
-| :--- | :--- | :--- | :--- |
-| **Dedicated Cloud Pod (US / EU)** | Single-tenant NVIDIA H200 / B200 FP8 cluster | Monthly reserved GPU commitment (volume discounts `30%–55%` vs. serverless) | High-throughput APIs requiring guaranteed `<500 ms` p50 SLA with zero cold starts |
-| **AWS Marketplace (ECS / EKS / SageMaker)** | Signed non-root OCI FP8 container (`UID 65532`) | Hourly AWS Marketplace software fee + customer's own `g6e` / `p5` instances | Zero-egress VPC deployment inside customer AWS accounts |
-| **Snowflake Snowpark Container Services (SPCS)** | Native Snowflake App (`core.judge_*` SQL UDFs) | Snowflake Marketplace subscription + customer compute pool credits | In-warehouse SQL decisioning directly over governed tables |
-
-To request an evaluation API key, higher rate limits, or a dedicated In-VPC cluster, contact **enterprise@inevitableco.ai** or visit [inevitableco.ai/#contact](https://inevitableco.ai/#contact).
+To request an evaluation API key (`INEVITABLE_API_KEY`), higher rate limits, or an AWS / Snowflake / Databricks private offer, email **david@inevitableco.ai** or visit [inevitableco.ai/#contact](https://inevitableco.ai/#contact).
