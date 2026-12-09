@@ -1,6 +1,6 @@
 ---
 title: "Pricing & Rate Limits"
-description: "Transparent per-token serverless API pricing ($0.00 output tokens) and dedicated In-VPC deployment tiers across AWS, Snowflake, and Databricks"
+description: "Per-token serverless API pricing ($0.00 output tokens) and dedicated In-VPC deployment options across AWS, Snowflake, and Databricks"
 ---
 
 ## Serverless API Pricing (`https://decisions-api.inevitableco.ai`)
@@ -20,22 +20,15 @@ All Inevitable System 1 decision endpoints (`POST /v1/systemone` and `POST /v1/d
 
 ---
 
-## Dedicated Zero-Egress In-VPC Container Licensing (AWS, Snowflake & Databricks)
+## Dedicated Zero-Egress In-VPC Deployment (AWS, Snowflake & Databricks)
 
-For regulated financial institutions (OCC Bulletin 2011-12 / Federal Reserve SR 11-7), healthcare systems, and high-volume workloads (`>25M` decisions/month), Inevitable licenses signed non-root OCI FP8 containers (`UID 65532`) directly inside your cloud account with **zero external data egress** (customer provides underlying cloud GPU instances directly):
+For regulated financial institutions (OCC Bulletin 2011-12 / Federal Reserve SR 11-7), healthcare systems, and high-volume workloads, Inevitable licenses signed non-root OCI containers (`UID 65532`) that run directly inside your cloud account with **zero external data egress**. You provide the underlying cloud GPU instances.
 
-| Model | AWS / Databricks Monthly License (`P1M`) | Annual Contract (`P12M`) | Recommended Cloud GPU | Break-Even vs. Serverless |
-| :--- | :---: | :---: | :--- | :---: |
-| **The Praetor 27B** | **`$2,500 / mo`** | **`$27,000 / yr`** | `1×` NVIDIA L40S (`g6e.2xlarge`) or H100 | `~36M` decisions/mo |
-| **The Censor 31B** | **`$3,000 / mo`** | **`$32,000 / yr`** | `1×` NVIDIA L40S (`g6e.2xlarge`) or H100 | `~35M` decisions/mo |
-| **The Augur 31B** | **`$3,500 / mo`** | **`$38,000 / yr`** | `1×` NVIDIA L40S (`g6e.2xlarge`) or H100 | `~35M` decisions/mo |
-| **Senatus Council 1.2** | **`$8,500 / mo`** | **`$90,000 / yr`** | `1×` NVIDIA H200 or `2×` H100 / L40S | `~32M` decisions/mo |
-| **The Augur Causal** | **`$12,000 / mo`** | **`$130,000 / yr`** | `1×` NVIDIA H100 (80GB) or `2×` L40S | `~24M` decisions/mo |
-| **Senatus Council Causal** | **`$18,500 / mo`** | **`$195,000 / yr`** | `1×` NVIDIA H200 / B200 or `2×` H100 | `~23M` decisions/mo |
+* **AWS Marketplace:** Private Offer container deployments on ECS / EKS.
+* **Snowflake Native App:** Governed SQL functions (`core.judge_*`) on your own Snowpark Container Services compute pools.
+* **Databricks:** Model Serving deployment inside your workspace.
 
-### Snowflake Native App (`Snowpark Container Services`)
-* **Base Platform Plan (`$2,500 / mo`):** Deploys all governed SQL functions (`core.judge_*`) inside your Snowflake account (`GPU_NV_S` / `GPU_NV_M` / `GPU_NV_L` compute pools) + Snowflake Custom Event Billing per `1,000` SQL rows (`$0.10` Praetor · `$0.12` Censor · `$0.14` Augur · `$0.35` Senatus · `$0.55` Augur Causal · `$0.95` Senatus Causal).
-* **Unlimited Enterprise Fleet Plan (`$18,500 / mo` / `$195,000 / yr`):** Unlimited in-warehouse SQL rows across all 6 models on your own SPCS GPU compute pools.
+In-VPC and marketplace licensing is quoted per agreement. Contact [david@inevitableco.ai](mailto:david@inevitableco.ai) or visit [inevitableco.ai/#contact](https://inevitableco.ai/#contact) for a private offer.
 
 ---
 
