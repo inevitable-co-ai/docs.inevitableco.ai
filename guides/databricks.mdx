@@ -151,6 +151,28 @@ scored_df.write.mode("overwrite").saveAsTable("prod_credit.gold.scored_facilitie
 
 ---
 
+## Hosted MCP Server (Databricks Agent Bricks & External MCP)
+
+Inevitable exposes a stateless **MCP Streamable HTTP (JSON-RPC 2.0)** server over `/v1/systemone` for Databricks AI Agents and external MCP clients:
+
+* **Canonical MCP Endpoint:** `https://mcp.inevitableco.ai/api/mcp/`
+* **Protocol:** MCP Streamable HTTP (`protocolVersion: "2025-03-26"`, `POST` JSON-RPC 2.0)
+* **Authentication:** `Authorization: Bearer <YOUR_INEVITABLE_API_KEY>` (returns HTTP `401` with `WWW-Authenticate: Bearer` when unauthenticated)
+* **Available Tools:**
+  * `score_decision`: Single-pass calibrated probability scoring (`inevitable/praetor-27b`, `inevitable/augur-31b`, `inevitable/censor-31b`, `inevitable/senatus-council`, `inevitable/flash-4.5b-cartridge`)
+  * `causal_do_intervention`: Pearlian `do(X)` counterfactuals and interventional forecasts (`inevitable/augur-31b`)
+  * `covenant_compliance_gate`: Federal Reserve SR 11-7 and OCC 2011-12 credit covenant screening (`inevitable/censor-31b`)
+  * `senatus_council_adjudicate`: Dual-family orthogonal council adjudication with epistemic disagreement `tau` (`inevitable/senatus-council`)
+
+```bash
+curl -X POST https://mcp.inevitableco.ai/api/mcp/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+---
+
 ## Model Risk Governance & SR 11-7 Compliance
 
 1. **Zero Data Egress:** All model inference executes within your Databricks Lakehouse VPC and GPU Model Serving boundary.
