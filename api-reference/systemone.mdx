@@ -158,8 +158,8 @@ To run Inevitable's two-stage Pearlian causal decision pipeline over raw unstruc
 ```
 
 ### Causal Execution Parameters
-* **`model: "inevitable/augur-causal"`** *(aliases: `augur-causal`, `inevitable-augur-causal`)*: Invokes Stage 1 (27B Causal DAG & Variable Ingress) followed by Stage 2 (The Augur 31B) over `{causal_dag_state, source_state}`.
-* **`mode: "causal"`**: Forces two-stage causal DAG extraction and reversed-view scoring regardless of the default route.
+* **`model: "inevitable/augur-causal"`** *(aliases: `augur-causal`, `inevitable-augur-causal`)*: Invokes the 58B Composite Causal & Forecasting Engine (`The Augur Causal`) over your observation state and `do(X)` interventions.
+* **`mode: "causal"`**: Forces composite causal extraction and option-order invariant scoring regardless of the default route.
 * **`state`** *(string or JSON object)*: Accepts either raw unstructured documents (credit agreements, filings, operational logs) or a structured JSON object containing baseline variables and `interventions` (`do(X)`).
 * **`view`**: Defaults to `"reversed"` on `inevitable/augur-causal` (averages forward and reversed option orderings for option-order invariance) and `"joint"` on standalone `inevitable/augur-31b` (single-pass fastest; pass `"view": "reversed"` to enable bilateral marginalization on standalone Augur).
 
@@ -248,9 +248,9 @@ Standard language models are vulnerable to option ordering biases. To enforce de
 
 ## Supported Model Identifiers
 
-* **`inevitable/senatus-causal`** *(aliases `senatus-causal`, `inevitable-senatus-causal`, `inevitable/senatus-council-causal`)*: 116B Two-Stage Multimodal Causal Consensus Ensemble pairing 27B Causal DAG Ingress (`causal_ingress`) with Tripartite Equal Log-Pool Consensus (Praetor 27B + Censor 31B + Augur 31B `view="reversed"`) and pairwise epistemic tension flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
-* **`inevitable/augur-causal`** *(aliases `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)*: 58B Two-Stage Multimodal Pearlian Causal Pipeline (27B Causal DAG Ingress + The Augur 31B bilateral reversed-view marginalization; **95.05%** Decision Bench `bench-v4`, **122/122** images).
-* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B Multimodal Tripartite Equal Log-Pool Consensus Ensemble (Praetor 27B + Augur 31B + Censor 31B, FP8) with native text + image evidence and pairwise disagreement flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
+* **`inevitable/senatus-causal`** *(aliases `senatus-causal`, `inevitable-senatus-causal`, `inevitable/senatus-council-causal`)*: 116B Two-Stage Multimodal Causal Consensus Ensemble pairing 58B/116B causal structure extraction with Tripartite Consensus (Praetor 27B + Censor 31B + Augur 31B `view="reversed"`) and pairwise epistemic tension flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
+* **`inevitable/augur-causal`** *(aliases `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)*: 58B Two-Stage Multimodal Pearlian Causal Pipeline (automated causal structure extraction + The Augur 31B option-order invariance; **95.05%** Decision Bench `bench-v4`, **122/122** images).
+* **`inevitable/senatus-council`** *(alias `inevitable-senatus-council`)*: 89B 89B Multimodal Tripartite Consensus Council (Praetor 27B + Augur 31B + Censor 31B, FP8) with native text + image evidence and pairwise disagreement flagging (`max_tau`, `tension_flag` at $\tau > 0.18$, `constituents`).
 * **`inevitable/augur-31b`** *(aliases `the-augur-31b`, `inevitable/tribune-31b`)*: 31B Multimodal probabilistic forecasting and causal decision engine (FP8) with optional option-order invariance (`view: "reversed"`).
 * **`inevitable/censor-31b`** *(alias `the-censor-31b`)*: 31B Multimodal compliance gating, SQL/schema verification, and loan covenant decision model (FP8).
 * **`inevitable/praetor-27b`** *(alias `the-praetor-27b`)*: 27B Multimodal grounded categorical classification, diff audit, and tool routing magistrate (FP8).

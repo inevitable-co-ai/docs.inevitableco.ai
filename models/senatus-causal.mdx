@@ -1,23 +1,23 @@
 ---
 title: "Senatus Council Causal (Two-Stage MoE)"
-description: "116B two-stage multimodal causal consensus ensemble combining 27B Causal DAG Ingress with Tripartite Equal Log-Pool Consensus and epistemic tension flagging"
+description: "116B two-stage multimodal causal consensus ensemble combining automated causal structure extraction with Tripartite Consensus and epistemic tension flagging"
 ---
 
 ## Overview
 
-**Inevitable Senatus Council Causal** (`inevitable/senatus-causal`) combines Inevitable's two strongest institutional guarantees in a single endpoint: **automatic Pearlian causal DAG & variable extraction (`causal_ingress`)** followed by **Tripartite Equal Log-Pool Consensus** across **The Praetor 27B**, **The Censor 31B**, and **The Augur 31B (`view="reversed"`)** with automated pairwise disagreement tracking ($\tau > 0.18$).
+**Inevitable Senatus Council Causal** (`inevitable/senatus-causal`) combines Inevitable's two strongest institutional guarantees in a single endpoint: **automatic Pearlian causal DAG & variable extraction (`causal_ingress`)** followed by **Tripartite Consensus** across **The Praetor 27B**, **The Censor 31B**, and **The Augur 31B (`view="reversed"`)** with automated pairwise disagreement tracking ($\tau > 0.18$).
 
-* **Stage 1 — Automatic Causal DAG & Variable Ingress (27B):** Extracts structured `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` into `causal_ingress` from unstructured filings, indentures, transcripts, or hybrid JSON + text.
-* **Stage 2 — Tripartite Equal Log-Pool Consensus (89B, 0 Decision Output Tokens):** Evaluates `{causal_dag_state, source_state}` plus any attached native `images` across all three engines in FP8 and pools their log-probabilities equally (`pooling: "equal_log_pool"`), returning calibrated consensus probabilities alongside per-constituent breakdowns (`constituents`) and automated epistemic tension escalation (`max_tau`, `tension_flag` at $\tau > 0.18$).
+* **Stage 1 — Integrated Causal Structure Extraction:** Extracts structured `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` into `causal_ingress` from unstructured filings, indentures, transcripts, or hybrid JSON + text.
+* **Stage 2 — Tripartite Consensus (89B, 0 Decision Output Tokens):** Evaluates the state and attached native `images` across all three constituent engines in FP8, returning calibrated consensus probabilities alongside per-constituent breakdowns (`constituents`) and automated epistemic tension escalation (`max_tau`, `tension_flag` at $\tau > 0.18$).
 * **Fewer High-Confidence Errors:** On Decision Bench (`bench-v4`), Senatus Council Causal matches The Augur Causal at **95.05% (1,018 / 1,071, 0 errors, 122/122 images)** while cutting high-confidence errors by **38%** (`8` vs. `13`) and lifting AI Agents accuracy to **94.16%** (`145 / 154`) and Product Management to **88.33%**.
 
 ```mermaid
 flowchart TD
-    Input[Input State: Filings · Indentures · JSON · do(X) · Images] --> S1[Stage 1: 27B Causal DAG Ingress]
+    Input[Input State: Filings · Indentures · JSON · do(X) · Images] --> S1[Stage 1: automated causal structure extraction]
     S1 -->|causal_ingress + source_state + images| P1[The Praetor 27B]
     S1 -->|causal_ingress + source_state + images| P2[The Censor 31B]
     S1 -->|causal_ingress + source_state + images| P3[The Augur 31B · view=reversed]
-    P1 --> Agg[Equal Log-Pool Consensus Aggregator]
+    P1 --> Agg[Tripartite Consensus Aggregator]
     P2 --> Agg
     P3 --> Agg
     Agg --> Out[Calibrated Consensus + causal_ingress + constituents]
@@ -47,10 +47,10 @@ flowchart TD
 | Parameter | Specification |
 | :--- | :--- |
 | **Model ID** | `inevitable/senatus-causal` *(aliases: `senatus-causal`, `inevitable-senatus-causal`, `inevitable/senatus-council-causal`)* |
-| **Combined Parameters** | 116B (27B Causal Ingress + 27B Praetor + 31B Censor + 31B Augur) |
+| **Combined Parameters** | 116B (FP8) |
 | **Precision** | Native FP8 Tensor Core |
 | **Default View Mode** | `"reversed"` on The Augur stage (`"joint"` optional) |
-| **Pooling Method** | Equal-weight log-odds pooling (`"equal_log_pool"`) |
+| **Pooling Method** | Tripartite Consensus Aggregation |
 | **Epistemic Tension Threshold** | `max_tau > 0.18` triggers `tension_flag: true` |
 | **Modalities** | Raw text, structured JSON (`state` + `interventions`), and native images (`images`) |
 | **Compliance Standard** | OCC Bulletin 2011-12 / Federal Reserve SR 11-7 aligned |

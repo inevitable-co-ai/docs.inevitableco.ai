@@ -1,11 +1,11 @@
 ---
 title: "Senatus Council 1.2 (MoE)"
-description: "Multimodal Tripartite Equal Log-Pool Consensus Ensemble combining The Praetor 27B, The Augur 31B, and The Censor 31B with automated epistemic tension gating"
+description: "89B Multimodal Tripartite Consensus Council combining The Praetor 27B, The Augur 31B, and The Censor 31B with automated epistemic tension gating"
 ---
 
 ## Overview
 
-**Inevitable Senatus Council 1.2** is Inevitable's flagship multimodal council-level decision architecture. Rather than relying on a single monolithic model with single-point failure modes, Senatus Council 1.2 evaluates incoming decision requests across three independent, domain-specialized engines and combines them via equal-weight log-odds pooling (Log-Pool) across both text and native images — with **0 generated output tokens** and automated pairwise disagreement tracking ($\tau > 0.18$):
+**Inevitable Senatus Council 1.2** is Inevitable's flagship multimodal council-level decision architecture. Rather than relying on a single monolithic model with single-point failure modes, Senatus Council 1.2 evaluates incoming decision requests across three independent, domain-specialized engines and combines them via calibrated tripartite consensus across both text and native images — with **0 generated output tokens** and automated pairwise disagreement tracking ($\tau > 0.18$):
 
 * **The Praetor (27B):** Grounded categorical classification, engineering diff audit, and tool routing.
 * **The Augur (31B):** Probabilistic forecasting, macro/event distributions, and counterfactual reasoning.
@@ -16,7 +16,7 @@ flowchart TD
     Input[Input Enterprise State: Text · Tables · JSON · Images] --> P1[The Praetor 27B]
     Input --> P2[The Augur 31B]
     Input --> P3[The Censor 31B]
-    P1 -->|Logits p_praetor| Agg[Equal Log-Pool Consensus Aggregator]
+    P1 -->|Logits p_praetor| Agg[Tripartite Consensus Aggregator]
     P2 -->|Logits p_augur| Agg
     P3 -->|Logits p_censor| Agg
     Agg -->|Consensus Distribution| Out[Calibrated Decision + Constituents]
@@ -40,7 +40,7 @@ flowchart TD
 | :--- | :--- |
 | **Model ID** | `inevitable/senatus-council` *(alias: `inevitable-senatus-council`)* |
 | **Active Council Parameters** | 89B Synchronous Tripartite Multimodal Ensemble (FP8) |
-| **Architecture** | Equal-Weight Log-Pool Consensus (Praetor 27B + Augur 31B + Censor 31B) |
+| **Architecture** | Tripartite Consensus Council (Praetor + Augur + Censor) |
 | **Modalities** | Structured text, tables, JSON, and native images (`images` array) |
 | **Output Tokens** | Exactly 0 (tokenless forward pass) |
 | **Epistemic Tension Threshold** | `max_tau > 0.18` triggers `tension_flag: true` |
@@ -126,9 +126,9 @@ curl -X POST "https://decisions-api.inevitableco.ai/v1/systemone" \
 
 <CardGroup cols={2}>
   <Card title="The Augur Causal (Two-Stage)" icon="diagram-project" href="/models/augur-causal">
-    Need automatic causal DAG extraction and Pearlian do(X) counterfactual scoring? Explore our 95.05% two-stage causal pipeline.
+    Need automatic causal DAG extraction and Pearlian do(X) counterfactual scoring? Explore our 95.05% composite causal engine.
   </Card>
   <Card title="Council Architecture Guide" icon="scale-balanced" href="/guides/council-architecture">
-    Deep dive into Equal Log-Pool aggregation, epistemic tension calibration, and SR 11-7 committee routing.
+    Deep dive into Tripartite Consensus aggregation, epistemic tension calibration, and SR 11-7 committee routing.
   </Card>
 </CardGroup>

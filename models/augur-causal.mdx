@@ -1,14 +1,14 @@
 ---
 title: "The Augur Causal (Two-Stage)"
-description: "Two-stage Pearlian causal DAG ingress and option-order-invariant counterfactual decision pipeline"
+description: "58B Composite Causal & Forecasting Engine for Pearlian do(X) counterfactual decisions"
 ---
 
 ## Overview
 
-**The Augur Causal** (`inevitable/augur-causal`) is Inevitable's dedicated two-stage causal and counterfactual decision pipeline. It pairs a **27B Causal DAG & Variable Ingress stage** with **The Augur 31B** running bilateral reversed-view marginalization (`view="reversed"`), allowing you to submit raw unstructured documents, structured JSON states, `do(X)` interventions, and native multimodal images in a single API call.
+**The Augur Causal** (`inevitable/augur-causal`) is Inevitable's dedicated two-stage causal and counterfactual decision pipeline. It pairs a **integrated causal structure extraction stage** with **The Augur 31B** running option-order invariance, allowing you to submit raw unstructured documents, structured JSON states, `do(X)` interventions, and native multimodal images in a single API call.
 
 * **Automatic Causal DAG Extraction (`causal_ingress`):** Stage 1 parses raw filings, indentures, operational logs, or complex multi-variable states into a structured causal object (`key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, `key_signals`) returned alongside your decision for full auditability.
-* **Bilateral Reversed-View Marginalization (`view="reversed"`):** Stage 2 evaluates the extracted causal state together with the original `source_state` (and any attached `images`) across forward and reversed option orderings with **0 generated output tokens**, eliminating prompt position bias.
+* **Option-Order Invariance:** Stage 2 evaluates the extracted causal state together with the original `source_state` (and any attached `images`) across forward and reversed option orderings with **0 generated output tokens**, eliminating prompt position bias.
 * **Native Multimodal Support:** Accepts base64 data URIs in `images` alongside text and JSON state (`122 / 122 = 100.0%` on multimodal image rows in `bench-v4`).
 * **Model IDs & Routing:** Pass `"model": "inevitable/augur-causal"` (aliases: `augur-causal`, `inevitable-augur-causal`) or set `"mode": "causal"` on `/v1/systemone`.
 
@@ -46,7 +46,7 @@ description: "Two-stage Pearlian causal DAG ingress and option-order-invariant c
 | Parameter | Specification |
 | :--- | :--- |
 | **Model ID** | `inevitable/augur-causal` *(aliases: `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)* |
-| **Architecture** | Two-Stage Causal Pipeline: 27B Causal Ingress + The Augur 31B Decision Head |
+| **Architecture** | 58B Composite Causal & Forecasting Engine |
 | **Combined Parameters** | 58B (27B Ingress + 31B Non-Causal Decision Engine) |
 | **Precision** | Native FP8 Tensor Core |
 | **Default View Mode** | `"reversed"` (bilateral forward + reversed option-order marginalization; `"joint"` optional) |

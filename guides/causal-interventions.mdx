@@ -9,8 +9,8 @@ When evaluating institutional decisions—such as whether a corporate debt issua
 
 **The Augur Causal (`inevitable/augur-causal`)** and standalone **The Augur 31B (`inevitable/augur-31b`)** evaluate causal mechanisms directly via **bilateral signed-logit slot projections**:
 * **Zero Output Tokens in the Decision Stage:** Evaluates structured counterfactual hypotheses in a single forward pass without generating ungrounded prose text.
-* **Automatic Two-Stage Causal DAG Ingress (`inevitable/augur-causal` or `mode: "causal"`):** Extracts `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` into `causal_ingress`, then scores `{causal_dag_state, source_state}` + any attached `images` through The Augur 31B.
-* **Option Invariance:** Bilateral reversed-view marginalization (`view="reversed"`, default on `inevitable/augur-causal`) eliminates token position and option order biases.
+* **Composite Causal Engine (`inevitable/augur-causal` or `mode: "causal"`):** Extracts `key_entities`, `relevant_facts`, `rules_or_constraints`, `causal_links`, and `key_signals` into `causal_ingress`, then scores `{causal_dag_state, source_state}` + any attached `images` through The Augur 31B.
+* **Option Invariance:** Option-order invariance (default on `inevitable/augur-causal`) eliminates token position and option order biases.
 * **Open Benchmark Verification:** On Decision Bench (`bench-v4`, 1,071 frozen cases, 0 errors), **[The Augur Causal](/models/augur-causal)** achieves **95.05% accuracy (1,018 / 1,071, 0.0772 Brier, 122/122 images)** and standalone **[The Augur 31B](/models/augur-31b)** achieves **94.12% accuracy (1,008 / 1,071, 0.0066 ECE)**. On the 1,000-question Institutional Causal Benchmark, The Augur achieves **98.70% accuracy (0.0053 Brier)**.
 
 ---
@@ -24,7 +24,7 @@ For raw credit agreements, filings, operational logs, or multi-hop causal scenar
                                │
                                ▼
         ┌──────────────────────────────────────────────┐
-        │       Stage 1: 27B Causal DAG Ingress        │
+        │       Stage 1: automated causal structure extraction        │
         │  Extracts key_entities, rules_or_constraints │
         │       causal_links, and key_signals          │
         └──────────────────────────────────────────────┘
@@ -40,7 +40,7 @@ For raw credit agreements, filings, operational logs, or multi-hop causal scenar
                                │
             • 0 generated output tokens
             • Native FP8 multimodal tensor execution
-            • Bilateral reversed-view marginalization
+            • Option-order invariance
                                │
                                ▼
     [ Calibrated Probabilities + `causal_ingress` Audit Trace ]
@@ -58,7 +58,7 @@ When `"model": "inevitable/augur-causal"` or `"mode": "causal"` is requested, St
 > **Dual Execution Paths:** If your architecture already extracts or stores structured parameters (in Snowflake tables, PostgreSQL, or an enterprise feature store) and you want minimum single-pass latency, call **`model: "inevitable/augur-31b"`** with **`view: "reversed"`** (or **`view: "joint"`**) to bypass Stage 1 and run Stage 2 directly over your JSON state.
 
 ### Stage 2: Bilateral Causal Decision (`The Augur 31B`)
-Evaluates `{causal_dag_state, source_state}` alongside any attached `images` in a single forward pass (or dual forward/reversed views under `view="reversed"`), returning calibrated posterior probabilities across `choice`, `noul`, and `score` questions.
+Evaluates `{causal_dag_state, source_state}` alongside any attached `images` in a single forward pass (or option-order invariant evaluation), returning calibrated posterior probabilities across `choice`, `noul`, and `score` questions.
 
 ---
 
@@ -94,11 +94,11 @@ Interventions can combine operational, financial, and macroeconomic shocks simul
 
 ---
 
-## Option-Order Invariance (`view="reversed"`)
+## Option-Order Invariance
 
 Standard language models are sensitive to the order in which options appear. Shuffling the choices in a multiple-choice prompt can change an LLM's answer up to 30% of the time.
 
-To guarantee institutional repeatability under **Federal Reserve SR 11-7**, The Augur supports bilateral reversed-view marginalization:
+To guarantee institutional repeatability under **Federal Reserve SR 11-7**, The Augur supports option-order invariance:
 
 ```json
 {
@@ -197,7 +197,7 @@ headers = {
 resp = requests.post(API_URL, headers=headers, json=payload, timeout=120)
 result = resp.json()
 
-# Inspect calibrated outputs + extracted causal DAG ingress
+# Inspect calibrated outputs + extracted causal structure
 answers = result["answers"]
 print(f"--- Decision Summary (Pipeline: {result['pipeline']} | Latency: {result['latency_ms']}ms) ---")
 print(f"1. Covenant Breach: P(Yes) = {answers['covenant_breach']['noul']:.2%}")

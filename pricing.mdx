@@ -5,14 +5,14 @@ description: "Per-token serverless API pricing ($0.00 output tokens) and dedicat
 
 ## Serverless API Pricing (`https://decisions-api.inevitableco.ai`)
 
-All Inevitable System 1 decision endpoints (`POST /v1/systemone` and `POST /v1/decisions`) meter **input tokens only** with **`$0.00` output token charges** — even on two-stage causal pipelines (`causal_ingress`) and consensus ensembles (`constituents`, `max_tau`).
+All Inevitable System 1 decision endpoints (`POST /v1/systemone` and `POST /v1/decisions`) meter **input tokens only** with **`$0.00` output token charges** across both standalone models and 58B/89B/116B causal consensus engines (`constituents`, `max_tau`).
 
 | Model ID | Name & Architecture | Input (`/ 1M` tokens) | Output (`/ 1M` tokens) | Est. Cost per `1,000` Decisions* | Default RPM / TPM |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **`inevitable/praetor-27b`** | **The Praetor 27B** · Grounded single-pass FP8 | **`$0.12`** | **`$0.00`** | `~$0.11` | `1,500` RPM · `3.0M` TPM |
 | **`inevitable/censor-31b`** | **The Censor 31B** · Compliance & schema shield FP8 | **`$0.14`** | **`$0.00`** | `~$0.13` | `1,200` RPM · `2.5M` TPM |
 | **`inevitable/augur-31b`** | **The Augur 31B** · Calibrated forecaster (`0.66%` ECE) | **`$0.16`** | **`$0.00`** | `~$0.15` | `1,200` RPM · `2.5M` TPM |
-| **`inevitable/senatus-council`** | **Senatus Council 1.2** · 89B Equal Log-Pool + `max_tau` | **`$0.45`** | **`$0.00`** | `~$0.41` | `600` RPM · `1.5M` TPM |
+| **`inevitable/senatus-council`** | **Senatus Council 1.2** · 89B Tripartite Council + `max_tau` | **`$0.45`** | **`$0.00`** | `~$0.41` | `600` RPM · `1.5M` TPM |
 | **`inevitable/augur-causal`** | **The Augur Causal** *(Flagship)* · 58B Dual-Path Causal `do(X)` | **`$0.75`** | **`$0.00`** | `~$0.69` | `600` RPM · `1.5M` TPM |
 | **`inevitable/senatus-causal`** | **Senatus Council Causal** · 116B Causal Council + Auto-Tabular | **`$1.25`** | **`$0.00`** | `~$1.15` | `600` RPM · `1.5M` TPM |
 
@@ -34,9 +34,9 @@ In-VPC and marketplace licensing is quoted per agreement. Contact [david@inevita
 
 ## Metering Details
 
-* **Zero Output Token Billing (`$0.00`):** Stage-2 decision heads execute in a deterministic non-generative forward pass (`output_tokens: 0`). For two-stage causal pipelines (`inevitable/augur-causal` and `inevitable/senatus-causal`), Stage-1 causal DAG extraction (`causal_ingress`) is included in the flat input rate above with no separate completion charge.
+* **Zero Output Token Billing (`$0.00`):** Stage-2 decision heads execute in a deterministic non-generative forward pass (`output_tokens: 0`). For composite causal engines (`inevitable/augur-causal` and `inevitable/senatus-causal`), integrated causal structure extraction is included in the flat input rate above with no separate completion charge.
 * **Multimodal Images (`images`):** Attached base64 or URL images are tokenized by the native vision encoder (~256–768 input tokens per image depending on resolution) and billed at the model's standard input token rate.
-* **Bilateral Option-Order Marginalization (`view="reversed"`):** Included in the published input rate on `inevitable/augur-causal` and `inevitable/senatus-causal`. On single-stage `inevitable/augur-31b`, `view="reversed"` evaluates both forward and reversed option orderings and bills the total input tokens processed across the request views.
+* **Option-Order Invariance:** Included in the published input rate on `inevitable/augur-causal` and `inevitable/senatus-causal`. On standalone `inevitable/augur-31b`, symmetric option-order evaluation bills the total input tokens processed across the request views.
 * **2-Lane Automatic Tabular & Time-Series Priors (`tabular_prior` / `reference_rows`):** Up to `10,000` labeled historical rows or numeric time-series observations per request are included at no extra surcharge; raw `reference_rows` are stripped prior to Stage-2 LLM prefill so you are only billed on the compact extracted prior + query state tokens.
 
 ---

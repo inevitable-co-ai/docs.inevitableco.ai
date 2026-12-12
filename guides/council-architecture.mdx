@@ -1,13 +1,13 @@
 ---
 title: "Council Architectures & Decision Consensus"
-description: "How Senatus Council 1.2 (116B) unites three multimodal System 1 magistrates with a 27B Causal Ingress Engine and automatic disagreement escalation"
+description: "How Senatus Council 1.2 (116B) unites three multimodal System 1 magistrates with integrated causal reasoning and automatic disagreement escalation"
 ---
 
 ## Overview
 
 In high-stakes enterprise environments such as commercial credit underwriting, regulatory compliance, and autonomous AI agent orchestration, relying on a single monolithic generative model introduces conversational drift, hallucinations, and overconfident errors.
 
-**Senatus Council 1.2 (`inevitable/senatus-council`)** solves this with a **116B Multimodal & Causal System 1 Council**. Every magistrate natively evaluates both text and images in a single forward pass with **zero output tokens**, while a dedicated **27B Causal Ingress Engine** structures complex documents and what-if scenarios before consensus aggregation and automatic human escalation (`tau > 0.18`).
+**Senatus Council 1.2 (`inevitable/senatus-council`)** solves this with a **116B Multimodal & Causal System 1 Council**. Every magistrate natively evaluates both text and images in a single forward pass with **zero output tokens**, with integrated causal structuring for complex documents and what-if scenarios before consensus aggregation and automatic human escalation (`tau > 0.18`).
 
 ---
 
@@ -18,12 +18,12 @@ Senatus Council 1.2 unites four specialized engines inside a unified FP8 runtime
 * **The Augur 31B:** Calibrated probabilistic forecaster (`94.12%` Decision Bench, `0.0066` ECE, `122/122` images).
 * **The Censor 31B:** Indenture shield and compliance policy gater (`93.46%` Decision Bench, `100.0%` Data & Analytics, `122/122` images).
 * **The Praetor 27B:** Fast agent tool routing (`36/36`) and engineering diff auditor (`93.00%` Decision Bench, `95.33%` Engineering).
-* **27B Causal Ingress Engine:** Extracts entities, baseline metrics, rules, and proposed what-if interventions (`do(X)`) for counterfactual stress testing.
+* **Causal Stress Engine:** Extracts entities, baseline metrics, rules, and proposed what-if interventions (`do(X)`) for counterfactual stress testing.
 
 ```mermaid
 flowchart TD
     Input["Incoming State: Text, Tables, Financial Docs, Charts & Images"] --> Mode{"Standard or What-If Stress Test?"}
-    Mode -->|"What-If / Causal Mode"| Ingress["27B Causal Ingress Engine (Variables, Rules & Interventions)"]
+    Mode -->|"What-If / Causal Mode"| Ingress["Causal Stress Engine (Variables, Rules & Interventions)"]
     Mode -->|"Direct Multimodal Mode"| Magistrates
     Ingress --> Magistrates
 
@@ -70,10 +70,10 @@ When `tau > 0.18`, Senatus Council 1.2 flags the decision automatically so human
 | Dimension | Senatus Council 1.2 |
 | :--- | :--- |
 | **Canonical Model Slug** | `inevitable/senatus-council` |
-| **Total Active Parameters** | **116B** (`Augur 31B` + `Censor 31B` + `Praetor 27B` + `27B Causal Ingress`) |
+| **Total Active Parameters** | **116B** (`FP8`) |
 | **Decision Bench (`bench-v4`)** | **94.68% (1,014 / 1,071 · #3 Worldwide)** · Brier `0.0817` · ECE `0.0240` |
 | **Multimodal Image Rows** | **122 / 122 (100.0%)** · `30 / 30` UI & Visual Design |
-| **Causal Stress Testing** | Integrated 27B Causal Ingress (`98.70%` Institutional Causal Benchmark via Augur Causal) |
+| **Causal Stress Testing** | Integrated Causal Stress Testing (`98.70%` Institutional Causal Benchmark via Augur Causal) |
 | **Output Tokens** | **0** (`$0.00` output billing; `$0.30 / 1M` input serverless) |
 | **Disagreement Escalation** | Automatic pairwise tension flagging (`tau > 0.18`) |
 | **Hardware Footprint** | **116.3 GiB FP8** (fits on 1x NVIDIA B200 192GB or 2x H100/H200) |

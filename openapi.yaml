@@ -8,11 +8,11 @@ info:
 
     ### Architectural Highlights
     * **Non-Causal Single-Pass Dense Classification:** Zero autoregressive output tokens in the decision stage.
-    * **Two-Stage Pearlian Causal Pipeline (`inevitable/augur-causal` / `mode: "causal"`):** Automatic 27B causal DAG & variable extraction (`causal_ingress`) paired with The Augur 31B bilateral reversed-view marginalization (`view: "reversed"`).
+    * **Composite Causal Engine (`inevitable/augur-causal` / `mode: "causal"`):** 58B Pearlian counterfactual and causal decision engine with option-order invariance.
     * **Native Multimodal Vision (`images`):** Evaluate base64 images alongside structured JSON and text across all v1.2 engines.
     * **Three Input Question Types:** Bounded binary propositions (`noul`), discrete multi-choice classification (`choice`), and ordinal rubric rating (`score`).
     * **Dual-Sided Explainability Attribution:** Factual quotes extracted directly from the state (`reasons`) for both supporting (`for`) and opposing (`against`) decision factors.
-    * **Tripartite Council Consensus (`inevitable/senatus-council`):** Synchronous Equal Log-Pool consensus blending The Praetor 27B, The Augur 31B, and The Censor 31B with pairwise disagreement flagging (`max_tau`, `tension_flag`).
+    * **Tripartite Council Consensus (`inevitable/senatus-council`):** Synchronous tripartite consensus blending The Praetor, The Augur, and The Censor with pairwise disagreement flagging (`max_tau`, `tension_flag`).
     * **Zero Data Egress:** Fully containerized for In-VPC deployment (Dedicated GPU, Snowflake SPCS, AWS Marketplace).
     * **Deterministic Audit Hash:** Cryptographically verifiable trace conforming to OCC Bulletin 2011-12 / SR 11-7 model risk management standards.
   contact:
@@ -409,7 +409,7 @@ components:
           description: |
             Execution mode override. Setting `"mode": "causal"` routes through the two-stage causal DAG
             extraction + The Augur 31B pipeline (`inevitable/augur-causal`); `"model": "inevitable/senatus-causal"`
-            runs Stage-1 causal DAG extraction followed by Tripartite Equal Log-Pool Consensus (`mode: "causal-consensus"`).
+            runs the 116B Multimodal Causal Consensus Council (`mode: "causal-consensus"`).
           example: "causal"
         view:
           type: string

@@ -17,7 +17,7 @@ flowchart TD
         Ingress --> Unified["Option A: Unified Single-B200 Pod (116.3 GiB / 192 GiB FP8 · All 5 Slugs)"]
         Ingress --> Dedicated["Option B: Dedicated Single-Model GPU Nodes (H100 / H200 / L40S)"]
 
-        Unified --> Engines["Praetor 27B + Censor 31B + Augur 31B + 27B Causal Ingress"]
+        Unified --> Engines["116B Multimodal Causal Consensus Council (FP8)"]
         Dedicated --> Node1["The Praetor 27B (26 GiB FP8)"]
         Dedicated --> Node2["The Censor 31B (31 GiB FP8)"]
         Dedicated --> Node3["The Augur 31B & Causal (31-58 GiB FP8)"]
@@ -38,7 +38,7 @@ Every `v1.2.0` model runs natively in FP8 with built-in text and image support (
 | Deployment Profile | Models Loaded | Recommended GPU | Live VRAM Footprint | Precision |
 | :--- | :--- | :--- | :--- | :--- |
 | **Unified 4-Model Council Pod** | Senatus Council 1.2 (116B) + Augur Causal + Augur 31B + Censor 31B + Praetor 27B | **1 x NVIDIA B200 (192GB)** or 2 x H100/H200 | **116.3 GiB** (`75.7 GiB` KV headroom on B200) | Native FP8 |
-| **The Augur Causal** | Augur 31B + 27B Causal Ingress Engine | 1 x NVIDIA H100 (80GB) / H200 (141GB) | ~58 GiB | Native FP8 |
+| **The Augur Causal** | 58B Composite Causal Engine | 1 x NVIDIA H100 (80GB) / H200 (141GB) | ~58 GiB | Native FP8 |
 | **The Augur 31B** | Standalone Calibrated Forecaster (Multimodal) | 1 x NVIDIA L40S (48GB) or H100 (80GB) | ~31 GiB | Native FP8 |
 | **The Censor 31B** | Standalone Indenture Shield & Policy Gater (Multimodal) | 1 x NVIDIA L40S (48GB) or H100 (80GB) | ~31 GiB | Native FP8 |
 | **The Praetor 27B** | Standalone Fast Tool Routing & Code Auditor (Multimodal) | 1 x NVIDIA L40S (48GB) or H100 (80GB) | **26 GiB** | Native FP8 |

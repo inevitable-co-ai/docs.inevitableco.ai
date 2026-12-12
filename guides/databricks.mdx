@@ -20,7 +20,7 @@ flowchart TD
         QueryLayer --> Serving["Databricks GPU Model Serving / Hardened v1.2.0 In-VPC Endpoint"]
 
         subgraph GPUCluster["Dedicated NVIDIA FP8 Serving Pool (L40S / H100 / H200 / B200)"]
-            Serving --> M1["Senatus Council 1.2 (116B): Multimodal Consensus + 27B Causal Ingress"]
+            Serving --> M1["Senatus Council 1.2 (116B): Multimodal Causal Consensus"]
             Serving --> M2["The Augur 31B & Augur Causal: Forecasting + What-If Stress Testing"]
             Serving --> M3["The Censor 31B: Covenant & SQL Compliance Gating"]
             Serving --> M4["The Praetor 27B: Fast Agent Tool Routing & Code Audits"]
@@ -40,7 +40,7 @@ All `v1.2.0` System 1 models evaluate text and images natively in FP8 with **exa
 | Model Engine | Unity Catalog Function | Serving Endpoint | Architecture & Verified `bench-v4` | GPU Serving Tier |
 | :--- | :--- | :--- | :--- | :--- |
 | **Senatus Council 1.2 (116B)** | `inevitable_catalog.decisions.senatus_council` | `inevitable-senatus-council` | 116B Multimodal & Causal System 1 Council (`94.68%` acc, `0.0817` Brier, `122/122` images) | `GPU_LARGE` (Multi-GPU / B200) |
-| **The Augur Causal** | `inevitable_catalog.decisions.augur_causal` | `inevitable-augur-causal` | 27B Causal Ingress + Augur 31B (`98.70%` Causal Bench, `0.0053` Brier) | `GPU_LARGE` (H100 / H200) |
+| **The Augur Causal** | `inevitable_catalog.decisions.augur_causal` | `inevitable-augur-causal` | 58B Composite Causal & Forecasting Engine (`98.70%` Causal Bench, `0.0053` Brier) | `GPU_LARGE` (H100 / H200) |
 | **The Augur 31B** | `inevitable_catalog.decisions.augur_31b` | `inevitable-augur-31b` | 31B Calibrated Forecaster (`94.12%` acc, `0.0066` ECE, `122/122` images) | `GPU_MEDIUM` (48GB / 80GB) |
 | **The Censor 31B** | `inevitable_catalog.decisions.censor_31b` | `inevitable-censor-31b` | 31B Indenture Shield (`93.46%` acc, `100.0%` Data & Analytics, `122/122` images) | `GPU_MEDIUM` (48GB / 80GB) |
 | **The Praetor 27B** | `inevitable_catalog.decisions.praetor_27b` | `inevitable-praetor-27b` | 27B Tool Routing & Engineering Auditor (`93.00%` acc, `95.33%` Engineering, `26 GiB` FP8) | `GPU_MEDIUM` (48GB) |
@@ -176,7 +176,7 @@ curl -X POST https://mcp.inevitableco.ai/api/mcp/ \
 ## Model Risk Governance & SR 11-7 Compliance
 
 1. **Zero Data Egress:** All model inference executes within your Databricks Lakehouse VPC and GPU Model Serving boundary.
-2. **Option-Order Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates prompt position bias for repeatability under **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12**.
+2. **Option-Order Invariance:** Option-order invariance (`view="reversed"`) eliminates prompt position bias for repeatability under **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12**.
 3. **Deterministic Zero-Token Execution:** Single-pass readout into calibrated probabilities and choices with zero autoregressive text generation.
 4. **Immutable Audit Lineage:** Every response carries an audit hash and escalation flag (`tau > 0.18`) written directly into Unity Catalog Delta tables.
 

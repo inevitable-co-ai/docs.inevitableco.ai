@@ -21,7 +21,7 @@ flowchart TD
         API --> Orchestrator["Hardened Non-Root OCI Container v1.2.0 (Amazon ECS / EKS / EC2)"]
 
         subgraph GPURuntime["Dedicated NVIDIA FP8 Runtime (L40S / H100 / H200 / B200)"]
-            Orchestrator --> M1["Senatus Council 1.2 (116B): Multimodal Consensus + 27B Causal Ingress"]
+            Orchestrator --> M1["Senatus Council 1.2 (116B): Multimodal Causal Consensus"]
             Orchestrator --> M2["The Augur 31B & Augur Causal: Forecasting + What-If Stress Testing"]
             Orchestrator --> M3["The Censor 31B: Covenant, Compliance & Schema Gating"]
             Orchestrator --> M4["The Praetor 27B: Fast Agent Tool Routing & Code Diff Audits"]
@@ -224,7 +224,7 @@ curl -X POST "http://localhost:8000/v1/decisions" \
 
 * **Zero External Network Egress:** Containers require no outbound internet connectivity during inference.
 * **Hardened Chainguard Base (`v1.2.0`):** Non-root execution (`UID 65532`), minimal attack surface, and pure `linux/amd64` provenance for AWS Marketplace compliance.
-* **OCC 2011-12 & Federal Reserve SR 11-7 Alignment:** Supports bilateral reversed-view marginalization (`view="reversed"`), automatic disagreement escalation (`tau > 0.18`), and reproducible audit receipts.
+* **OCC 2011-12 & Federal Reserve SR 11-7 Alignment:** Supports option-order invariance, automatic disagreement escalation (`tau > 0.18`), and reproducible audit receipts.
 * **Private Offers & Enterprise Quotas:** Contact [enterprise@inevitableco.ai](mailto:enterprise@inevitableco.ai) for EDP private offers or dedicated enterprise SLAs.
 
 ---

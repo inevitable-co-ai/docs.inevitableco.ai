@@ -35,9 +35,9 @@ All figures below are generated end-to-end through the open `decision_bench` har
 
 | Model | Architecture | Role & Specialty | Parameters / Hardware | Decision Bench (`bench-v4`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **[Senatus Council Causal](/models/senatus-causal)** | Two-Stage Causal DAG Ingress + Tripartite Equal Log-Pool Consensus | Pearlian `do(X)` causal consensus + disagreement flagging ($\tau > 0.18$) | 116B Combined · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0797 · 122/122 images |
-| **[The Augur Causal](/models/augur-causal)** | Two-Stage Causal Pipeline (27B DAG Ingress + Augur 31B `view="reversed"`) | Raw-document causal DAG extraction (`causal_ingress`), Pearlian `do(X)` counterfactuals & multimodal scoring | 58B Combined · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0772 · ECE 0.0106 · 122/122 images |
-| **[Senatus Council 1.2](/models/senatus-council)** | Multimodal Tripartite Equal Log-Pool Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 89B Combined · FP8 | **94.68% (1,014 / 1,071)** · Brier 0.0817 · 122/122 images |
+| **[Senatus Council Causal](/models/senatus-causal)** | Multimodal Causal Consensus Council | Pearlian `do(X)` causal consensus + disagreement flagging ($\tau > 0.18$) | 116B · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0797 · 122/122 images |
+| **[The Augur Causal](/models/augur-causal)** | Composite Causal & Forecasting Engine | Causal structure extraction, Pearlian `do(X)` counterfactuals & multimodal scoring | 58B · FP8 | **95.05% (1,018 / 1,071)** · Brier 0.0772 · ECE 0.0106 · 122/122 images |
+| **[Senatus Council 1.2](/models/senatus-council)** | Multimodal Tripartite Consensus Ensemble | Praetor + Augur + Censor (Disagreement Flag $\tau > 0.18$) | 89B · FP8 | **94.68% (1,014 / 1,071)** · Brier 0.0817 · 122/122 images |
 | **[The Augur (31B)](/models/augur-31b)** | Multimodal Forecasting & Causal Engine | Probabilistic Forecasting, Pearlian Counterfactuals ($do(X)$), Rates & Markets | 31B Dense · Single L40S (FP8) | **94.12% (1,008 / 1,071)** · ECE 0.0066 · Causal 98.70% |
 | **[The Censor (31B)](/models/censor-31b)** | Multimodal Indenture Shield Decider | Loan Covenants, SQL/Schema Verification, Credit Gating | 31B Dense · Single L40S (FP8) | **93.46% (1,001 / 1,071)** · 100% Data · 122/122 images |
 | **[The Praetor (27B)](/models/praetor-27b)** | Multimodal Grounded Categorical Decider | Grounded Evidence Classification, Code Diff Audit, Tool Routing | 27B Dense · Single L40S (FP8) | **93.00% (996 / 1,071)** · 95.33% Engineering · ECE 0.0292 |
