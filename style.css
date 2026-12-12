@@ -16,3 +16,155 @@ button[aria-label*="Search"] {
 div[data-search-modal] {
   display: none !important;
 }
+
+/* ==========================================================================
+   Inevitable Developer Docs: Read-Mode Craft & Typography Polish
+   ========================================================================== */
+
+:root {
+  --inevitable-ink: #0f172a;
+  --inevitable-muted: #475569;
+  --inevitable-emerald: #047857;
+  --inevitable-emerald-hover: #065f46;
+  --inevitable-emerald-tint: rgba(4, 120, 87, 0.08);
+  --inevitable-border: #e2e8f0;
+  --inevitable-surface-subtle: #f8fafc;
+}
+
+html.dark {
+  --inevitable-ink: #f8fafc;
+  --inevitable-muted: #94a3b8;
+  --inevitable-emerald: #34d399;
+  --inevitable-emerald-hover: #6ee7b7;
+  --inevitable-emerald-tint: rgba(52, 211, 153, 0.12);
+  --inevitable-border: #1e293b;
+  --inevitable-surface-subtle: #0f172a;
+}
+
+/* Browser surfaces: selection, focus rings, smooth anchor scroll */
+::selection {
+  background-color: var(--inevitable-emerald-tint);
+  color: var(--inevitable-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--inevitable-emerald);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* Typography & Readability: measure, optical tracking, balanced headings */
+article,
+.prose {
+  font-variant-numeric: tabular-nums;
+}
+
+article h1,
+.prose h1 {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+article h2,
+.prose h2 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 5.5rem;
+}
+
+article h3,
+.prose h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5.5rem;
+}
+
+/* Links: accessible contrast + crisp underline offset */
+article a:not([class*="no-underline"]),
+.prose a:not([class*="no-underline"]) {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), text-decoration-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inline code optical refinement */
+article :not(pre) > code,
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  font-size: 0.875em;
+  border: 1px solid var(--inevitable-border);
+}
+
+/* Code blocks: prevent copy button overlap on narrow mobile viewports */
+pre {
+  padding-right: 2.75rem !important;
+  border-radius: 12px !important;
+}
+
+/* Tables: tabular numerals, crisp headers, subtle hover */
+article table,
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+article thead th,
+.prose thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--inevitable-muted);
+  border-bottom: 1.5px solid var(--inevitable-border);
+}
+
+article tbody tr,
+.prose tbody tr {
+  transition: background-color 120ms ease;
+}
+
+article tbody tr:hover,
+.prose tbody tr:hover {
+  background-color: var(--inevitable-surface-subtle);
+}
+
+/* Section dividers */
+article hr,
+.prose hr {
+  margin-block: 2.25rem;
+  border-color: var(--inevitable-border);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -7,9 +7,9 @@
   },
   "favicon": "/favicon.png",
   "colors": {
-    "primary": "#10b981",
+    "primary": "#047857",
     "light": "#34d399",
-    "dark": "#059669",
+    "dark": "#065f46",
     "background": {
       "dark": "#0b0d13",
       "light": "#ffffff"
