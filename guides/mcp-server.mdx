@@ -1,0 +1,86 @@
+---
+title: "MCP Server Integration"
+description: "Connect AI agents, gateways, and IDEs to Inevitable System-1 decision models over Streamable HTTP (JSON-RPC 2.0) at mcp.inevitableco.ai."
+---
+
+Inevitable provides a hosted **Model Context Protocol (MCP)** Streamable HTTP server (`JSON-RPC 2.0`) for autonomous agents, enterprise AI gateways (Kong AI Gateway, Databricks Mosaic AI Gateway), and developer IDEs.
+
+* **Canonical MCP Endpoint:** `https://mcp.inevitableco.ai/api/mcp/`
+* **Transport:** Streamable HTTP (`POST` with `Content-Type: application/json`, `Accept: application/json, text/event-stream`)
+* **Authentication:** `Authorization: Bearer <YOUR_INEVITABLE_API_KEY>` (or `x-api-key`)
+* **Server Name:** `inevitable-system1-mcp`
+
+## Available MCP Tools
+
+| Tool Name | Purpose | Required Arguments |
+| :--- | :--- | :--- |
+| `score_decision` | Zero-token calibrated System-1 probability scoring across discrete choices (`praetor-27b`, `augur-31b`, `censor-31b`, `senatus-council`, `flash-4.5b-cartridge`). | `state`, `question`, `choices` (optional: `model`) |
+| `causal_do_intervention` | Evaluates structural Pearlian `do(X=x)` interventions and counterfactual outcomes without confounding bias. | `state`, `question`, `choices` |
+| `covenant_compliance_gate` | Runs SR 11-7 compliance, credit covenant, and policy boundary screening (`censor-31b`). | `state`, `question`, `choices` |
+| `senatus_council_adjudicate` | Multi-family council adjudication (`Praetor` + `Augur` + `Censor`) returning consensus probabilities and epistemic disagreement (`tau`). | `state`, `question`, `choices` |
+
+## Quick Test (`curl`)
+
+Initialize the MCP session and list available tools:
+
+```bash
+curl -X POST https://mcp.inevitableco.ai/api/mcp/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list",
+    "params": {}
+  }'
+```
+
+Invoke `score_decision` over MCP:
+
+```bash
+curl -X POST https://mcp.inevitableco.ai/api/mcp/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $INEVITABLE_API_KEY" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "score_decision",
+      "arguments": {
+        "model": "inevitable/senatus-council",
+        "state": { "dscr": 1.18, "leverage": 4.2, "sector": "industrials" },
+        "question": "Approve revolving credit facility waiver?",
+        "choices": {
+          "A": "Approve waiver with 25bps step-up",
+          "B": "Decline and trigger covenant cure"
+        }
+      }
+    }
+  }'
+```
+
+## Client & Gateway Configuration
+
+### Claude Desktop / Cursor / MCP Clients
+
+```json
+{
+  "mcpServers": {
+    "inevitable-system1": {
+      "url": "https://mcp.inevitableco.ai/api/mcp/",
+      "headers": {
+        "Authorization": "Bearer YOUR_INEVITABLE_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### Kong AI Gateway & Enterprise Proxies
+
+Configure `https://mcp.inevitableco.ai/api/mcp/` as an upstream MCP / HTTP service with Bearer token injection (`Authorization: Bearer <key>`). For low-latency REST calls without MCP framing, route directly to the `/v1/systemone` endpoint documented in the [API Reference](/api-reference/systemone).
+
+<Note>
+  Need an API key or dedicated private VPC MCP deployment? Contact `david@inevitableco.ai` or request access via the [Platform Console](https://signalpattern.ai).
+</Note>

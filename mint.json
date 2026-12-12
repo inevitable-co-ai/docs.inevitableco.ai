@@ -71,6 +71,7 @@
     {
       "group": "Deployment & Integrations",
       "pages": [
+        "guides/mcp-server",
         "guides/in-vpc-deployment",
         "guides/snowflake-spcs",
         "guides/aws-marketplace",
