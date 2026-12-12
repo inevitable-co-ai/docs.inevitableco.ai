@@ -1,5 +1,5 @@
 ---
-title: "Senatus Council Causal (Two-Stage MoE)"
+title: "Senatus Council Causal (116B)"
 description: "116B two-stage multimodal causal consensus ensemble combining automated causal structure extraction with Tripartite Consensus and epistemic tension flagging"
 ---
 
@@ -13,10 +13,10 @@ description: "116B two-stage multimodal causal consensus ensemble combining auto
 
 ```mermaid
 flowchart TD
-    Input[Input State: Filings · Indentures · JSON · do(X) · Images] --> S1[Stage 1: automated causal structure extraction]
-    S1 -->|causal_ingress + source_state + images| P1[The Praetor 27B]
-    S1 -->|causal_ingress + source_state + images| P2[The Censor 31B]
-    S1 -->|causal_ingress + source_state + images| P3[The Augur 31B · view=reversed]
+    Input[Input State: Filings · Indentures · JSON · do(X) · Images] --> S1[Causal & State Conditioning]
+    S1 -->|Conditioned State + Images| P1[The Praetor]
+    S1 -->|Conditioned State + Images| P2[The Censor]
+    S1 -->|Conditioned State + Images| P3[The Augur]
     P1 --> Agg[Tripartite Consensus Aggregator]
     P2 --> Agg
     P3 --> Agg

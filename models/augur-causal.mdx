@@ -1,5 +1,5 @@
 ---
-title: "The Augur Causal (Two-Stage)"
+title: "The Augur Causal (58B)"
 description: "58B Composite Causal & Forecasting Engine for Pearlian do(X) counterfactual decisions"
 ---
 
@@ -47,7 +47,7 @@ description: "58B Composite Causal & Forecasting Engine for Pearlian do(X) count
 | :--- | :--- |
 | **Model ID** | `inevitable/augur-causal` *(aliases: `augur-causal`, `inevitable-augur-causal`, or `mode: "causal"`)* |
 | **Architecture** | 58B Composite Causal & Forecasting Engine |
-| **Combined Parameters** | 58B (27B Ingress + 31B Non-Causal Decision Engine) |
+| **Combined Parameters** | 58B (FP8) |
 | **Precision** | Native FP8 Tensor Core |
 | **Default View Mode** | `"reversed"` (bilateral forward + reversed option-order marginalization; `"joint"` optional) |
 | **Modalities** | Raw text, structured JSON (`state` + `interventions`), and native images (`images`) |
@@ -58,7 +58,7 @@ description: "58B Composite Causal & Forecasting Engine for Pearlian do(X) count
 
 ## When to Use `inevitable/augur-causal` vs. `inevitable/augur-31b`
 
-| Criterion | `inevitable/augur-causal` (Two-Stage) | `inevitable/augur-31b` (Single-Stage) |
+| Criterion | `inevitable/augur-causal` (58B) | `inevitable/augur-31b` (31B) |
 | :--- | :--- | :--- |
 | **Input Format** | Raw unstructured filings, indentures, transcripts, multi-hop rules, or hybrid JSON + prose | Pre-structured JSON / feature-store state tables |
 | **Causal DAG Extraction** | Automatic (`causal_ingress` returned in response) | Bypassed (caller supplies structured variables) |
