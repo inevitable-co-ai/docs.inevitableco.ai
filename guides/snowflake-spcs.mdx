@@ -1,165 +1,90 @@
 ---
 title: "Snowflake Native App & SPCS Guide"
-description: "Deploy the Inevitable System 1 Decision Engine v1.2.0 inside your Snowflake tenancy with zero data egress via Snowpark Container Services"
+description: "Deploy the Inevitable System 1 Decision Engine v1.2 inside your Snowflake tenancy with zero data egress via Snowpark Container Services"
 ---
 
 ## Overview
 
-The **Inevitable Decision Engine (v1.2.0)** is a multimodal **System 1 Decision Intelligence** platform packaged as a Snowflake Native App powered by **Snowpark Container Services (SPCS)**. Built for global investment banks, private credit managers, and enterprise AI agent pipelines, the app runs single-pass evaluations with zero output tokens, native image + table scoring, what-if stress testing, and audit receipts directly inside your Snowflake account with **zero external data egress**.
+The **Inevitable Decision Engine** is a multimodal **System 1 Decision Intelligence** platform packaged as a Snowflake Native App powered by **Snowpark Container Services (SPCS)**. Built for financial services, private credit, and enterprise AI agent pipelines, the app runs single-pass calibrated evaluations with zero output tokens, native image and text scoring, and audit receipts directly inside your Snowflake account with **zero external data egress**.
 
-* **Marketplace Listing:** [Inevitable Decision Engine (System 1 Decision Intelligence)](https://app.snowflake.com/marketplace)
-* **Application Package:** `inevitable_app_pkg` (Release Channel: `DEFAULT`)
-* **Execution Architecture:** Snowpark Container Services (SPCS) running hardened non-root `v1.2.1` containers on dedicated NVIDIA GPU compute pools (`GPU_L40S` 48GB, `GPU_NV_XL` H100 80GB, or multi-GPU `GPU_NV_M` 4x24GB).
+* **Marketplace Listing:** Inevitable Decision Engine (System 1 Decision Intelligence)
+* **Application Package:** `INEVITABLE_APP_PKG` (Release Channel: `DEFAULT`)
+* **Installed Schemas:** `ENGINE` (lifecycle procedures) and `RUNTIME` (SPCS service and evaluation functions)
+* **Execution Architecture:** Snowpark Container Services (SPCS) running hardened non-root containers on an application-managed exclusive GPU compute pool (`inevitable_decision_pool`, `GPU_NV_M`).
 * **Governance Standard:** Aligned with **OCC Bulletin 2011-12** and **Federal Reserve SR 11-7** model risk management frameworks.
-* **Pricing & Billing:** Native Snowflake Marketplace Direct Settlement (metered compute on your SPCS pool plus SaaS subscription).
 
 ```mermaid
 flowchart TD
     subgraph CustomerTenancy["Customer Snowflake Tenancy (Zero Data Egress)"]
-        Warehouse["Snowflake Tables & Stages (Credit Memos, SQL Schemas, Charts, PDFs)"] --> SQLQuery["SQL Functions: core.judge_senatus · core.judge_augur · core.judge_censor · core.judge_praetor · core.decide_multimodal"]
-        SQLQuery --> SPCS["Snowpark Container Services: Hardened v1.2.0 Service"]
+        Warehouse["Snowflake Tables & Stages (Credit Memos, SQL Schemas, Charts, PDFs)"] --> SQLQuery["SQL Functions: runtime.judge · runtime.judge_multimodal"]
+        SQLQuery --> SPCS["Snowpark Container Services: runtime.decision_service"]
 
-        subgraph SPCSCompute["Dedicated SPCS GPU Compute Pool (GPU_NV_XL H100 / GPU_L40S / GPU_NV_M)"]
-            SPCS --> M1["Senatus Council 1.2 (116B): Multimodal Consensus + 27B Causal Ingress"]
-            SPCS --> M2["The Augur 31B & Augur Causal: Forecasting + What-If Stress Testing"]
-            SPCS --> M3["The Censor 31B: Covenant & SQL Compliance Gating"]
-            SPCS --> M4["The Praetor 27B: High-Speed Routing & Code Audits"]
+        subgraph SPCSCompute["Application-Managed Exclusive GPU Compute Pool (inevitable_decision_pool)"]
+            SPCS --> M1["Senatus / Praetor / Augur / Censor SPCS Containers"]
         end
 
-        SPCSCompute --> Output["Structured VARIANT Output: Calibrated Odds + Escalation Flag + SHA-256 Receipt (0 Output Tokens)"]
+        SPCSCompute --> Output["Structured VARIANT Output: Calibrated Probabilities + SHA-256 Receipt (0 Output Tokens)"]
         Output --> Warehouse
     end
 ```
 
 ---
 
-## Canonical Model Components (v1.2.0)
+## Installed Schemas & SQL Interfaces
 
-Every `v1.2.0` model natively evaluates both structured text and staged images in FP8 with **exactly 0 output tokens**:
+All runtime functions are created in the `RUNTIME` schema and granted to both `APP_USER` and `APP_ADMIN` application roles once the service is running.
 
-| Model Component | SQL Function | Architecture & Verified `bench-v4` | Primary Enterprise Use Cases |
-| :--- | :--- | :--- | :--- |
-| **Senatus Council 1.2 (116B)** | `core.judge_senatus` | 116B Multimodal & Causal System 1 Council (`94.68%` acc, `0.0817` Brier, `122/122` images) | High-stakes underwriting, multimodal document review, automatic human escalation (`tau > 0.18`). |
-| **The Augur Causal** | `core.judge_augur_causal` | 27B Causal Ingress + Augur 31B Reversed-View (`98.70%` Causal Bench, `0.0053` Brier) | What-if stress testing for rate hikes, new debt facilities, and policy shifts before acting. |
-| **The Augur 31B** | `core.judge_augur` | 31B Calibrated Forecaster (`94.12%` acc, `0.0066` ECE, `122/122` images) | Honest probability pricing across macro events, credit memos, tables, and financial charts. |
-| **The Censor 31B** | `core.judge_censor` | 31B Indenture Shield (`93.46%` acc, `100.0%` Data & Analytics, `122/122` images) | Loan covenant compliance, SQL/schema verification, strict regulatory boundary gating. |
-| **The Praetor 27B** | `core.judge_praetor` | 27B Fast Readout Decider (`93.00%` acc, `95.33%` Engineering, `26 GiB` FP8) | High-throughput agent tool routing (`36/36`), code diff auditing, and row-level screening. |
+### 1. Lifecycle Procedure (`engine.start_decision_service`)
 
----
-
-## Data Dictionary & SQL Interfaces
-
-All functions are installed under the application's `core` schema and granted to the `app_user` and `app_admin` application roles.
-
-### 1. Unified Multi-Question Evaluator (`core.judge`)
-
-Scores multiple typed decision questions (binary `noul`, categorical `choice`, or continuous `score`) against a structured observation state in a single GPU forward pass:
+Provisions the application's exclusive compute pool (`inevitable_decision_pool`), starts `runtime.decision_service`, and creates and grants `runtime.judge` and `runtime.judge_multimodal`:
 
 ```sql
-core.judge(state VARIANT, questions VARIANT) RETURNS VARIANT
+-- Default startup (The Praetor 27B)
+CALL inevitable_app.engine.start_decision_service();
+
+-- Optional: select a specific model spec
+CALL inevitable_app.engine.start_decision_service('specs/service_spec_augur.yml');
+CALL inevitable_app.engine.start_decision_service('specs/service_spec_censor.yml');
+CALL inevitable_app.engine.start_decision_service('specs/service_spec_senatus.yml');
 ```
 
-#### Arguments
-* **`state` (VARIANT):** JSON object containing document excerpts, financial metrics, covenant terms, or table rows.
-* **`questions` (VARIANT):** Key-value mapping of question definitions:
-  * `type` (VARCHAR): `'noul'` (binary calibrated probability), `'choice'` (categorical selection), or `'score'` (continuous rubric).
-  * `instructions` (VARCHAR): Evaluation prompt or decision criteria.
-  * `criteria` (VARIANT, for `'choice'`): Candidate options and definitions.
+### 2. Unified Decision Evaluator (`runtime.judge`)
 
-#### Example Response Payload
-```json
-{
-  "answers": {
-    "covenant_breach": {
-      "type": "noul",
-      "noul": 0.035,
-      "decision": false
-    }
-  },
-  "max_tau": 0.0214,
-  "escalation_flag": false,
-  "latency_ms": 52.4,
-  "tokens_emitted": 0,
-  "audit_hash": "sha256:7f4a...92b1",
-  "sr11_7_compliant": true
-}
+Scores one or more typed decision questions (`noul`, `choice`, or `score`) against a structured text or JSON observation state in a single GPU forward pass:
+
+```sql
+runtime.judge(state VARCHAR, questions VARIANT) RETURNS VARIANT
+runtime.judge(state VARIANT, questions VARIANT) RETURNS VARIANT
+```
+
+### 3. Multimodal Decision Evaluator (`runtime.judge_multimodal`)
+
+Scores staged images (charts, scanned PDFs, screenshots) alongside structured text or JSON context:
+
+```sql
+runtime.judge_multimodal(image_input VARCHAR, questions VARIANT, state VARCHAR) RETURNS VARIANT
+runtime.judge_multimodal(image_input VARCHAR, questions VARIANT, state VARIANT) RETURNS VARIANT
 ```
 
 ---
 
-### 2. Typed & Multimodal SQL Primitives
+## Installation & Quickstart (Zero Manual Setup)
+
+### Step 1: Install & Approve Privileges in Snowsight
+
+1. Open **Snowflake Marketplace** in Snowsight and search for **"Inevitable Decision Engine"**.
+2. Click **Get** and choose your application name (default: `inevitable_app`).
+3. When prompted by Snowsight, approve the two requested privileges (`CREATE COMPUTE POOL` and `BIND SERVICE ENDPOINT`). The Native App uses `manifest_version: 2` and provisions its own exclusive compute pool (`inevitable_decision_pool`) automatically via `engine.grant_callback` (no manual `CREATE COMPUTE POOL` or `GRANT` statements are required).
+
+### Step 2: Verify or Start the Service
+
+If the service is not already running after privilege approval, start it with:
 
 ```sql
--- 1. Binary Probability Decision (noul: 0.0 to 1.0)
-core.decide_noul(state VARCHAR, instructions VARCHAR) RETURNS VARIANT
-
--- 2. Discrete Choice (argmax selection + full calibrated distribution)
-core.decide_choice(state VARCHAR, instructions VARCHAR, criteria VARIANT) RETURNS VARIANT
-
--- 3. Continuous Rubric Score
-core.decide_score(state VARCHAR, instructions VARCHAR) RETURNS VARIANT
-
--- 4. Native Multimodal Evaluation (scores chart/document image from Snowflake Stage)
-core.decide_multimodal(stage_file_url VARCHAR, state VARCHAR, questions VARIANT) RETURNS VARIANT
+CALL inevitable_app.engine.start_decision_service();
 ```
 
----
-
-## Installation & Deployment Walkthrough
-
-### Step 1: Install the Native App from Snowflake Marketplace
-
-1. Open **Snowflake Marketplace** in Snowsight.
-2. Search for **"Inevitable Decision Engine"**.
-3. Click **Get** and choose your application name (default: `inevitable_app`).
-
-### Step 2: Grant Required Privileges
-
-```sql
-USE ROLE ACCOUNTADMIN;
-
-GRANT BIND SERVICE ENDPOINT ON ACCOUNT TO APPLICATION inevitable_app;
-GRANT CREATE COMPUTE POOL ON ACCOUNT TO APPLICATION inevitable_app;
-```
-
-### Step 3: Create the GPU Compute Pool
-
-Use **`GPU_NV_XL` (H100 80GB, Recommended Production Tier)** or **`GPU_L40S` (48GB)** for single-GPU FP8 execution (`~150-233 ms` on H100), or **`GPU_NV_M` (`4 x 24GB A10G = 96GB`)** with automatic multi-GPU sharding. Do not use `GPU_NV_S` (`24GB` single A10G), which has insufficient VRAM for 27B/31B models:
-
-```sql
--- Tier I (Recommended Production): NVIDIA H100 80GB or L40S 48GB Pool
-CREATE COMPUTE POOL IF NOT EXISTS inevitable_gpu_pool
-  MIN_NODES = 1
-  MAX_NODES = 2
-  INSTANCE_FAMILY = GPU_L40S_G1_8  -- or GPU_NV_XL for H100 80GB production speed
-  AUTO_RESUME = TRUE
-  AUTO_SUSPEND_SECS = 300;
-
--- Tier II (Multi-GPU Fallback): 4x NVIDIA A10G (96GB Total VRAM, Auto-Sharded)
-CREATE COMPUTE POOL IF NOT EXISTS inevitable_council_pool
-  MIN_NODES = 1
-  MAX_NODES = 2
-  INSTANCE_FAMILY = GPU_NV_M
-  AUTO_RESUME = TRUE
-  AUTO_SUSPEND_SECS = 300;
-```
-
-### Step 4: Initialize the Decision Service
-
-```sql
--- Start The Praetor 27B (26 GiB FP8 on L40S / H100)
-CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_praetor.yml');
-
--- Start The Censor 31B (31 GiB FP8 on L40S / H100)
-CALL inevitable_app.core.start_decision_service('inevitable_gpu_pool', 'service_spec_censor.yml');
-
--- Start Senatus Council 1.2 (116B Multimodal & Causal Council on H100 / Multi-GPU Pool)
-CALL inevitable_app.core.start_decision_service('inevitable_council_pool', 'service_spec_senatus.yml');
-```
-
----
-
-## Verification & Interactive SQL Case Study
+### Step 3: Run a Working SQL Evaluation (`runtime.judge`)
 
 ```sql
 CREATE OR REPLACE TEMPORARY TABLE commercial_credit_pipeline AS
@@ -186,11 +111,36 @@ SELECT
 SELECT
     facility_id,
     borrower,
-    inevitable_app.core.judge_senatus(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:internal_rating:choice::STRING AS council_rating,
-    inevitable_app.core.judge_senatus(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):escalation_flag::BOOLEAN AS escalate_to_human,
-    inevitable_app.core.judge_censor(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:covenant_breach_risk:noul::FLOAT AS censor_breach_prob,
-    inevitable_app.core.judge_praetor(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric):answers:internal_rating:choice::STRING AS praetor_rating
+    inevitable_app.runtime.judge(OBJECT_CONSTRUCT('text', credit_memo), decision_rubric) AS evaluation_result
 FROM commercial_credit_pipeline;
+```
+
+#### Expected Output (`evaluation_result` VARIANT)
+
+```json
+{
+  "answers": {
+    "covenant_breach_risk": {
+      "type": "noul",
+      "noul": 0.035,
+      "decision": false
+    },
+    "internal_rating": {
+      "type": "choice",
+      "choice": "PASS",
+      "probabilities": {
+        "PASS": 0.892,
+        "SPECIAL_MENTION": 0.094,
+        "SUBSTANDARD": 0.014
+      }
+    }
+  },
+  "max_tau": 0.0214,
+  "escalation_flag": false,
+  "latency_ms": 52.4,
+  "tokens_emitted": 0,
+  "audit_hash": "sha256:7f4a...92b1"
+}
 ```
 
 ---
@@ -198,9 +148,8 @@ FROM commercial_credit_pipeline;
 ## Model Risk Governance & SR 11-7 Compliance
 
 1. **Zero Data Egress:** All SQL and multimodal stage evaluations execute inside your Snowflake SPCS compute boundary.
-2. **Option-Order Invariance:** Bilateral reversed-view marginalization (`view="reversed"`) eliminates prompt option-order bias for mathematical repeatability under **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12**.
+2. **Option-Order Invariance:** Bilateral reversed-view marginalization eliminates prompt option-order bias for mathematical repeatability under **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12**.
 3. **Deterministic Zero-Token Execution:** Direct single-pass logit readout with zero autoregressive generation eliminates free-text hallucination drift.
-4. **Automatic Disagreement Escalation:** Senatus Council 1.2 flags cases where constituent models disagree (`tau > 0.18`), routing uncertain edge cases directly to human reviewers.
 
 ---
 
@@ -209,4 +158,3 @@ FROM commercial_credit_pipeline;
 * **Documentation Hub:** [https://docs.inevitableco.ai](https://docs.inevitableco.ai)
 * **Direct Marketplace Inquiries:** [david@inevitableco.ai](mailto:david@inevitableco.ai)
 * **Institutional Support SLA:** [support@inevitableco.ai](mailto:support@inevitableco.ai)
-* **Enterprise Security & Compliance:** Hardened Non-Root SPCS Containers (`v1.2.0`), Federal Reserve SR 11-7 Aligned, Zero Data Egress.
