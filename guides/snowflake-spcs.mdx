@@ -10,7 +10,7 @@ The **Inevitable Decision Engine** is a multimodal **System 1 Decision Intellige
 * **Marketplace Listing:** Inevitable Decision Engine (System 1 Decision Intelligence)
 * **Application Package:** `INEVITABLE_APP_PKG` (Release Channel: `DEFAULT`)
 * **Installed Schemas:** `ENGINE` (lifecycle procedures) and `RUNTIME` (SPCS service and evaluation functions)
-* **Execution Architecture:** Snowpark Container Services (SPCS) running hardened non-root containers on an application-managed exclusive GPU compute pool (`inevitable_decision_pool`, `GPU_NV_M`).
+* **Execution Architecture:** Snowpark Container Services (SPCS) running hardened non-root containers on an application-managed exclusive GPU compute pool (`<APP_NAME>_POOL`, `GPU_NV_M`).
 * **Governance Standard:** Aligned with **OCC Bulletin 2011-12** and **Federal Reserve SR 11-7** model risk management frameworks.
 
 ```mermaid
@@ -19,7 +19,7 @@ flowchart TD
         Warehouse["Snowflake Tables & Stages (Credit Memos, SQL Schemas, Charts, PDFs)"] --> SQLQuery["SQL Functions: runtime.judge · runtime.judge_multimodal"]
         SQLQuery --> SPCS["Snowpark Container Services: runtime.decision_service"]
 
-        subgraph SPCSCompute["Application-Managed Exclusive GPU Compute Pool (inevitable_decision_pool)"]
+        subgraph SPCSCompute["Application-Managed Exclusive GPU Compute Pool (<APP_NAME>_POOL)"]
             SPCS --> M1["Senatus / Praetor / Augur / Censor SPCS Containers"]
         end
 
@@ -34,18 +34,19 @@ flowchart TD
 
 All runtime functions are created in the `RUNTIME` schema and granted to both `APP_USER` and `APP_ADMIN` application roles once the service is running.
 
-### 1. Lifecycle Procedure (`engine.start_decision_service`)
+### 1. Lifecycle Procedures (`engine.version_init`, `engine.start_decision_service`, `engine.switch_decision_model`)
 
-Provisions the application's exclusive compute pool (`inevitable_decision_pool`), starts `runtime.decision_service`, and creates and grants `runtime.judge` and `runtime.judge_multimodal`:
+Provisions the application's exclusive compute pool (`<APP_NAME>_POOL`), starts `runtime.decision_service`, and creates and grants `runtime.judge` and `runtime.judge_multimodal` automatically on installation via `manifest_version: 2` (`lifecycle_callbacks.version_initializer: engine.version_init`):
 
 ```sql
--- Default startup (The Praetor 27B)
+-- Default startup (auto-invoked during install; defaults to The Praetor 27B)
 CALL inevitable_app.engine.start_decision_service();
 
--- Optional: select a specific model spec
-CALL inevitable_app.engine.start_decision_service('specs/service_spec_augur.yml');
-CALL inevitable_app.engine.start_decision_service('specs/service_spec_censor.yml');
-CALL inevitable_app.engine.start_decision_service('specs/service_spec_senatus.yml');
+-- Switch active model specification on the running SPCS service
+CALL inevitable_app.engine.switch_decision_model('specs/service_spec_praetor.yml');
+CALL inevitable_app.engine.switch_decision_model('specs/service_spec_censor.yml');
+CALL inevitable_app.engine.switch_decision_model('specs/service_spec_augur.yml');
+CALL inevitable_app.engine.switch_decision_model('specs/service_spec_senatus.yml');
 ```
 
 ### 2. Unified Decision Evaluator (`runtime.judge`)
@@ -74,7 +75,7 @@ runtime.judge_multimodal(image_input VARCHAR, questions VARIANT, state VARIANT) 
 
 1. Open **Snowflake Marketplace** in Snowsight and search for **"Inevitable Decision Engine"**.
 2. Click **Get** and choose your application name (default: `inevitable_app`).
-3. When prompted by Snowsight, approve the two requested privileges (`CREATE COMPUTE POOL` and `BIND SERVICE ENDPOINT`). The Native App uses `manifest_version: 2` and provisions its own exclusive compute pool (`inevitable_decision_pool`) automatically via `engine.grant_callback` (no manual `CREATE COMPUTE POOL` or `GRANT` statements are required).
+3. When prompted by Snowsight, approve the two requested privileges (`CREATE COMPUTE POOL` and `BIND SERVICE ENDPOINT`). The Native App uses `manifest_version: 2` (`lifecycle_callbacks.version_initializer: engine.version_init`) and provisions its own exclusive compute pool (`<APP_NAME>_POOL`), starts `runtime.decision_service`, and creates `runtime.judge` and `runtime.judge_multimodal` automatically during installation (no manual `CREATE COMPUTE POOL` or `GRANT` statements are required).
 
 ### Step 2: Verify or Start the Service
 
@@ -150,6 +151,19 @@ FROM commercial_credit_pipeline;
 1. **Zero Data Egress:** All SQL and multimodal stage evaluations execute inside your Snowflake SPCS compute boundary.
 2. **Option-Order Invariance:** Option-order invariance eliminates prompt option-order bias for mathematical repeatability under **Federal Reserve SR 11-7** and **OCC Bulletin 2011-12**.
 3. **Deterministic Zero-Token Execution:** Direct single-pass logit readout with zero autoregressive generation eliminates free-text hallucination drift.
+
+---
+
+## Institutional SPCS Licensing & Pricing
+
+All Snowflake SPCS deployments execute inside your customer-controlled Snowflake tenancy (`0` output tokens, `0` external data egress):
+
+| Model Engine | SPCS Specification | Monthly Subscription | Annual Contract | Metered Equivalent (`0` Output Tokens) |
+| :--- | :--- | :--- | :--- | :--- |
+| **The Praetor (27B)** *(Default)* | `specs/service_spec_praetor.yml` | `$10,000 / mo` | `$120,000 / yr` | `$0.12 / 1M` input tokens |
+| **The Censor (31B)** | `specs/service_spec_censor.yml` | `$11,250 / mo` | `$135,000 / yr` | `$0.14 / 1M` input tokens |
+| **The Augur (31B)** | `specs/service_spec_augur.yml` | `$12,917 / mo` | `$155,000 / yr` | `$0.16 / 1M` input tokens |
+| **Senatus Council 1.2** | `specs/service_spec_senatus.yml` | `$15,417 / mo` | `$185,000 / yr` | `$0.45 / 1M` input tokens |
 
 ---
 
